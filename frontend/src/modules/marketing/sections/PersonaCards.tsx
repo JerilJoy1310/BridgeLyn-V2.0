@@ -69,12 +69,11 @@ export function PersonaCards() {
           transition={{ duration: 0.5 }}
           className="mb-14 max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">
+          <p className="font-shout text-sm font-bold uppercase tracking-[0.14em] text-bridgeaction">
             Three doors. One ecosystem.
           </p>
-          <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-bridgeink sm:text-6xl">
-            Pick the path that{" "}
-            <span className="text-bridgeaction">fits you.</span>
+          <h2 className="mt-4 font-shout text-4xl font-extrabold uppercase leading-[0.95] tracking-[-0.03em] text-bridgeink sm:text-6xl">
+            Pick the path that <span className="mark-proof">fits you.</span>
           </h2>
         </motion.header>
 
@@ -101,7 +100,7 @@ export function PersonaCards() {
                 <AvatarStack seeds={p.faces} size={52} />
 
                 <div>
-                  <h3 className="text-3xl font-semibold leading-[1.05] tracking-tight">
+                  <h3 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.03em]">
                     {p.title}
                   </h3>
                   <p className="mt-3 text-base leading-relaxed opacity-80">{p.body}</p>

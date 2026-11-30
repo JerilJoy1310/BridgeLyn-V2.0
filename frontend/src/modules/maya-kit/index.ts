@@ -15,6 +15,7 @@ export { Field } from "./components/Field";
 export { Marquee } from "./components/Marquee";
 export { PassportCard } from "./components/PassportCard";
 export { AvatarStack, PersonAvatar } from "./components/PersonAvatar";
+export { JoMascot } from "./components/JoMascot";
 export type { AvatarStackProps, AvatarTone, PersonAvatarProps } from "./components/PersonAvatar";
 export type { PassportCardProps, PassportStamp } from "./components/PassportCard";
 export { RouteTrack } from "./components/RouteTrack";

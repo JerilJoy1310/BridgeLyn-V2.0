@@ -12,7 +12,12 @@ const navLinks = [
   { to: "/#recruiters", label: "Recruiters" },
 ];
 
-export function Nav() {
+interface NavProps {
+  /** `dark` for pages that open on a dark band (the home gate). */
+  tone?: "light" | "dark";
+}
+
+export function Nav({ tone = "light" }: NavProps) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -39,27 +44,34 @@ export function Nav() {
     }
   }, [open]);
 
-  // Every marketing page opens on the light canvas (ADR-025), so the nav is always the
-  // light variant; it gains a frosted ground once the page scrolls.
-  const linkClass = "text-bridgeink/80 transition hover:text-bridgeink";
-  const signInClass =
-    "inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium text-bridgeink transition hover:bg-bridgecanvas-200";
-  const ctaClass =
-    "inline-flex min-h-[44px] items-center rounded-full bg-bridgeaction px-5 text-sm font-semibold text-white transition hover:bg-bridgeaction-700";
-  const burgerClass =
-    "inline-flex h-11 w-11 items-center justify-center rounded-full text-bridgeink hover:bg-bridgecanvas-200 md:hidden";
+  // Light pages get ink text; the dark home gate gets white text and a mint CTA.
+  const dark = tone === "dark";
+  const linkClass = dark
+    ? "uppercase tracking-[0.08em] text-[13px] font-bold text-white/80 transition hover:text-white"
+    : "text-bridgeink/80 transition hover:text-bridgeink";
+  const signInClass = dark
+    ? "inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-bold uppercase tracking-[0.06em] text-white transition hover:bg-white/10"
+    : "inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium text-bridgeink transition hover:bg-bridgecanvas-200";
+  const ctaClass = dark
+    ? "inline-flex min-h-[44px] items-center rounded-full bg-bridgeaction-300 px-5 text-sm font-extrabold uppercase tracking-[0.06em] text-bridgeink transition hover:bg-white"
+    : "inline-flex min-h-[44px] items-center rounded-full bg-bridgeaction px-5 text-sm font-semibold text-white transition hover:bg-bridgeaction-700";
+  const burgerClass = dark
+    ? "inline-flex h-11 w-11 items-center justify-center rounded-full text-white hover:bg-white/10 md:hidden"
+    : "inline-flex h-11 w-11 items-center justify-center rounded-full text-bridgeink hover:bg-bridgecanvas-200 md:hidden";
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all ${
         scrolled || open
-          ? "border-b border-bridgecanvas-300/70 bg-bridgecanvas/90 backdrop-blur"
+          ? dark
+            ? "border-b border-white/10 bg-[#08160F]/90 backdrop-blur"
+            : "border-b border-bridgecanvas-300/70 bg-bridgecanvas/90 backdrop-blur"
           : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-6">
         <Link to="/" aria-label="Bridgelyn home" className="flex items-center">
-          <Brand variant="dark" component="span" />
+          <Brand variant={dark ? "light" : "dark"} component="span" />
         </Link>
 
         <nav className={`hidden items-center gap-8 text-sm font-medium md:flex ${linkClass}`}>
