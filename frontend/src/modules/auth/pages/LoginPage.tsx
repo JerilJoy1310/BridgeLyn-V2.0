@@ -197,19 +197,17 @@ export function LoginPage({ portal }: LoginPageProps): React.ReactNode {
                 </MuiLink>
               </Typography>
             ) : null}
-            {portal !== "admin" ? (
-              <Typography variant="body2" color="text.secondary">
-                Not a {PORTAL_NAME[portal]}?{" "}
-                <MuiLink
-                  component={Link}
-                  to="/login"
-                  color="inherit"
-                  underline="hover"
-                >
-                  Choose another sign-in
-                </MuiLink>
-              </Typography>
-            ) : null}
+            <Typography variant="body2" color="text.secondary">
+              Not a {PORTAL_NAME[portal]}?{" "}
+              <MuiLink
+                component={Link}
+                to="/login"
+                color="inherit"
+                underline="hover"
+              >
+                Choose another sign-in
+              </MuiLink>
+            </Typography>
           </Stack>
         )
       }
