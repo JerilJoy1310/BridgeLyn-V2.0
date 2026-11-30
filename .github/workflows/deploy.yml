@@ -11,9 +11,6 @@ permissions:
   contents: read
   packages: write
 
-env:
-  REGISTRY: ghcr.io/${{ github.repository_owner }}/bridgelyn
-
 jobs:
   # Gate: backend pytest (≥80% coverage), AI-service tests, frontend
   # lint/test/build. No image is built or deployed unless this passes.
@@ -25,6 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      # Image names must be lowercase; the GitHub owner ("JerilJoy1310") isn't.
+      - name: Image registry (lowercase)
+        run: echo "REGISTRY=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/bridgelyn" >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v3
 
@@ -91,11 +92,13 @@ jobs:
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
             set -euo pipefail
-            cd ~/bridgelyn-mvp
+            # Checkout on the VM (repo var VM_APP_DIR; defaults to the original path).
+            APP_DIR="${{ vars.VM_APP_DIR }}"
+            cd "${APP_DIR:-$HOME/bridgelyn-mvp}"
             git pull --ff-only origin main          # refresh compose / Caddyfile (not .env.prod)
             cd infra/docker
             echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            export REGISTRY=ghcr.io/${{ github.repository_owner }}/bridgelyn
+            export REGISTRY="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/bridgelyn"
             export IMAGE_TAG=${{ github.sha }}
             docker compose --env-file .env.prod -f docker-compose.prod.yml pull
             docker compose --env-file .env.prod -f docker-compose.prod.yml up -d

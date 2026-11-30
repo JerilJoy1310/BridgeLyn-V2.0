@@ -21,6 +21,8 @@ export interface PersonAvatarProps {
   ring?: boolean;
   /** `circle` (default) or `rounded` (a passport photo). */
   shape?: "circle" | "rounded";
+  /** Exact background colour (e.g. a crew colour on dark bands); overrides `tone`. */
+  bg?: string;
 }
 
 const TONES: Record<Exclude<AvatarTone, "auto">, string> = {
@@ -55,8 +57,17 @@ function loadDrawer(): Promise<Draw> {
  * recruiter has a friendly face before they upload a photo. A real photo, when
  * given, always wins.
  */
-export function PersonAvatar({ seed, size = 40, tone = "auto", label, src, ring = false, shape = "circle" }: PersonAvatarProps) {
-  const bg = tone === "auto" ? Object.values(TONES)[hash(seed) % 4] : TONES[tone];
+export function PersonAvatar({
+  seed,
+  size = 40,
+  tone = "auto",
+  label,
+  src,
+  ring = false,
+  shape = "circle",
+  bg: bgOverride,
+}: PersonAvatarProps) {
+  const bg = bgOverride ?? (tone === "auto" ? Object.values(TONES)[hash(seed) % 4] : TONES[tone]);
   const [uri, setUri] = useState<string | null>(null);
 
   useEffect(() => {

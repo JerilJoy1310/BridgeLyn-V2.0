@@ -186,6 +186,13 @@ cd frontend && npm test               # module smoke tests
   components; use maya-kit `tokens.ts` or these classes. Avoid generic purple
   gradients.
 
+## README.md — keep it minimal (founder's standing rule)
+
+The root `README.md` says only what Bridgelyn is (one short paragraph) and
+"Created by **Jeril Joy Joseph**." Nothing else: no setup, stack,
+architecture, roadmap or other credits. Those live in `docs/` and this file.
+Keep it that way on every change.
+
 ## Don't
 
 - Don't create files in the old `src/components/`, `src/api/`, `src/pages/`,
