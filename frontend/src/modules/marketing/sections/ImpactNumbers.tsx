@@ -2,21 +2,21 @@ import { animate, motion, useInView, useMotionValue, useTransform } from "framer
 import { useEffect, useRef } from "react";
 
 const goals = [
-  { value: 50_000, label: "students building their future", accent: "text-bridgeteal" },
-  { value: 5_000, label: "organisations hiring top talent", accent: "text-bridgeblue-300" },
-  { value: 100, label: "countries — global reach", accent: "text-bridgeblue-300" },
-  { value: 10_000, label: "recognitions earned by students", accent: "text-bridgeblue-300" },
+  { value: 50_000, label: "students building their future", accent: "text-bridgeproof" },
+  { value: 5_000, label: "organisations hiring top talent", accent: "text-bridgeaction-300" },
+  { value: 100, label: "countries — global reach", accent: "text-bridgeaction-300" },
+  { value: 10_000, label: "recognitions earned by students", accent: "text-bridgeaction-300" },
 ];
 
 export function ImpactNumbers() {
   return (
     <section
       className="relative overflow-hidden px-5 py-24 text-white sm:px-6 sm:py-32"
-      style={{ backgroundColor: "#142B4F" }}
+      style={{ backgroundColor: "#0F2D21" }}
     >
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(65,105,225,0.25),transparent_55%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(94,227,155,0.14),transparent_55%)]"
       />
       <div className="relative mx-auto max-w-6xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">
@@ -24,7 +24,7 @@ export function ImpactNumbers() {
         </p>
         <h2 className="mt-3 text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
           Built for the next{" "}
-          <span className="text-bridgeblue-300">580 million</span> Indians under 24.
+          <span className="text-bridgeaction-300">580 million</span> Indians under 24.
         </h2>
 
         <div className="mt-16 grid gap-12 sm:grid-cols-2">

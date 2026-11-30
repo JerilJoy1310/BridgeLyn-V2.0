@@ -22,14 +22,14 @@ export function ATSFeature() {
       eyebrow="ATS résumé intelligence"
       title="Traditional ATS rejects you. Bridgelyn teaches you."
       intro="Get an actionable, AI-driven path from your current résumé to a recruiter-ready 92+ score."
-      className="bg-slate-50"
+      className="bg-bridgecanvas"
     >
       <div className="grid gap-8 lg:grid-cols-[1fr,1.2fr] lg:items-center">
         <motion.div variants={fadeUp}>
           <div className="relative mx-auto flex h-48 w-48 items-center justify-center sm:h-64 sm:w-64">
             <ATSDial value={92} />
           </div>
-          <p className="mt-6 text-center text-sm text-slate-500">
+          <p className="mt-6 text-center text-sm text-stone-500">
             Target output score after Jo's recommendations.
           </p>
         </motion.div>
@@ -38,12 +38,12 @@ export function ATSFeature() {
           {checks.map((c) => (
             <li
               key={c}
-              className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"
+              className="flex items-center gap-3 rounded-xl border border-bridgecanvas-300 bg-white p-3"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-bridgeteal-50 text-bridgeteal-700">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-bridgeaction-50 text-bridgeaction">
                 <Check className="h-4 w-4" />
               </span>
-              <span className="text-sm text-slate-700">{c}</span>
+              <span className="text-sm text-stone-700">{c}</span>
             </li>
           ))}
         </motion.ul>
@@ -63,7 +63,7 @@ function ATSDial({ value }: { value: number }) {
         cx="120"
         cy="120"
         r={radius}
-        stroke="rgba(65,105,225,0.12)"
+        stroke="rgba(10,31,23,0.08)"
         strokeWidth="14"
         fill="none"
       />
@@ -71,7 +71,7 @@ function ATSDial({ value }: { value: number }) {
         cx="120"
         cy="120"
         r={radius}
-        stroke="#4169E1"
+        stroke="#0B7A4B"
         strokeWidth="14"
         fill="none"
         strokeLinecap="round"
@@ -95,7 +95,7 @@ function ATSDial({ value }: { value: number }) {
         x="120"
         y="148"
         textAnchor="middle"
-        className="fill-slate-500 text-[12px] uppercase tracking-[0.18em]"
+        className="fill-stone-500 text-[12px] uppercase tracking-[0.18em]"
         style={{ fontFamily: "Inter, system-ui, sans-serif" }}
       >
         ATS score

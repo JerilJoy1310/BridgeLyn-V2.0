@@ -1,10 +1,14 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, Briefcase, GraduationCap, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+
+import { AvatarStack } from "@bridgelyn/maya-kit";
 import { Link } from "react-router-dom";
 
 interface PersonaCard {
   icon: LucideIcon;
+  /** Illustrated faces (seeds) for this audience. */
+  faces: string[];
   eyebrow: string;
   title: string;
   body: string;
@@ -18,17 +22,19 @@ interface PersonaCard {
 const personas: PersonaCard[] = [
   {
     icon: GraduationCap,
+    faces: ["bl-20", "bl-4", "bl-8"],
     eyebrow: "Students",
     title: "Build a profile worth hiring from.",
     body: "Free forever. Jo, ATS, mentor access, and verified XP from day one.",
     ctaLabel: "Create student account",
     to: "/register/student",
-    bg: "bg-bridgeblue",
+    bg: "bg-bridgeaction",
     text: "text-white",
     rotate: "-rotate-1",
   },
   {
     icon: Users,
+    faces: ["bl-11", "bl-31"],
     eyebrow: "Mentors",
     title: "Pay it forward. Get paid for it.",
     body: "Verified before activation. Manage availability, endorse skills, build reputation.",
@@ -40,12 +46,13 @@ const personas: PersonaCard[] = [
   },
   {
     icon: Briefcase,
+    faces: ["bl-2", "bl-26"],
     eyebrow: "Recruiters",
     title: "Hire from proof, not résumés.",
     body: "Search verified candidates by skill, XP, projects, mentor endorsements.",
     ctaLabel: "Hire on Bridgelyn",
     to: "/register/recruiter",
-    bg: "bg-bridgenavy",
+    bg: "bg-bridgedeep",
     text: "text-white",
     rotate: "rotate-1",
   },
@@ -53,7 +60,7 @@ const personas: PersonaCard[] = [
 
 export function PersonaCards() {
   return (
-    <section id="recruiters" className="relative bg-slate-50 px-5 py-24 sm:px-6 sm:py-28">
+    <section id="recruiters" className="relative bg-bridgecanvas px-5 py-24 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
         <motion.header
           initial={{ opacity: 0, y: 16 }}
@@ -62,12 +69,12 @@ export function PersonaCards() {
           transition={{ duration: 0.5 }}
           className="mb-14 max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">
             Three doors. One ecosystem.
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-bridgeink sm:text-6xl">
             Pick the path that{" "}
-            <span className="text-bridgeblue">fits you.</span>
+            <span className="text-bridgeaction">fits you.</span>
           </h2>
         </motion.header>
 
@@ -91,6 +98,7 @@ export function PersonaCards() {
                   </p>
                   <p.icon className="h-6 w-6 opacity-90" aria-hidden />
                 </div>
+                <AvatarStack seeds={p.faces} size={52} />
 
                 <div>
                   <h3 className="text-3xl font-semibold leading-[1.05] tracking-tight">

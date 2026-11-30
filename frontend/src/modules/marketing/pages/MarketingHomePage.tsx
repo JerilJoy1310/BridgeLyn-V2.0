@@ -9,7 +9,7 @@ import { TalentParadoxDark } from "../sections/TalentParadoxDark";
 
 export function MarketingHomePage() {
   return (
-    <div className="bg-slate-50">
+    <div className="bg-bridgecanvas">
       <Nav />
       <main>
         <Hero />

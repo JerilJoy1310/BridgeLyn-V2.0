@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 
 const stats = [
-  { value: "70%", label: "skill-employable", accent: "text-bridgeblue" },
+  { value: "70%", label: "skill-employable", accent: "text-bridgeaction" },
   { value: "17%", label: "actually hired", accent: "text-bridgered" },
   { value: "83%", label: "still without offers", accent: "text-bridgeamber" },
 ];
@@ -17,12 +17,12 @@ export function TalentParadoxDark() {
           transition={{ duration: 0.5 }}
           className="max-w-4xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">
             The talent paradox · India
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.02] tracking-tight text-bridgeink sm:text-6xl lg:text-7xl">
             India produces the{" "}
-            <span className="text-bridgeblue">skills.</span>{" "}
+            <span className="text-bridgeaction">skills.</span>{" "}
             <br className="hidden sm:inline" />
             The system fails to{" "}
             <span className="relative">
@@ -60,7 +60,7 @@ export function TalentParadoxDark() {
               >
                 {s.value}
               </p>
-              <p className="mt-3 text-base text-slate-600 sm:text-lg">{s.label}</p>
+              <p className="mt-3 text-base text-stone-600 sm:text-lg">{s.label}</p>
             </motion.div>
           ))}
         </div>
@@ -70,16 +70,16 @@ export function TalentParadoxDark() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="mt-16 max-w-2xl rounded-2xl border-l-4 border-bridgenavy bg-slate-50 p-6 sm:p-8"
+          className="mt-16 max-w-2xl rounded-2xl border-l-4 border-bridgeink bg-bridgecanvas p-6 sm:p-8"
         >
           <p className="text-lg font-medium leading-relaxed text-bridgeink sm:text-xl">
             The bottleneck isn't skill. It's{" "}
-            <span className="bg-bridgeteal/20 px-1.5">visibility</span>,{" "}
-            <span className="bg-bridgeblue/15 px-1.5">proof</span>, and{" "}
-            <span className="bg-bridgeblue/10 px-1.5">conversion</span>{" "}
+            <span className="bg-bridgeproof/20 px-1.5">visibility</span>,{" "}
+            <span className="bg-bridgeaction/15 px-1.5">proof</span>, and{" "}
+            <span className="bg-bridgeaction/10 px-1.5">conversion</span>{" "}
             — exactly the gap Bridgelyn closes.
           </p>
-          <p className="mt-4 text-xs uppercase tracking-wider text-slate-500">
+          <p className="mt-4 text-xs uppercase tracking-wider text-stone-500">
             India Skills Report 2026 · Unstop Talent Report 2025 · Mercer-Mettl 2025
           </p>
         </motion.div>

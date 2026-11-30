@@ -14,14 +14,14 @@ export interface StatTileProps {
   /** What the number means or how it moved: "who viewed you", "+18 this week". */
   hint?: string;
   icon?: LucideIcon;
-  /** `brand` fills the tile with Electric Blue — one per row, for the number that matters most. */
+  /** `brand` fills the tile with the action colour — one per row, for the number that matters most. */
   tone?: "default" | "brand";
   /** Makes the whole tile a button (e.g. navigate to the detail page). */
   onClick?: () => void;
 }
 
 /**
- * Maya Kit StatTile (ADR-024) — one dashboard number with its label and hint.
+ * Maya Kit StatTile (ADR-025) — one dashboard number with its label and hint.
  * Rows of 2–4 at the top of a dashboard; numbers use tabular figures.
  */
 export function StatTile({ label, value, hint, icon: Icon, tone = "default", onClick }: StatTileProps) {
@@ -41,7 +41,13 @@ export function StatTile({ label, value, hint, icon: Icon, tone = "default", onC
       <Typography
         variant="h4"
         component="p"
-        sx={{ mt: 0.5, fontVariantNumeric: "tabular-nums", fontSize: { xs: "1.75rem", sm: "2rem" } }}
+        sx={{
+          mt: 0.75,
+          fontWeight: 800,
+          letterSpacing: "-0.03em",
+          fontVariantNumeric: "tabular-nums",
+          fontSize: { xs: "1.625rem", sm: "1.875rem" },
+        }}
       >
         {value}
       </Typography>

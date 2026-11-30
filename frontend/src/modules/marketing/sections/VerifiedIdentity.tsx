@@ -65,14 +65,14 @@ export function VerifiedIdentity() {
           <motion.div
             key={name}
             variants={fadeUp}
-            className="flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5"
+            className="flex h-full items-start gap-4 rounded-2xl border border-bridgecanvas-300 bg-white p-5"
           >
-            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bridgenavy text-white">
+            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bridgedeep text-white">
               <Icon className="h-5 w-5" />
             </div>
             <div>
               <h3 className="text-base font-semibold text-bridgeink">{name}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-slate-600">{body}</p>
+              <p className="mt-1 text-sm leading-relaxed text-stone-600">{body}</p>
             </div>
           </motion.div>
         ))}

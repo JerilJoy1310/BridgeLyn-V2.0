@@ -31,7 +31,7 @@ describe("@bridgelyn/maya-kit public API", () => {
     expect(typeof StatTile).toBe("function");
     expect(typeof EmptyState).toBe("function");
     expect(typeof ErrorBoundary).toBe("function");
-    expect(brand.navy).toBe("#142B4F");
+    expect(brand.ink).toBe("#0A1F17");
   });
 
   it("Brand renders", () => {

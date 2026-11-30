@@ -39,7 +39,7 @@ export function Section({
             {eyebrow ? (
               <motion.span
                 variants={fadeUp}
-                className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue"
+                className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction"
               >
                 {eyebrow}
               </motion.span>
@@ -53,7 +53,7 @@ export function Section({
               </motion.h2>
             ) : null}
             {intro ? (
-              <motion.p variants={fadeUp} className="text-base leading-relaxed text-slate-600 sm:text-lg">
+              <motion.p variants={fadeUp} className="text-base leading-relaxed text-stone-600 sm:text-lg">
                 {intro}
               </motion.p>
             ) : null}

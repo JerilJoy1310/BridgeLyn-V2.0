@@ -39,38 +39,27 @@ export function Nav() {
     }
   }, [open]);
 
-  // When the hero is in view (top of page, not scrolled) the nav sits over
-  // a dark hero — flip to a light/inverted theme. Once the user scrolls past
-  // it, the nav background turns white and we revert to dark text.
-  const onDark = !scrolled && !open;
-
-  const linkClass = onDark
-    ? "text-white/80 transition hover:text-white"
-    : "text-slate-600 transition hover:text-bridgeink";
-
-  const signInClass = onDark
-    ? "rounded-lg px-3 py-2 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
-    : "rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100";
-
-  const ctaClass = onDark
-    ? "rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bridgeink transition hover:bg-white/90"
-    : "rounded-lg bg-bridgeblue px-4 py-2 text-sm font-semibold text-white transition hover:bg-bridgeblue-600";
-
-  const burgerClass = onDark
-    ? "inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden"
-    : "inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden";
+  // Every marketing page opens on the light canvas (ADR-025), so the nav is always the
+  // light variant; it gains a frosted ground once the page scrolls.
+  const linkClass = "text-bridgeink/80 transition hover:text-bridgeink";
+  const signInClass =
+    "inline-flex min-h-[44px] items-center rounded-full px-4 text-sm font-medium text-bridgeink transition hover:bg-bridgecanvas-200";
+  const ctaClass =
+    "inline-flex min-h-[44px] items-center rounded-full bg-bridgeaction px-5 text-sm font-semibold text-white transition hover:bg-bridgeaction-700";
+  const burgerClass =
+    "inline-flex h-11 w-11 items-center justify-center rounded-full text-bridgeink hover:bg-bridgecanvas-200 md:hidden";
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-40 transition-all ${
         scrolled || open
-          ? "border-b border-slate-200/70 bg-white/90 backdrop-blur"
+          ? "border-b border-bridgecanvas-300/70 bg-bridgecanvas/90 backdrop-blur"
           : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-6">
         <Link to="/" aria-label="Bridgelyn home" className="flex items-center">
-          <Brand variant={onDark ? "light" : "dark"} />
+          <Brand variant="dark" component="span" />
         </Link>
 
         <nav className={`hidden items-center gap-8 text-sm font-medium md:flex ${linkClass}`}>
@@ -109,14 +98,14 @@ export function Nav() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="border-t border-slate-200 bg-white md:hidden"
+            className="border-t border-bridgecanvas-300 bg-bridgecanvas md:hidden"
           >
-            <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4 text-base font-medium text-slate-700">
+            <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4 text-base font-medium text-bridgeink">
               {navLinks.map((l) => (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className="rounded-lg px-3 py-3 transition hover:bg-slate-100"
+                  className="rounded-lg px-3 py-3 transition hover:bg-bridgecanvas-200"
                 >
                   {l.label}
                 </Link>
@@ -124,25 +113,25 @@ export function Nav() {
               <div className="mt-3 grid gap-2">
                 <Link
                   to="/login"
-                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700"
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-bridgeink/40 px-4 py-2.5 text-sm font-medium text-stone-700"
                 >
                   Sign in
                 </Link>
                 <Link
                   to="/register/student"
-                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-bridgeblue px-4 py-2.5 text-sm font-semibold text-white"
+                  className="flex min-h-[44px] items-center justify-center rounded-full bg-bridgeaction px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   Get started as a student
                 </Link>
                 <Link
                   to="/apply/mentor"
-                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700"
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-bridgeink/40 px-4 py-2.5 text-sm font-medium text-stone-700"
                 >
                   Apply to mentor
                 </Link>
                 <Link
                   to="/register/recruiter"
-                  className="flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700"
+                  className="flex min-h-[44px] items-center justify-center rounded-full border border-bridgeink/40 px-4 py-2.5 text-sm font-medium text-stone-700"
                 >
                   Hire verified talent
                 </Link>

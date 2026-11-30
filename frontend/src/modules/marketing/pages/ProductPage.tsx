@@ -12,7 +12,7 @@ import { VerifiedIdentity } from "../sections/VerifiedIdentity";
 
 export function ProductPage() {
   return (
-    <div className="bg-slate-50">
+    <div className="bg-bridgecanvas">
       <Nav />
       <main>
         <ProductIntro />
@@ -31,8 +31,7 @@ export function ProductPage() {
 function ProductIntro() {
   return (
     <section
-      className="relative px-5 pb-12 pt-28 sm:px-6 sm:pb-16 sm:pt-36"
-      style={{ backgroundColor: "#142B4F" }}
+      className="relative bg-bridgecanvas px-5 pb-12 pt-28 text-bridgeink sm:px-6 sm:pb-16 sm:pt-36"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
@@ -41,45 +40,45 @@ function ProductIntro() {
           transition={{ duration: 0.5 }}
           className="max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction-700">
             Our product
           </p>
-          <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl">
-            Five products. <span className="text-bridgeblue-300">One</span> verified
+          <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tightest text-bridgeink sm:text-6xl">
+            Five products. <span className="text-bridgeaction-700">One</span> verified
             ecosystem.
           </h1>
-          <p className="mt-5 text-lg leading-relaxed text-white/70">
+          <p className="mt-5 text-lg leading-relaxed text-bridgemuted">
             From agentic AI career guidance to evidence-backed identity — explore
             how each part of Bridgelyn turns ambition into proof.
           </p>
           <div className="mt-8 flex flex-wrap gap-3 text-sm font-medium">
             <a
               href="#jo"
-              className="rounded-full border border-white/20 px-4 py-2 text-white/80 transition hover:border-bridgeblue hover:text-white"
+              className="rounded-full border border-bridgecanvas-300 bg-white px-4 py-2 text-bridgeink transition hover:border-bridgeink"
             >
               Jo · AI
             </a>
             <a
               href="#ats"
-              className="rounded-full border border-white/20 px-4 py-2 text-white/80 transition hover:border-bridgeblue hover:text-white"
+              className="rounded-full border border-bridgecanvas-300 bg-white px-4 py-2 text-bridgeink transition hover:border-bridgeink"
             >
               ATS intelligence
             </a>
             <a
               href="#mentorship"
-              className="rounded-full border border-white/20 px-4 py-2 text-white/80 transition hover:border-bridgeblue hover:text-white"
+              className="rounded-full border border-bridgecanvas-300 bg-white px-4 py-2 text-bridgeink transition hover:border-bridgeink"
             >
               Mentorship
             </a>
             <a
               href="#psychometrics"
-              className="rounded-full border border-white/20 px-4 py-2 text-white/80 transition hover:border-bridgeblue hover:text-white"
+              className="rounded-full border border-bridgecanvas-300 bg-white px-4 py-2 text-bridgeink transition hover:border-bridgeink"
             >
               Psychometrics
             </a>
             <a
               href="#verified"
-              className="rounded-full border border-white/20 px-4 py-2 text-white/80 transition hover:border-bridgeblue hover:text-white"
+              className="rounded-full border border-bridgecanvas-300 bg-white px-4 py-2 text-bridgeink transition hover:border-bridgeink"
             >
               Verified identity
             </a>

@@ -11,14 +11,14 @@ import {
 import { Link } from "react-router-dom";
 // Sparkles kept as a default-icon fallback in BentoCard below.
 
-import { fadeUp } from "@bridgelyn/maya-kit";
+import { AvatarStack, fadeUp } from "@bridgelyn/maya-kit";
 
 export function PillarsBento() {
   return (
     <section
       id="product"
       className="relative px-5 py-24 text-white sm:px-6 sm:py-32"
-      style={{ backgroundColor: "#142B4F" }}
+      style={{ backgroundColor: "#0F2D21" }}
     >
       <div className="mx-auto max-w-6xl">
         <motion.header
@@ -28,12 +28,12 @@ export function PillarsBento() {
           transition={{ duration: 0.5 }}
           className="mb-12 max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue-300">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction-300">
             What we built
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl">
             One ecosystem for{" "}
-            <span className="text-bridgeblue-300">credibility</span>, not just
+            <span className="text-bridgeaction-300">credibility</span>, not just
             visibility.
           </h2>
           <p className="mt-4 text-lg text-white/70">
@@ -55,7 +55,7 @@ export function PillarsBento() {
             body="From rejection black-hole to recruiter-ready in one analysis."
             visual={<ATSVisual />}
             href="/product#ats"
-            accent="text-bridgeblue"
+            accent="text-bridgeaction"
             icon={ShieldCheck}
           />
 
@@ -66,14 +66,14 @@ export function PillarsBento() {
             title="Verified mentors only"
             body="Identity, credentials, and domain expertise — checked before any session."
             icon={Handshake}
-            accent="text-bridgeblue"
+            accent="text-bridgeaction"
             visual={<MentorVisual />}
             href="/product#mentorship"
           />
 
           {/* Community */}
           <BentoCard
-            className="bg-bridgeblue text-white lg:col-span-2"
+            className="bg-bridgeaction text-white lg:col-span-2"
             accent="text-white/85"
             eyebrow="Community"
             title="Projects Hub"
@@ -83,8 +83,8 @@ export function PillarsBento() {
 
           {/* Opportunity */}
           <BentoCard
-            className="border border-white/10 bg-bridgenavy-950 text-white lg:col-span-2"
-            accent="text-bridgeblue-300"
+            className="border border-white/10 bg-bridgedeep text-white lg:col-span-2"
+            accent="text-bridgeaction-300"
             eyebrow="Opportunity"
             title="Discovered, not buried"
             body="Recruiters search by evidence — XP, projects, endorsements, scores."
@@ -112,19 +112,15 @@ function JoSpotlightCard() {
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-50px" }}
-      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-bridgenavy-950 p-6 text-white transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 lg:col-span-4 lg:row-span-2"
+      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-bridgedeep p-6 text-white transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 lg:col-span-4 lg:row-span-2"
     >
-      <div
-        className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-bridgeblue/20 blur-3xl"
-        aria-hidden
-      />
       <div className="relative z-10 grid h-full gap-6 lg:grid-cols-2 lg:gap-8">
         <div className="flex flex-col">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeteal">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgejo-300">
               Intelligence
             </p>
-            <Brain className="h-5 w-5 text-bridgeteal" aria-hidden />
+            <Brain className="h-5 w-5 text-bridgejo-300" aria-hidden />
           </div>
           <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
             Jo · agentic AI
@@ -135,7 +131,7 @@ function JoSpotlightCard() {
           </p>
           <Link
             to="/product#jo"
-            className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-bridgeteal transition hover:text-white"
+            className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-bridgejo-300 transition hover:text-white"
           >
             Tour Jo
             <span aria-hidden>→</span>
@@ -147,7 +143,7 @@ function JoSpotlightCard() {
             <span className="flex gap-1.5" aria-hidden>
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="h-2.5 w-2.5 rounded-full bg-bridgeteal" />
+              <span className="h-2.5 w-2.5 rounded-full bg-bridgeproof" />
             </span>
             <p className="text-xs font-medium text-white/60">Jo · worklog</p>
           </div>
@@ -167,12 +163,12 @@ function WorklogRow({ label, active = false }: { label: string; active?: boolean
     <li className="flex items-start gap-3">
       <span
         className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
-          active ? "bg-bridgeteal/20" : "bg-bridgeteal text-bridgeink"
+          active ? "bg-bridgeproof/20" : "bg-bridgeproof text-bridgeink"
         }`}
         aria-hidden
       >
         {active ? (
-          <span className="h-2 w-2 animate-pulse rounded-full bg-bridgeteal" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-bridgeproof" />
         ) : (
           <Check className="h-3 w-3" strokeWidth={3} />
         )}
@@ -202,7 +198,7 @@ function BentoCard({
   body,
   visual,
   href,
-  accent = "text-bridgeblue",
+  accent = "text-bridgeaction",
   icon: Icon = Sparkles,
 }: BentoCardProps) {
   return (
@@ -211,7 +207,7 @@ function BentoCard({
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-50px" }}
-      className={`group relative overflow-hidden rounded-2xl border border-slate-200/70 p-6 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-bridgecanvas-300/70 p-6 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 ${className}`}
     >
       <div className="relative z-10 flex h-full flex-col gap-4">
         <div className="flex items-center justify-between">
@@ -245,9 +241,9 @@ function BentoCard({
 function ATSVisual() {
   return (
     <div className="mt-4 grid grid-cols-3 gap-2">
-      <ScoreCell label="ATS" value={92} accent="bg-bridgeteal text-bridgeink" />
-      <ScoreCell label="Quality" value={78} accent="bg-bridgenavy text-white" />
-      <ScoreCell label="Match" value={64} accent="bg-bridgeblue text-white" />
+      <ScoreCell label="ATS" value={92} accent="bg-bridgeproof text-bridgeink" />
+      <ScoreCell label="Quality" value={78} accent="bg-bridgedeep text-white" />
+      <ScoreCell label="Match" value={64} accent="bg-bridgeaction text-white" />
     </div>
   );
 }
@@ -263,17 +259,9 @@ function ScoreCell({ label, value, accent }: { label: string; value: number; acc
 
 function MentorVisual() {
   return (
-    <div className="relative mt-4 flex -space-x-3">
-      {["#4169E1", "#142B4F", "#0B7A70", "#3457C9"].map((color, i) => (
-        <div
-          key={color}
-          className="grid h-10 w-10 place-items-center rounded-full border-2 border-white text-xs font-semibold text-white shadow-sm"
-          style={{ backgroundColor: color, zIndex: 4 - i }}
-        >
-          {["A", "P", "R", "M"][i]}
-        </div>
-      ))}
-      <div className="ml-4 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-slate-100 text-xs font-medium text-slate-600">
+    <div className="relative mt-4 flex items-center">
+      <AvatarStack seeds={["bl-11", "bl-31", "bl-26", "bl-12"]} size={40} label="Verified mentors" />
+      <div className="ml-4 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-bridgecanvas-200 text-xs font-medium text-stone-600">
         +47
       </div>
     </div>

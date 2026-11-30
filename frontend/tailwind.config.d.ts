@@ -1,4 +1,4 @@
-/** Types for tailwind.config.js, so tests can check it against the design tokens (ADR-024). */
+/** Types for tailwind.config.js, so tests can check it against the design tokens (ADR-025). */
 type Scale = Record<string, string>;
 
 declare const config: {
@@ -6,11 +6,13 @@ declare const config: {
   theme: {
     extend: {
       colors: {
-        bridgenavy: Scale;
-        bridgeblue: Scale;
-        bridgeteal: Scale;
         bridgeink: Scale;
-        bridgecloud: string;
+        bridgedeep: Scale;
+        bridgecanvas: Scale;
+        bridgeaction: Scale;
+        bridgeproof: Scale;
+        bridgejo: Scale;
+        bridgemuted: Scale;
         bridgered: Scale;
         bridgeamber: Scale;
       };

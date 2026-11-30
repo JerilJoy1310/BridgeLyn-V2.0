@@ -1,13 +1,14 @@
 """Jo endpoints — F-JO-01 / F-JO-02 / F-JO-03."""
 from __future__ import annotations
 
-from rest_framework import status
+from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsStudent
 from core.ai import LLMError
 
+from .models import CareerRoadmap
 from .serializers import (
     CareerRoadmapRequestSerializer,
     CareerRoadmapResponseSerializer,
@@ -50,6 +51,33 @@ class CareerRoadmapView(_JoBaseView):
             CareerRoadmapResponseSerializer(roadmap).data,
             status=status.HTTP_201_CREATED,
         )
+
+
+class CareerRoadmapListView(generics.ListAPIView):
+    """GET /api/jo/roadmaps — the student's saved roadmaps, newest first."""
+
+    permission_classes = (IsStudent,)
+    serializer_class = CareerRoadmapResponseSerializer
+
+    def get_queryset(self):
+        return CareerRoadmap.objects.filter(student=self.request.user).order_by("-created_at")
+
+
+class LatestCareerRoadmapView(APIView):
+    """GET /api/jo/roadmaps/latest — the newest roadmap, or 404 when there is none.
+
+    Feeds the dashboard route; read-only, so it never calls the LLM.
+    """
+
+    permission_classes = (IsStudent,)
+
+    def get(self, request, *args, **kwargs):
+        roadmap = (
+            CareerRoadmap.objects.filter(student=request.user).order_by("-created_at").first()
+        )
+        if roadmap is None:
+            return Response({"detail": "No roadmap yet."}, status=status.HTTP_404_NOT_FOUND)
+        return Response(CareerRoadmapResponseSerializer(roadmap).data)
 
 
 class SkillGapView(_JoBaseView):

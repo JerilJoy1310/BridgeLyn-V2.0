@@ -1,48 +1,37 @@
 /** @type {import('tailwindcss').Config} */
-// Brand values mirror src/modules/maya-kit/theme/tokens.ts (ADR-024).
+// Brand values mirror src/modules/maya-kit/theme/tokens.ts (ADR-025).
 // tests/tokens.test.ts in maya-kit fails if these drift from the tokens.
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
-        // Midnight Navy — brand authority: hero, premium bands, footer, sidebar.
-        bridgenavy: {
-          DEFAULT: "#142B4F",
-          900: "#0F2140",
-          950: "#0A1A33",
-        },
-        // Electric Blue — interaction: buttons, links, active states, highlights.
-        bridgeblue: {
-          DEFAULT: "#4169E1",
-          50: "#F5F7FC",
-          100: "#E8EEFF",
-          300: "#8EA6F5",
-          600: "#3457C9",
-          700: "#2B48A8",
-        },
-        // Intelligent Teal — progress, success highlights, AI. Fills/on-dark only;
-        // use teal-700 for teal text on light grounds.
-        bridgeteal: {
-          DEFAULT: "#20C6B7",
-          50: "#E7F9F7",
-          100: "#C6F1EC",
-          500: "#20C6B7",
-          700: "#0B7A70",
-        },
-        // Slate Black — headings and body text.
-        bridgeink: {
-          DEFAULT: "#172033",
-        },
-        // Cloud White — app background.
-        bridgecloud: "#F5F7FC",
+        // Role-named brand tokens (ADR-025): a palette change is a value change here
+        // and in maya-kit tokens.ts, never a class rename. Palette: "Evergreen".
+        // Ink — body text.
+        bridgeink: { DEFAULT: "#0A1F17" },
+        // Deep — dark surfaces (passport card, dark bands); 700/600 raised/borders on it.
+        bridgedeep: { DEFAULT: "#0F2D21", 700: "#1A3D2F", 600: "#2B5241" },
+        // Canvas — the page; 200 = mist (subtle fills), 300 = line (hairlines).
+        bridgecanvas: { DEFAULT: "#F6F9F7", 200: "#EEF4F0", 300: "#DFE8E3" },
+        // Action — buttons, links, brand accent; 300 on deep grounds, 700 hover.
+        bridgeaction: { DEFAULT: "#0B7A4B", 50: "#E8F7EF", 300: "#5EE39B", 700: "#08643D" },
+        // Proof — XP, stamps, achievements. A fill on light grounds (never text);
+        // 700 for proof-family text on light grounds.
+        bridgeproof: { DEFAULT: "#FFC531", 50: "#FFF6D9", 700: "#875A00" },
+        // Jo — the AI; 300 on deep grounds, 700 text on 50.
+        bridgejo: { DEFAULT: "#6A45F5", 50: "#EFEAFF", 300: "#B9A6FF", 700: "#5130E0" },
+        // Muted text — DEFAULT on light grounds, 300 on deep.
+        bridgemuted: { DEFAULT: "#52635B", 300: "#A9BDB3" },
         // Semantic (light grounds; -300 for dark grounds).
-        bridgered: { DEFAULT: "#D92D20", 300: "#F97066" },
-        bridgeamber: { DEFAULT: "#B54708", 300: "#FDB022" },
+        bridgered: { DEFAULT: "#C4320A", 300: "#F97066" },
+        bridgeamber: { DEFAULT: "#A15C07", 300: "#FDB022" },
       },
       fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        display: ["Space Grotesk", "Inter", "system-ui", "sans-serif"],
+        sans: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        display: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        wordmark: ["Inter", "system-ui", "sans-serif"],
       },
       letterSpacing: {
         tightest: "-0.04em",

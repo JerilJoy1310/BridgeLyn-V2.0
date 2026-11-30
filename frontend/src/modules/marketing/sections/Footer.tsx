@@ -4,7 +4,7 @@ import { Brand } from "@bridgelyn/maya-kit";
 
 export function Footer() {
   return (
-    <footer className="bg-bridgenavy text-white">
+    <footer className="bg-bridgedeep text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-12">
         <div className="max-w-sm">
           <Brand variant="light" align="left" component="div" subtitle="Connecting Ambition With Experience" />

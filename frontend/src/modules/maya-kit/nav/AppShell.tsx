@@ -37,8 +37,9 @@ interface AppShellProps {
 }
 
 /**
- * Maya Kit AppShell (ADR-020, ADR-024) — Midnight Navy sidebar (permanent from
- * `md`, a drawer below it) + a light top bar + content. Presentational only:
+ * Maya Kit AppShell (ADR-020, ADR-025) — a mist sidebar (permanent from `md`,
+ * a drawer below it) with the active item as an action pill and a proof marker,
+ * a canvas top bar, and content. Presentational only:
  * navigation is driven by `navItems` + `onNavigate` + `currentPath`, so it stays
  * router-free and lives in the maya-kit leaf. The authenticated DashboardShell
  * (in `auth`) wires user/logout.
@@ -56,23 +57,25 @@ export function AppShell({
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
-  const navBg = semantic[theme.palette.mode].nav;
+  const s = semantic[theme.palette.mode];
+  const navBg = s.nav;
+  const marker = theme.palette.mode === "light" ? brand.proof : brand.ink;
 
   const navList = (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", bgcolor: navBg, color: brand.white }}>
-      <Box
-        sx={{
-          height: layout.appbar,
-          flexShrink: 0,
-          display: "flex",
-          alignItems: "center",
-          px: 2.5,
-          borderBottom: `1px solid ${alpha(brand.white, 0.08)}`,
-        }}
-      >
-        <Brand variant="light" align="left" component="div" />
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        bgcolor: navBg,
+        color: s.text,
+        borderRight: `1px solid ${s.divider}`,
+      }}
+    >
+      <Box sx={{ height: layout.appbar, flexShrink: 0, display: "flex", alignItems: "center", px: 2.5 }}>
+        <Brand align="left" component="div" />
       </Box>
-      <List component="nav" aria-label="Main" sx={{ px: 1.5, py: 1.5, overflowY: "auto", flex: 1 }}>
+      <List component="nav" aria-label="Main" sx={{ px: 1.5, pt: 0.5, pb: 2, overflowY: "auto", flex: 1 }}>
         {navItems.map((item, index) => {
           const Icon = item.icon;
           const selected = currentPath === item.path;
@@ -85,14 +88,14 @@ export function AppShell({
                   disableSticky
                   sx={{
                     bgcolor: "transparent",
-                    color: alpha(brand.white, 0.6),
+                    color: s.textMuted,
                     fontSize: 11,
                     fontWeight: 700,
-                    letterSpacing: "0.08em",
+                    letterSpacing: "0.1em",
                     textTransform: "uppercase",
-                    lineHeight: "32px",
+                    lineHeight: "30px",
                     px: 1.5,
-                    mt: index === 0 ? 0 : 1,
+                    mt: index === 0 ? 0 : 1.25,
                   }}
                 >
                   {item.section}
@@ -107,24 +110,30 @@ export function AppShell({
                   setMobileOpen(false);
                 }}
                 sx={{
-                  borderRadius: `${radius.control}px`,
+                  borderRadius: `${radius.field}px`,
                   mb: 0.25,
                   minHeight: 44,
                   px: 1.5,
-                  color: alpha(brand.white, 0.82),
-                  "& .MuiListItemIcon-root": { color: alpha(brand.white, 0.6), minWidth: 34 },
-                  "&:hover": { bgcolor: alpha(brand.white, 0.06) },
-                  "&.Mui-selected, &.Mui-selected:hover": {
-                    bgcolor: alpha(brand.blue300, 0.18),
-                    color: brand.white,
+                  color: s.text,
+                  "& .MuiListItemIcon-root": { color: s.textMuted, minWidth: 34 },
+                  "&:hover": { bgcolor: alpha(s.text, 0.06) },
+                  "&.Mui-selected, &.Mui-selected:hover": { bgcolor: s.primary, color: s.onPrimary },
+                  "&.Mui-selected .MuiListItemIcon-root": { color: s.onPrimary },
+                  "&.Mui-selected::after": {
+                    content: '""',
+                    width: 6,
+                    height: 6,
+                    borderRadius: "2px",
+                    bgcolor: marker,
+                    ml: 1,
+                    flexShrink: 0,
                   },
-                  "&.Mui-selected .MuiListItemIcon-root": { color: brand.blue300 },
-                  "&.Mui-focusVisible": { outline: `2px solid ${brand.blue300}`, outlineOffset: -2 },
+                  "&.Mui-focusVisible": { outline: `2px solid ${s.focus}`, outlineOffset: -2 },
                   "&.Mui-disabled": { opacity: 0.5 },
                 }}
               >
                 <ListItemIcon>
-                  <Icon size={19} />
+                  <Icon size={18} />
                 </ListItemIcon>
                 <ListItemText
                   primary={item.label}
@@ -135,7 +144,7 @@ export function AppShell({
                     label="Soon"
                     size="small"
                     variant="outlined"
-                    sx={{ color: alpha(brand.white, 0.7), borderColor: alpha(brand.white, 0.3), height: 22 }}
+                    sx={{ color: s.textMuted, borderColor: s.border, height: 22 }}
                   />
                 ) : null}
               </ListItemButton>
@@ -154,7 +163,8 @@ export function AppShell({
         sx={{
           width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
           ml: { md: `${DRAWER_WIDTH}px` },
-          bgcolor: "background.paper",
+          bgcolor: alpha(s.background, 0.92),
+          backdropFilter: "saturate(1.2) blur(8px)",
           color: "text.primary",
           borderBottom: "1px solid",
           borderColor: "divider",
