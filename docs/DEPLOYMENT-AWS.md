@@ -20,7 +20,7 @@ setup in `docs/DEPLOYMENT.md`; this file covers what is AWS-specific.
 | Uploads | Private S3 bucket `bridgelyn-media-<account>`; `USE_S3=true` with blank keys, so django-storages uses the IAM role. Versioned (deleted files recoverable for 30 days); served with signed URLs |
 | Backups | Nightly `pg_dump` at 02:00 IST to `bridgelyn-backups-<account>` (kept 30 days; the server can add dumps but not delete them) + daily disk snapshots at 02:30 IST (last 7) |
 | Self-healing | Alarm → auto-recover on AWS hardware faults; alarm → reboot if the OS stops answering for 5 minutes |
-| Billing alert | Monthly budget (default US$60): e-mail at 80% actual and when the forecast passes 100% |
+| Billing alert | Monthly budget (US$60 in Mumbai, US$100 elsewhere), counted **before credits** so it also warns when free credits are running out: e-mail at 80% actual and when the forecast passes 100% |
 | Terraform state | S3 bucket `bridgelyn-tfstate-<account>` (versioned, locked) |
 
 Rough cost: **about US$45/month** on-demand. The server is ~US$36 of that
@@ -60,6 +60,13 @@ use an account made with **Sign up for AWS (advanced)**. Either way the
 account must be on the **Paid plan**: the Free plan only runs small instance
 types (or run with `BRIDGELYN_INSTANCE_TYPE=m7i-flex.large`, which is
 Free-tier eligible, while credits last).
+
+**Running on Free-plan credits only.** Use the `m7i-flex.large` command. In
+Sydney that size uses roughly US$96/month of credit, so US$100 lasts about a
+month and US$200 about two. The budget e-mail arrives at US$80 of usage. When
+the credits (or the 6-month free period) run out, AWS stops the account's
+services and the site goes offline; upgrading to the Paid plan within 90 days
+restores everything.
 
 **2. DNS (Cloudflare).** `bridgelyn.in` → DNS → Records. Three A records, all
 **DNS only (grey cloud)** so Caddy can issue its Let's Encrypt certificates:

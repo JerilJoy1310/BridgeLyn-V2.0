@@ -8,20 +8,11 @@
 #
 # Also here: daily disk snapshots, automatic recovery, and a billing alert.
 
-# Latest Ubuntu 24.04 LTS (amd64) from Canonical.
-data "aws_ami" "ubuntu" {
-  most_recent = true
-  owners      = ["099720109477"] # Canonical
-
-  filter {
-    name   = "name"
-    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
-  }
-
-  filter {
-    name   = "virtualization-type"
-    values = ["hvm"]
-  }
+# Current Ubuntu 24.04 LTS (amd64), as published by Canonical in Parameter
+# Store: the same image the console's Quick Start offers, which is the one
+# marked Free-tier eligible for Free-plan accounts.
+data "aws_ssm_parameter" "ubuntu" {
+  name = "/aws/service/canonical/ubuntu/server/24.04/stable/current/amd64/hvm/ebs-gp3/ami-id"
 }
 
 resource "aws_key_pair" "deploy" {
@@ -30,7 +21,7 @@ resource "aws_key_pair" "deploy" {
 }
 
 resource "aws_instance" "server" {
-  ami                     = data.aws_ami.ubuntu.id
+  ami                     = nonsensitive(data.aws_ssm_parameter.ubuntu.value)
   instance_type           = var.instance_type
   subnet_id               = aws_subnet.public.id
   vpc_security_group_ids  = [aws_security_group.server.id]
@@ -157,6 +148,12 @@ resource "aws_budgets_budget" "monthly" {
   limit_amount = tostring(var.monthly_budget_usd)
   limit_unit   = "USD"
   time_unit    = "MONTHLY"
+
+  # Track usage before credits: with credits counted, the bill stays at $0 and
+  # the alert would never warn that the free credits are running out.
+  cost_types {
+    include_credit = false
+  }
 
   notification {
     comparison_operator        = "GREATER_THAN"

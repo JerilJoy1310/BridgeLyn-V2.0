@@ -46,9 +46,16 @@ if ! region_ok "$REGION"; then
   fi
 fi
 case "$REGION" in
-  ap-south-1)     PLACE="Mumbai";  COST="about US\$45/month"; BUDGET=60 ;;
-  ap-southeast-2) PLACE="Sydney";  COST="about US\$80/month"; BUDGET=100 ;;
-  *)              PLACE="$REGION"; COST="see calculator.aws for this Region"; BUDGET=100 ;;
+  ap-south-1)     PLACE="Mumbai";  BUDGET=60 ;;
+  ap-southeast-2) PLACE="Sydney";  BUDGET=100 ;;
+  *)              PLACE="$REGION"; BUDGET=100 ;;
+esac
+case "$REGION:$INSTANCE_TYPE" in
+  ap-south-1:t3a.large)          COST="about US\$45/month" ;;
+  ap-south-1:m7i-flex.large)     COST="about US\$82/month" ;;
+  ap-southeast-2:t3a.large)      COST="about US\$80/month" ;;
+  ap-southeast-2:m7i-flex.large) COST="about US\$96/month" ;;
+  *)                             COST="see calculator.aws" ;;
 esac
 say "AWS account $ACCOUNT_ID, Region $REGION ($PLACE), server $INSTANCE_TYPE"
 
