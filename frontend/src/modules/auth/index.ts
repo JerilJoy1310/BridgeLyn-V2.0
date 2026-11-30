@@ -13,6 +13,11 @@ export { DashboardShell } from "./components/DashboardShell";
 export { GoogleButton } from "./components/GoogleButton";
 export { LinkedInButton } from "./components/LinkedInButton";
 export { OAuthDivider } from "./components/OAuthDivider";
+export {
+  GOOGLE_BUTTON_VISIBLE,
+  LINKEDIN_BUTTON_VISIBLE,
+  socialButtonVisible,
+} from "./components/socialConfig";
 
 export { LinkedInCallbackPage } from "./pages/LinkedInCallbackPage";
 export { LoginPage } from "./pages/LoginPage";

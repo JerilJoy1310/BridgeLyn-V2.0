@@ -17,7 +17,8 @@ Live since 2026-11-30. The full stack runs on one EC2 server in Sydney, running
 | IP | Elastic IP printed by `infra/aws/bootstrap.sh` (also `terraform output server_ip`) |
 | DNS | Hostinger (registrar + nameservers `ns1`/`ns2.dns-parking.com`): `@`, `www`, `api` A-records → the Elastic IP |
 | TLS | Caddy auto-issues + renews Let's Encrypt certs for all 3 hostnames |
-| Visibility | **Private preview**: `bridgelyn.in` / `www` ask for user `bridgelyn` + the `SITE_PASSWORD` secret; the API host stays open (the app calls it) |
+| Visibility | **Public.** Private preview (user `bridgelyn` + the `SITE_PASSWORD` secret) was on for the first day; add the secret and deploy to lock the site again |
+| Social sign-in | Client IDs come from repo variables `VITE_GOOGLE_OAUTH_CLIENT_ID` / `VITE_LINKEDIN_CLIENT_ID` (+ secret `LINKEDIN_CLIENT_SECRET`); each deploy bakes them into the SPA and writes them into `.env.prod`. Unset = button hidden |
 | Billing | AWS Free plan, credits only (~US$96/month of credit → about a month). Upgrade to the Paid plan before they run out or the account closes. Budget US$100, e-mail at 80% |
 | Access | Session Manager (EC2 console → Connect), or `ssh -i ~/.ssh/bridgelyn_deploy deploy@<IP>`; key in CloudShell + Parameter Store `/bridgelyn/deploy-ssh-key` |
 | Prod env | `/home/deploy/bridgelyn-mvp/infra/docker/.env.prod`, generated at first boot (`scripts/gen-env-prod.sh`), never committed |
@@ -26,10 +27,10 @@ Live since 2026-11-30. The full stack runs on one EC2 server in Sydney, running
 | Terraform state | `s3://bridgelyn-tfstate-<account>/bridgelyn/aws.tfstate` |
 
 ### Pending before real users
-- Real secrets in `.env.prod`: SMTP, OAuth client IDs, an AI provider key, Daily.co.
+- Google sign-in client ID (repo variable, see `docs/DEPLOYMENT-AWS.md`).
+- Real secrets in `.env.prod`: SMTP, an AI provider key, Daily.co.
 - The first admin account (the admin door has no user yet).
 - CSP enforcement (`django-csp`).
-- Go public: delete the `SITE_PASSWORD` secret, then Actions → Deploy.
 
 ### Previous host: GCP (ADR-023)
 

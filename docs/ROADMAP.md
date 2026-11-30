@@ -2,15 +2,16 @@
 
 > Living doc. Update at the end of every working session.
 
-## Deployment status — live on AWS, private preview (ADR-027)
+## Deployment status — live on AWS (ADR-027)
 
 **Live since 2026-11-30.** One EC2 server in **Sydney** (`ap-southeast-2`,
 `m7i-flex.large`, AWS Free-plan credits) created by `infra/aws/` (one CloudShell
 command: `infra/aws/bootstrap.sh`), running `infra/docker/docker-compose.prod.yml`
 behind Caddy for **https://bridgelyn.in** + **https://api.bridgelyn.in**. DNS at
-Hostinger (A records `@`, `www`, `api` → the Elastic IP). The website is
-password-locked (user `bridgelyn` + the `SITE_PASSWORD` secret) until launch.
-`deploy.yml` (test-gated) deploys on every push to `main`. Uploads on S3 (IAM
+Hostinger (A records `@`, `www`, `api` → the Elastic IP). Public since the same
+day: the private-preview lock (`SITE_PASSWORD` secret) was removed; setting the
+secret again re-locks the site on the next deploy. `deploy.yml` (test-gated)
+deploys on every push to `main`. Uploads on S3 (IAM
 role), nightly DB dumps to S3, daily snapshots, auto-recovery, billing alert.
 Steps and operations: `docs/DEPLOYMENT-AWS.md`.
 
@@ -19,9 +20,11 @@ account to the Paid plan (unused credits carry over). Otherwise AWS closes the
 account and the site goes offline (90 days to upgrade and recover). The budget
 e-mail at US$80 of usage is the cue.
 
-**Pending before real users:** real secrets (SMTP, OAuth, AI key, Daily.co) in
-`.env.prod`, the first admin account, CSP enforcement (django-csp), then delete
-`SITE_PASSWORD` to go public. Delete the old GCP VM (ADR-023) if it still runs.
+**Pending:** Google sign-in needs its client ID in the repo variable
+`VITE_GOOGLE_OAUTH_CLIENT_ID` (steps in `docs/DEPLOYMENT-AWS.md`; until then the
+button is hidden in production). Real keys for SMTP, AI and Daily.co in
+`.env.prod`, the first admin account, CSP enforcement (django-csp). Delete the
+old GCP VM (ADR-023) if it still runs.
 
 ## Target & architecture (read before planning new work)
 

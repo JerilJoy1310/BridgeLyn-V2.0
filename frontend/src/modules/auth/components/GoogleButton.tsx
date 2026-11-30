@@ -6,6 +6,7 @@ import { Alert, Box } from "@bridgelyn/maya-kit";
 import { oauthApi } from "../api/auth";
 import { tokenStorage } from "../api/client";
 import { ROLE_HOME } from "../routing/portals";
+import { GOOGLE_CLIENT_ID as CLIENT_ID } from "./socialConfig";
 
 declare global {
   interface Window {
@@ -44,7 +45,6 @@ interface GoogleButtonProps {
 }
 
 const GIS_SCRIPT = "https://accounts.google.com/gsi/client";
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_OAUTH_CLIENT_ID ?? "";
 
 export function GoogleButton({
   role,
@@ -112,11 +112,12 @@ export function GoogleButton({
   }, [ready, role, label, onSuccess, onError]);
 
   if (!CLIENT_ID) {
-    return (
+    // Setup hint for developers only; production builds render nothing.
+    return import.meta.env.DEV ? (
       <Alert severity="info" variant="outlined" role="status">
         Google sign-in disabled — set VITE_GOOGLE_OAUTH_CLIENT_ID to enable.
       </Alert>
-    );
+    ) : null;
   }
 
   return (

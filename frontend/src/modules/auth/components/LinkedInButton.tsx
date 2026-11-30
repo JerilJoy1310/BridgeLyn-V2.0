@@ -6,6 +6,7 @@ import { Alert, Box, Button } from "@bridgelyn/maya-kit";
 import { oauthApi } from "../api/auth";
 import { tokenStorage } from "../api/client";
 import { ROLE_HOME } from "../routing/portals";
+import { LINKEDIN_CLIENT_ID as CLIENT_ID } from "./socialConfig";
 
 interface LinkedInButtonProps {
   role?: SocialRole;
@@ -13,7 +14,6 @@ interface LinkedInButtonProps {
   onError?: (message: string) => void;
 }
 
-const CLIENT_ID = import.meta.env.VITE_LINKEDIN_CLIENT_ID ?? "";
 const REDIRECT_URI =
   import.meta.env.VITE_LINKEDIN_REDIRECT_URI ?? "http://localhost:5173/auth/linkedin/callback";
 const STATE_KEY = "bridgelyn.linkedin_state";
@@ -87,11 +87,12 @@ export function LinkedInButton({
   };
 
   if (!CLIENT_ID) {
-    return (
+    // Setup hint for developers only; production builds render nothing.
+    return import.meta.env.DEV ? (
       <Alert severity="info" variant="outlined" role="status">
         LinkedIn sign-in disabled — set VITE_LINKEDIN_CLIENT_ID to enable.
       </Alert>
-    );
+    ) : null;
   }
 
   return (

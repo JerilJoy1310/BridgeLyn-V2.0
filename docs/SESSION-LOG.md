@@ -1414,9 +1414,21 @@ ok; `bridgelyn.in` answers with the password prompt. PR #7 (a `SITE_DOMAIN`
 variable for running on another domain) closed as not needed. Docs updated to
 the live setup (ROADMAP, ENVIRONMENT, DEPLOYMENT-AWS, ADR-027 "As built").
 
-**Next:** upgrade the AWS account to the Paid plan before the credits run out
-(about a month); real keys for e-mail, AI, OAuth and Daily.co; first admin
-account; CSP enforcement; delete `SITE_PASSWORD` at launch; delete the old GCP VM.
+**Public + social sign-in (same session):** The founder asked to remove the
+password (delete `SITE_PASSWORD`, redeploy) and why Google sign-in didn't work:
+no client ID existed anywhere, so the SPA showed a developer hint and the API
+would have refused the token. Now `socialConfig.ts` (auth) holds the client
+IDs; an unconfigured provider renders its hint only in development and nothing
+in production, and the login / student sign-up pages drop the social block and
+its divider when no button would show (`socialSignIn.test.tsx`). `deploy.yml`
+writes `GOOGLE_OAUTH_CLIENT_ID` / `LINKEDIN_CLIENT_ID` (repo variables) and
+`LINKEDIN_CLIENT_SECRET` (secret) into `.env.prod` on each deploy, only when
+set. Google Cloud steps: DEPLOYMENT-AWS → *Turn on Google sign-in*.
+
+**Next:** Google client ID (founder, in Google Cloud) → repo variable → deploy;
+upgrade the AWS account to the Paid plan before the credits run out (about a
+month); real keys for e-mail, AI and Daily.co; first admin account; CSP
+enforcement; delete the old GCP VM.
 
 ---
 
