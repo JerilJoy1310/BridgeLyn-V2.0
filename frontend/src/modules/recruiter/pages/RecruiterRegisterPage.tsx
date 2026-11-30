@@ -44,7 +44,7 @@ export function RecruiterRegisterPage(): React.ReactNode {
     setError(null);
     try {
       await recruiterApi.register(values);
-      navigate("/login", { replace: true });
+      navigate("/login/recruiter", { replace: true });
     } catch (err) {
       const message =
         err && typeof err === "object" && "response" in err
@@ -63,7 +63,7 @@ export function RecruiterRegisterPage(): React.ReactNode {
       footer={
         <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
           Already onboard?{" "}
-          <MuiLink component={Link} to="/login" color="primary" underline="hover">
+          <MuiLink component={Link} to="/login/recruiter" color="primary" underline="hover">
             Sign in
           </MuiLink>
         </Typography>

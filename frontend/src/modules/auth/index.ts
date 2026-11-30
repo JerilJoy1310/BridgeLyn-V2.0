@@ -16,6 +16,9 @@ export { OAuthDivider } from "./components/OAuthDivider";
 
 export { LinkedInCallbackPage } from "./pages/LinkedInCallbackPage";
 export { LoginPage } from "./pages/LoginPage";
+export { PortalChooserPage } from "./pages/PortalChooserPage";
+export { LOGIN_PATH, PORTAL_FOR_ROLE, ROLE_HOME } from "./routing/portals";
+export type { Portal } from "./routing/portals";
 export { VerifyEmailPage } from "./pages/VerifyEmailPage";
 
 export { ProtectedRoute } from "./routing/ProtectedRoute";

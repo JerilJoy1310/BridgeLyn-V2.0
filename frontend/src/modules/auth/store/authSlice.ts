@@ -2,8 +2,11 @@ import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/tool
 
 import type { User } from "@bridgelyn/shared-types";
 
+import { isAxiosError } from "axios";
+
 import { authApi } from "../api/auth";
 import { tokenStorage } from "../api/client";
+import { isPortal, type Portal } from "../routing/portals";
 
 export interface AuthState {
   user: User | null;
@@ -16,6 +19,8 @@ export interface AuthState {
   twoFactorChallenge: string | null;
   /** True when the user logged in but has no confirmed TOTP device yet. */
   mustSetup2fa: boolean;
+  /** Set when credentials were right but the account belongs to another door. */
+  errorPortal: Portal | null;
 }
 
 const initialState: AuthState = {
@@ -26,7 +31,24 @@ const initialState: AuthState = {
   twoFactorPending: false,
   twoFactorChallenge: null,
   mustSetup2fa: false,
+  errorPortal: null,
 };
+
+/** A readable message (and, for `wrong_portal`, the right door) from an API error. */
+export interface AuthFailure {
+  message: string;
+  portal: Portal | null;
+}
+
+function authFailure(error: unknown, fallback: string): AuthFailure {
+  if (isAxiosError(error)) {
+    const data = error.response?.data as { detail?: unknown; code?: unknown; portal?: unknown } | undefined;
+    const detail = typeof data?.detail === "string" ? data.detail : null;
+    if (error.response?.status === 401) return { message: detail ?? "Email or password is incorrect.", portal: null };
+    if (detail) return { message: detail, portal: data?.code === "wrong_portal" && isPortal(data.portal) ? data.portal : null };
+  }
+  return { message: fallback, portal: null };
+}
 
 type LoginThunkResult =
   | { kind: "logged-in"; user: User; mustSetup2fa: boolean }
@@ -34,12 +56,13 @@ type LoginThunkResult =
 
 export const loginThunk = createAsyncThunk<
   LoginThunkResult,
-  { email: string; password: string }
+  { email: string; password: string; portal?: Portal },
+  { rejectValue: AuthFailure }
 >(
   "auth/login",
   async (creds, { rejectWithValue }) => {
     try {
-      const result = await authApi.login(creds.email, creds.password);
+      const result = await authApi.login(creds.email, creds.password, creds.portal);
       if (result.twoFactorRequired) {
         return { kind: "2fa-required", challenge: result.challenge } as const;
       }
@@ -54,8 +77,7 @@ export const loginThunk = createAsyncThunk<
         mustSetup2fa: result.mustSetup2fa ?? false,
       } as const;
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Login failed";
-      return rejectWithValue(message);
+      return rejectWithValue(authFailure(error, "Sign-in failed. Try again."));
     }
   },
 );
@@ -63,7 +85,8 @@ export const loginThunk = createAsyncThunk<
 /** Complete a 2FA challenge after a 202 from /login. */
 export const verifyTwoFactorThunk = createAsyncThunk<
   User,
-  { challenge: string; otp: string }
+  { challenge: string; otp: string },
+  { rejectValue: AuthFailure }
 >("auth/verifyTwoFactor", async ({ challenge, otp }, { rejectWithValue }) => {
   try {
     const result = await authApi.verifyTwoFactor(challenge, otp);
@@ -72,8 +95,7 @@ export const verifyTwoFactorThunk = createAsyncThunk<
     }
     return result.user;
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Verification failed";
-    return rejectWithValue(message);
+    return rejectWithValue(authFailure(error, "That code didn't work. Try the newest one."));
   }
 });
 
@@ -114,6 +136,7 @@ const authSlice = createSlice({
       .addCase(loginThunk.pending, (state) => {
         state.status = "loading";
         state.error = null;
+        state.errorPortal = null;
         state.twoFactorPending = false;
         state.twoFactorChallenge = null;
       })
@@ -130,7 +153,8 @@ const authSlice = createSlice({
       })
       .addCase(loginThunk.rejected, (state, action) => {
         state.status = "failed";
-        state.error = (action.payload as string) ?? "Login failed";
+        state.error = action.payload?.message ?? "Sign-in failed. Try again.";
+        state.errorPortal = action.payload?.portal ?? null;
       })
       .addCase(verifyTwoFactorThunk.fulfilled, (state, action) => {
         state.status = "succeeded";
@@ -139,7 +163,7 @@ const authSlice = createSlice({
         state.twoFactorChallenge = null;
       })
       .addCase(verifyTwoFactorThunk.rejected, (state, action) => {
-        state.error = (action.payload as string) ?? "Verification failed";
+        state.error = action.payload?.message ?? "Verification failed";
       })
       .addCase(bootstrapAuthThunk.fulfilled, (state, action) => {
         state.user = action.payload;

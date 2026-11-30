@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# Bridgelyn — first boot of the AWS server (cloud-init runs this once, as root).
+#
+# Installs Docker, creates the `deploy` user that GitHub Actions SSHes in as,
+# checks out the repo (compose files, Caddyfile, scripts), writes .env.prod with
+# freshly generated secrets, and schedules the nightly database backup.
+# The app itself starts on the first GitHub Actions deploy.
+#
+# Rendered by Terraform (templatefile): only $${...} with braces is a Terraform
+# value; shell variables below are written without braces on purpose.
+# Log on the server: /var/log/bridgelyn-setup.log
+set -euo pipefail
+exec > >(tee -a /var/log/bridgelyn-setup.log) 2>&1
+echo "[setup] start $(date -u)"
+
+APP_DIR="${app_dir}"
+export DEBIAN_FRONTEND=noninteractive
+
+retry() {
+  local n=0
+  until "$@"; do
+    n=$((n + 1))
+    if [ "$n" -ge 20 ]; then
+      echo "[setup] giving up: $*"
+      return 1
+    fi
+    echo "[setup] retry $n: $*"
+    sleep 15
+  done
+}
+
+# The Elastic IP attaches a few seconds after launch: wait for the internet.
+retry curl -fsS -o /dev/null https://get.docker.com
+
+# (Unattended upgrades may hold the apt lock right after boot: wait for it.)
+retry apt-get -o DPkg::Lock::Timeout=300 update -y
+retry apt-get -o DPkg::Lock::Timeout=300 install -y ca-certificates curl git openssl cron fail2ban
+
+# Docker, with container log rotation so logs can't fill the disk.
+mkdir -p /etc/docker
+cat > /etc/docker/daemon.json <<'JSON'
+{ "log-driver": "json-file", "log-opts": { "max-size": "10m", "max-file": "5" } }
+JSON
+if ! command -v docker >/dev/null 2>&1; then
+  retry sh -c 'curl -fsSL https://get.docker.com | sh'
+fi
+systemctl enable --now docker
+
+# AWS CLI for the nightly backup upload (credentials come from the IAM role).
+snap wait system seed.loaded
+retry snap install aws-cli --classic
+
+# 2 GB swap: headroom for image pulls and migrations.
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+# deploy user — GitHub Actions (appleboy/ssh-action) logs in as this user.
+id -u deploy >/dev/null 2>&1 || useradd -m -s /bin/bash deploy
+usermod -aG docker deploy
+install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
+echo "${ssh_public_key}" > /home/deploy/.ssh/authorized_keys
+chown deploy:deploy /home/deploy/.ssh/authorized_keys
+chmod 600 /home/deploy/.ssh/authorized_keys
+
+# App checkout (public repo): compose files, Caddyfile, scripts. Images come
+# from GHCR; deploy.yml runs `git pull` here before every deploy.
+if [ ! -d "$APP_DIR/.git" ]; then
+  retry sudo -u deploy git clone --branch "${repo_branch}" "${repo_url}" "$APP_DIR"
+fi
+
+# .env.prod with fresh secrets; uploads go to S3 through the IAM role.
+# Never overwrites an existing file.
+sudo -u deploy env \
+  MEDIA_BUCKET="${media_bucket}" \
+  BACKUP_BUCKET="${backup_bucket}" \
+  AWS_REGION="${region}" \
+  bash "$APP_DIR/scripts/gen-env-prod.sh"
+
+# Nightly database dump → S3 at 02:00 IST (20:30 UTC).
+cat > /etc/cron.d/bridgelyn-backup <<CRON
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin
+30 20 * * * deploy $APP_DIR/scripts/backup-db.sh >> /home/deploy/backup.log 2>&1
+CRON
+chmod 644 /etc/cron.d/bridgelyn-backup
+
+echo "[setup] done $(date -u) — ready for the first GitHub Actions deploy"

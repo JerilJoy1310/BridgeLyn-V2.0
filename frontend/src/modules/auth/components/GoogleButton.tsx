@@ -5,6 +5,7 @@ import { Alert, Box } from "@bridgelyn/maya-kit";
 
 import { oauthApi } from "../api/auth";
 import { tokenStorage } from "../api/client";
+import { ROLE_HOME } from "../routing/portals";
 
 declare global {
   interface Window {
@@ -87,7 +88,7 @@ export function GoogleButton({
           const result = await oauthApi.google(response.credential, role);
           tokenStorage.set(result.access, result.refresh);
           // Hard refresh so RTK bootstrap picks up the new session.
-          window.location.assign(`/${result.user.role.replace("_", "-")}/dashboard`);
+          window.location.assign(ROLE_HOME[result.user.role]);
           onSuccess?.({ created: result.created });
         } catch (err) {
           const detail =

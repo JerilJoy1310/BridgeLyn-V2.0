@@ -12,7 +12,7 @@
 #   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
 name: bridgelyn
 
-x-core-image: &core-image ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/core:${IMAGE_TAG:-latest}
+x-core-image: &core-image ${REGISTRY:-ghcr.io/jeriljoy1310/bridgelyn}/core:${IMAGE_TAG:-latest}
 
 services:
   # ---- edge: TLS + routing (bridgelyn.in → SPA, api.bridgelyn.in → core/ws) --
@@ -34,7 +34,7 @@ services:
 
   # ---- frontend SPA (nginx serving the Vite build) -------------------------
   frontend:
-    image: ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/frontend:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/jeriljoy1310/bridgelyn}/frontend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     expose:
       - "80"
@@ -116,7 +116,7 @@ services:
 
   # ---- AI satellite (FastAPI) — internal only ------------------------------
   ai:
-    image: ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/ai:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/jeriljoy1310/bridgelyn}/ai:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: [.env.prod]
     expose:
@@ -126,7 +126,7 @@ services:
   # In-memory connection hub → EXACTLY ONE instance. Do not scale to >1 until a
   # Redis pub/sub backplane is added (see services/realtime/README).
   realtime:
-    image: ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/realtime:${IMAGE_TAG:-latest}
+    image: ${REGISTRY:-ghcr.io/jeriljoy1310/bridgelyn}/realtime:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file: [.env.prod]
     expose:

@@ -51,7 +51,7 @@ def test_super_admin_without_device_logs_in_normally(api_client):
     admin = SuperAdminUserFactory(email="adminno2fa@bridgelyn.in")
     res = api_client.post(
         reverse("accounts:login"),
-        {"email": admin.email, "password": "test-password-2026"},
+        {"email": admin.email, "password": "test-password-2026", "portal": "admin"},
         format="json",
     )
     assert res.status_code == 200
@@ -67,7 +67,7 @@ def test_super_admin_with_device_gets_202_challenge(api_client):
 
     res = api_client.post(
         reverse("accounts:login"),
-        {"email": admin.email, "password": "test-password-2026"},
+        {"email": admin.email, "password": "test-password-2026", "portal": "admin"},
         format="json",
     )
     assert res.status_code == 202
@@ -87,7 +87,7 @@ def test_2fa_verify_accepts_correct_otp(api_client):
     # Step 1: login → 202 + challenge
     res = api_client.post(
         reverse("accounts:login"),
-        {"email": admin.email, "password": "test-password-2026"},
+        {"email": admin.email, "password": "test-password-2026", "portal": "admin"},
         format="json",
     )
     assert res.status_code == 202
@@ -115,7 +115,7 @@ def test_2fa_verify_rejects_invalid_otp(api_client):
 
     res = api_client.post(
         reverse("accounts:login"),
-        {"email": admin.email, "password": "test-password-2026"},
+        {"email": admin.email, "password": "test-password-2026", "portal": "admin"},
         format="json",
     )
     challenge = res.data["challenge"]
