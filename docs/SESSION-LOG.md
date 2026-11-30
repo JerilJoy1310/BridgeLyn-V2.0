@@ -1386,6 +1386,15 @@ auto-deploy (images built on the VM). The deploy job failed only because the
 A records (DNS only) → secrets `VM_HOST`/`VM_USER=deploy`/`VM_SSH_KEY`/
 `GHCR_PAT` → Actions → Deploy. Then retire the GCP VM.
 
+**Follow-up (same session):** The user's new AWS account uses the *new AWS
+experience* (projects): AWS locks it to Sydney (`ap-southeast-2`) for India
+and its Free plan only runs small instance types. `bootstrap.sh` now detects a
+denied Region and falls back to the console's Region (budget scales: $60
+Mumbai / $100 elsewhere), accepts `BRIDGELYN_INSTANCE_TYPE`, and the subnet
+uses the Region's first available zone. Agent Toolkit for AWS can't be set up
+from the cloud workspace (no route to AWS endpoints); it isn't needed for the
+deploy.
+
 ---
 
 ## How to add a new session entry

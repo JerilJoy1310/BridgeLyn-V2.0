@@ -1,13 +1,13 @@
 variable "region" {
-  description = "AWS region. Mumbai keeps the app close to Indian users."
+  description = "AWS region. Mumbai keeps the app close to Indian users; accounts locked to another region (new AWS experience) pass theirs."
   type        = string
   default     = "ap-south-1"
 }
 
 variable "availability_zone" {
-  description = "Availability zone for the server's subnet."
+  description = "Availability zone for the server's subnet. Empty = the region's first available zone."
   type        = string
-  default     = "ap-south-1a"
+  default     = ""
 }
 
 variable "instance_type" {

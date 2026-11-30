@@ -50,7 +50,16 @@ The e-mail gets billing alerts (optional). The script installs Terraform,
 creates the deploy SSH key (also saved encrypted in Parameter Store as
 `/bridgelyn/deploy-ssh-key`), shows the plan and asks for `yes`. At the end it
 prints the server IP, the DNS records, the GitHub secrets and the private key.
-It works from CloudShell in any region; the server always goes to Mumbai.
+
+**Which AWS account.** The server goes to Mumbai when the account allows it.
+Accounts made with the *new AWS experience* (projects, social sign-in) are
+locked by AWS to one Region chosen from the contact address (India → Sydney,
+`ap-southeast-2`); the script detects this and uses that Region instead, which
+works but is slower for Indian users and costs more (~US$80/month). For Mumbai,
+use an account made with **Sign up for AWS (advanced)**. Either way the
+account must be on the **Paid plan**: the Free plan only runs small instance
+types (or run with `BRIDGELYN_INSTANCE_TYPE=m7i-flex.large`, which is
+Free-tier eligible, while credits last).
 
 **2. DNS (Cloudflare).** `bridgelyn.in` → DNS → Records. Three A records, all
 **DNS only (grey cloud)** so Caddy can issue its Let's Encrypt certificates:
@@ -151,3 +160,5 @@ Termination protection is on by design. To remove everything: set
 | Deploy job: `.env.prod: no such file` | First boot failed: read `/var/log/bridgelyn-setup.log` via Session Manager |
 | Browser certificate error | DNS doesn't point at the server yet, or the Cloudflare proxy is on (must be DNS only); then `$DC restart caddy` |
 | `terraform apply`: vCPU limit or account verification | New AWS accounts: wait for verification, or Service Quotas → raise "Running On-Demand Standard instances" |
+| `not eligible for Free Tier` | Account is on the Free plan: upgrade to the Paid plan (credits are kept), or re-run with `BRIDGELYN_INSTANCE_TYPE=m7i-flex.large` |
+| `can't create resources in ap-south-1` | New-AWS-experience account outside its Region: run the command from a CloudShell in the project's Region, or set `BRIDGELYN_REGION` |
