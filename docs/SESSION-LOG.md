@@ -1404,6 +1404,20 @@ the founder's Gmail; budget counts usage before credits (PR #5).
 by the Caddyfile through a glob (no file = public); caddy now mounts the whole
 `caddy/` directory and is reloaded after each deploy.
 
+**Live (same session):** The Cloudflare login had no `bridgelyn.in` zone; the
+domain is registered at Hostinger, so its nameservers went back to Hostinger
+(`ns1`/`ns2.dns-parking.com`) with A records `@`, `www`, `api` → the Elastic IP
+(old e-mail sending records removed by the founder). Secrets set (`VM_HOST`,
+`VM_USER`, `VM_SSH_KEY`, `SITE_PASSWORD`); Actions → Deploy green with the SSH
+step run. Checked: `api.bridgelyn.in/readyz` → database, cache and event bus
+ok; `bridgelyn.in` answers with the password prompt. PR #7 (a `SITE_DOMAIN`
+variable for running on another domain) closed as not needed. Docs updated to
+the live setup (ROADMAP, ENVIRONMENT, DEPLOYMENT-AWS, ADR-027 "As built").
+
+**Next:** upgrade the AWS account to the Paid plan before the credits run out
+(about a month); real keys for e-mail, AI, OAuth and Daily.co; first admin
+account; CSP enforcement; delete `SITE_PASSWORD` at launch; delete the old GCP VM.
+
 ---
 
 ## How to add a new session entry

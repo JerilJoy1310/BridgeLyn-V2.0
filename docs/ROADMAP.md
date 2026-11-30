@@ -2,23 +2,26 @@
 
 > Living doc. Update at the end of every working session.
 
-## Deployment status — moving to AWS (ADR-027)
+## Deployment status — live on AWS, private preview (ADR-027)
 
-Production host is **one EC2 server in Mumbai** created by `infra/aws/`
-(one CloudShell command: `infra/aws/bootstrap.sh`), running
-`infra/docker/docker-compose.prod.yml` behind Caddy for **https://bridgelyn.in**
-+ **https://api.bridgelyn.in**. Auto-deploy is wired end to end: the server is a
-git checkout with a generated `.env.prod`, and `deploy.yml` (test-gated) deploys
-on every push to `main` once the `VM_*` secrets are set. Uploads on S3 (IAM
+**Live since 2026-11-30.** One EC2 server in **Sydney** (`ap-southeast-2`,
+`m7i-flex.large`, AWS Free-plan credits) created by `infra/aws/` (one CloudShell
+command: `infra/aws/bootstrap.sh`), running `infra/docker/docker-compose.prod.yml`
+behind Caddy for **https://bridgelyn.in** + **https://api.bridgelyn.in**. DNS at
+Hostinger (A records `@`, `www`, `api` → the Elastic IP). The website is
+password-locked (user `bridgelyn` + the `SITE_PASSWORD` secret) until launch.
+`deploy.yml` (test-gated) deploys on every push to `main`. Uploads on S3 (IAM
 role), nightly DB dumps to S3, daily snapshots, auto-recovery, billing alert.
-Steps: `docs/DEPLOYMENT-AWS.md`. The earlier GCP VM (ADR-023) is retired once
-AWS is live.
+Steps and operations: `docs/DEPLOYMENT-AWS.md`.
 
-**To go live:** merge to `main` → run the CloudShell command → Cloudflare A
-records (DNS only) → `VM_*` + `GHCR_PAT` secrets → Actions → Deploy.
+**Before the credits run out (about a month at ~US$96/month):** upgrade the AWS
+account to the Paid plan (unused credits carry over). Otherwise AWS closes the
+account and the site goes offline (90 days to upgrade and recover). The budget
+e-mail at US$80 of usage is the cue.
 
-**Pending before real users:** real secrets (SMTP/OAuth/AI key) in `.env.prod`,
-CSP enforcement (django-csp).
+**Pending before real users:** real secrets (SMTP, OAuth, AI key, Daily.co) in
+`.env.prod`, the first admin account, CSP enforcement (django-csp), then delete
+`SITE_PASSWORD` to go public. Delete the old GCP VM (ADR-023) if it still runs.
 
 ## Target & architecture (read before planning new work)
 
