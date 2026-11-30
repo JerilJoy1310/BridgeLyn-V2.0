@@ -87,7 +87,7 @@ export function MentorApplyPage(): React.ReactNode {
       subtitle="Share your story. We verify every mentor before activation (2–5 days)."
       footer={
         <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
-          <MuiLink component={Link} to="/login" color="primary" underline="hover">
+          <MuiLink component={Link} to="/login/mentor" color="primary" underline="hover">
             Back to sign in
           </MuiLink>
         </Typography>

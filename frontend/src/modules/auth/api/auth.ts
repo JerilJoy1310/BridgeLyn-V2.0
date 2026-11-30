@@ -1,5 +1,7 @@
 import type { LoginResponse, SocialRole, User } from "@bridgelyn/shared-types";
 
+import type { Portal } from "../routing/portals";
+
 import { api } from "./client";
 
 /**
@@ -28,11 +30,11 @@ export const authApi = {
     return data;
   },
 
-  login: async (email: string, password: string): Promise<LoginOutcome> => {
+  login: async (email: string, password: string, portal?: Portal): Promise<LoginOutcome> => {
     const response = await api.post<LoginResponse & {
       challenge?: string;
       must_setup_2fa?: boolean;
-    }>("/auth/login/", { email, password });
+    }>("/auth/login/", portal ? { email, password, portal } : { email, password });
     if (response.status === 202 && response.data.challenge) {
       return { twoFactorRequired: true, challenge: response.data.challenge };
     }

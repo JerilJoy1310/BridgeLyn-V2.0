@@ -1342,6 +1342,8 @@ benchmarks, then "a fresh new colour scheme", better fonts and caricature faces.
   canvas, faces on persona cards and mentors tile, muted-text contrast fixes.
 - Home page rebuilt (f7d7013) after the founder pointed at allthingswtf.com: dark grainy gate, the crew (faces + Jo mascot), big questions, four colour pillar cards, "Sign your passport" signature pad, draggable proof wall (labelled examples), sourced numbers; Unbounded for marketing headlines only.
 - Backend: `GET /api/jo/roadmaps/` and `/api/jo/roadmaps/latest/` + tests.
+- Sign-in portals (ADR-026): `/login` chooser, `/login/{student,mentor,recruiter}`, unlisted `/admin/login` with the TOTP step; API `portal` param with 403 `wrong_portal`; super admins admin-portal only; social login no longer signs in admins or links unverified emails. Tests: `accounts/tests/test_portals.py`, `auth/tests/portals.test.tsx`.
+- Deploy fix: GHCR image names lowercased (owner `JerilJoy1310`).
 - Local backend venv must be **Python 3.12** (3.13 breaks litellm's `re.T`).
 
 **Notes:** Design canvas "Bridgelyn — design directions" holds options A–E and

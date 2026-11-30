@@ -780,6 +780,32 @@ Google-hosted fonts (CSP and offline dev); photo stock or AI-generated portraits
 (licensing, realism); mono uppercase labels and a serif italic accent (read as
 "not good" to the founder).
 
+## ADR-026 — Sign-in portals: one identity, four doors
+
+**Status:** Accepted
+
+**Decision:** Keep a single `User` with a `role` and one login endpoint, but give
+each role its own door. `POST /api/auth/login/` takes an optional `portal`
+(`student` | `mentor` | `recruiter` | `admin`); if the account belongs to a
+different door it returns **403 `wrong_portal`** with the right `portal` and no
+tokens. **Super admins can only sign in with `portal=admin`** (password + TOTP),
+never through public pages and never through Google/LinkedIn. Social sign-in now
+only links to an existing account when the provider verified the email (409
+`email_unverified` otherwise). Frontend: `/login` is a door chooser (student,
+mentor, recruiter), `/login/{role}` are the doors, `/admin/login` is the
+unlisted admin door with the authenticator step; protected areas send
+signed-out visitors to their own door; registration and apply pages point to
+theirs.
+
+**Rationale:** The founder asked for separate student, mentor, recruiter and
+admin logins. Separate *doors* give clear entry points and copy per audience and
+let us harden the admin path, without splitting identity (one email, one
+account, one audit trail).
+
+**Rejected:** Separate user tables/auth backends per role (duplicated identity,
+painful role changes); keeping admins on the public login (larger attack
+surface; social login bypassed admin 2FA).
+
 ## How to add a new ADR
 
 Pick the next number, copy this skeleton:

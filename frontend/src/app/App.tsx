@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import {
   LinkedInCallbackPage,
   LoginPage,
+  PortalChooserPage,
   ProtectedRoute,
   VerifyEmailPage,
   bootstrapAuthThunk,
@@ -122,7 +123,11 @@ export function App() {
           <Routes>
             <Route path="/" element={<MarketingHomePage />} />
             <Route path="/product" element={<ProductPage />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<PortalChooserPage />} />
+            <Route path="/login/student" element={<LoginPage portal="student" />} />
+            <Route path="/login/mentor" element={<LoginPage portal="mentor" />} />
+            <Route path="/login/recruiter" element={<LoginPage portal="recruiter" />} />
+            <Route path="/admin/login" element={<LoginPage portal="admin" />} />
             <Route path="/register/student" element={<StudentRegisterPage />} />
             <Route path="/register/recruiter" element={<RecruiterRegisterPage />} />
             <Route path="/apply/mentor" element={<MentorApplyPage />} />

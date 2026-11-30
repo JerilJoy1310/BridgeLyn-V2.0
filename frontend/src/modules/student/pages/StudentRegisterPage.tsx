@@ -46,7 +46,7 @@ export function StudentRegisterPage(): React.ReactNode {
     setError(null);
     try {
       await authApi.registerStudent(values);
-      navigate("/login", { replace: true });
+      navigate("/login/student", { replace: true });
     } catch (err) {
       const message =
         err && typeof err === "object" && "response" in err
@@ -65,7 +65,7 @@ export function StudentRegisterPage(): React.ReactNode {
       footer={
         <Typography variant="body2" color="text.secondary" sx={{ textAlign: "center" }}>
           Already on Bridgelyn?{" "}
-          <MuiLink component={Link} to="/login" color="primary" underline="hover">
+          <MuiLink component={Link} to="/login/student" color="primary" underline="hover">
             Sign in
           </MuiLink>
         </Typography>

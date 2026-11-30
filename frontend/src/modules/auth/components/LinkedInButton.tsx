@@ -5,6 +5,7 @@ import { Alert, Box, Button } from "@bridgelyn/maya-kit";
 
 import { oauthApi } from "../api/auth";
 import { tokenStorage } from "../api/client";
+import { ROLE_HOME } from "../routing/portals";
 
 interface LinkedInButtonProps {
   role?: SocialRole;
@@ -55,7 +56,7 @@ export function LinkedInButton({
       .linkedin(code, REDIRECT_URI, storedRole ?? undefined)
       .then((result) => {
         tokenStorage.set(result.access, result.refresh);
-        window.location.assign(`/${result.user.role.replace("_", "-")}/dashboard`);
+        window.location.assign(ROLE_HOME[result.user.role]);
       })
       .catch((err) => {
         const detail =

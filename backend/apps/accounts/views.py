@@ -87,15 +87,49 @@ class StudentRegisterView(generics.CreateAPIView):
         )
 
 
+# One identity, four doors. Each role signs in through its own portal; super
+# admins can ONLY use the admin portal, so admin sign-in always goes through
+# password + 2FA (never a public page, never social login).
+PORTAL_FOR_ROLE: dict[str, str] = {
+    UserRole.STUDENT: "student",
+    UserRole.MENTOR: "mentor",
+    UserRole.RECRUITER: "recruiter",
+    UserRole.SUPER_ADMIN: "admin",
+}
+PORTALS = frozenset(PORTAL_FOR_ROLE.values())
+
+
+def wrong_portal_response(expected: str) -> Response:
+    """403 telling the account owner which door to use (credentials were valid)."""
+    article = "an" if expected[0] in "aeiou" else "a"
+    return Response(
+        {
+            "detail": f"This is {article} {expected} account. Sign in through the {expected} sign-in.",
+            "code": "wrong_portal",
+            "portal": expected,
+        },
+        status=status.HTTP_403_FORBIDDEN,
+    )
+
+
 @_rate_limit_login
 class LoginView(TokenObtainPairView):
-    """POST /api/auth/login — email + password → JWT cookies + JSON tokens."""
+    """POST /api/auth/login — email + password (+ optional `portal`) → JWT cookies + JSON tokens.
+
+    `portal` is one of student | mentor | recruiter | admin. When given, the
+    account's role must match it (403 `wrong_portal` otherwise). Super admins
+    must always send `portal=admin`.
+    """
 
     serializer_class = BridgelynTokenObtainPairSerializer
     permission_classes = (AllowAny,)
 
     def post(self, request, *args, **kwargs):
         from rest_framework.exceptions import APIException
+
+        portal = request.data.get("portal") or None
+        if portal is not None and portal not in PORTALS:
+            return Response({"portal": ["Unknown portal."]}, status=status.HTTP_400_BAD_REQUEST)
 
         # Bad credentials make the SimpleJWT serializer raise (not return a
         # non-200 response), so catch it to record the failure before re-raising.
@@ -127,6 +161,12 @@ class LoginView(TokenObtainPairView):
         user = User.objects.filter(email=user_data.get("email")).first()
         if user is None:
             return response
+
+        expected = PORTAL_FOR_ROLE.get(user.role)
+        if expected and ((portal and portal != expected) or (expected == "admin" and portal != "admin")):
+            # Tokens minted by the serializer are discarded with the response.
+            write_audit(actor=user, action="login.wrong_portal", metadata={"portal": portal, "expected": expected})
+            return wrong_portal_response(expected)
 
         if user_requires_2fa(user) and user_has_confirmed_device(user):
             challenge = issue_challenge(user)
@@ -268,6 +308,19 @@ def _issue_tokens_for(user) -> dict:
     }
 
 
+class SocialLoginRefused(Exception):
+    """Social sign-in is not allowed for this account (see `response`)."""
+
+    def __init__(self, response: Response):
+        super().__init__(response.data.get("detail"))
+        self.response = response
+
+
+def _refuse_admin(user: User) -> None:
+    if user.role == UserRole.SUPER_ADMIN:
+        raise SocialLoginRefused(wrong_portal_response("admin"))
+
+
 @transaction.atomic
 def _link_or_create_user(
     identity: OAuthIdentity,
@@ -287,6 +340,7 @@ def _link_or_create_user(
             provider=identity.provider,
             provider_user_id=identity.provider_user_id,
         )
+        _refuse_admin(link.user)
         link.avatar_url = identity.avatar_url
         link.save(update_fields=["avatar_url", "last_used_at"])
         return link.user, False
@@ -295,6 +349,19 @@ def _link_or_create_user(
 
     existing = User.objects.filter(email=identity.email).first()
     if existing is not None:
+        _refuse_admin(existing)
+        # Only attach a provider to an existing account when the provider has
+        # verified the email — otherwise anyone could claim the account.
+        if not identity.email_verified:
+            raise SocialLoginRefused(
+                Response(
+                    {
+                        "detail": "An account with this email already exists. Sign in with your password.",
+                        "code": "email_unverified",
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
+            )
         SocialIdentity.objects.create(
             user=existing,
             provider=identity.provider,
@@ -340,10 +407,14 @@ class GoogleAuthView(APIView):
         except OAuthError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        user, created = _link_or_create_user(
-            identity,
-            desired_role=serializer.validated_data.get("role", UserRole.STUDENT),
-        )
+        try:
+            user, created = _link_or_create_user(
+                identity,
+                desired_role=serializer.validated_data.get("role", UserRole.STUDENT),
+            )
+        except SocialLoginRefused as refused:
+            write_audit(actor_email=identity.email, action="oauth.refused", metadata={"provider": identity.provider})
+            return refused.response
         payload = _issue_tokens_for(user)
         payload["created"] = created
         response = Response(payload, status=status.HTTP_200_OK)
@@ -373,10 +444,14 @@ class LinkedInAuthView(APIView):
         except OAuthError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
 
-        user, created = _link_or_create_user(
-            identity,
-            desired_role=serializer.validated_data.get("role", UserRole.STUDENT),
-        )
+        try:
+            user, created = _link_or_create_user(
+                identity,
+                desired_role=serializer.validated_data.get("role", UserRole.STUDENT),
+            )
+        except SocialLoginRefused as refused:
+            write_audit(actor_email=identity.email, action="oauth.refused", metadata={"provider": identity.provider})
+            return refused.response
         payload = _issue_tokens_for(user)
         payload["created"] = created
         response = Response(payload, status=status.HTTP_200_OK)

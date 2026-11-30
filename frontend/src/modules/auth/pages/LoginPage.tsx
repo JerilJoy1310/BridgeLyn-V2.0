@@ -4,12 +4,22 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Alert, AuthShell, Box, Button, Field, Link as MuiLink, Stack, Typography } from "@bridgelyn/maya-kit";
+import {
+  Alert,
+  AuthShell,
+  Box,
+  Button,
+  Field,
+  Link as MuiLink,
+  Stack,
+  Typography,
+} from "@bridgelyn/maya-kit";
 
 import { GoogleButton } from "../components/GoogleButton";
 import { LinkedInButton } from "../components/LinkedInButton";
 import { OAuthDivider } from "../components/OAuthDivider";
-import { loginThunk } from "../store/authSlice";
+import { LOGIN_PATH, ROLE_HOME, type Portal } from "../routing/portals";
+import { loginThunk, verifyTwoFactorThunk } from "../store/authSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 
 const schema = z.object({
@@ -17,33 +27,119 @@ const schema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-type LoginInput = z.infer<typeof schema>;
+const otpSchema = z.object({
+  otp: z
+    .string()
+    .regex(/^\d{6}$/, "Enter the 6-digit code from your authenticator app"),
+});
 
-const ROLE_HOME: Record<string, string> = {
-  student: "/student/dashboard",
-  mentor: "/mentor/dashboard",
-  recruiter: "/recruiter/dashboard",
-  super_admin: "/admin/dashboard",
+type LoginInput = z.infer<typeof schema>;
+type OtpInput = z.infer<typeof otpSchema>;
+
+interface PortalCopy {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  social: boolean;
+  /** Role for a brand-new account made by a social button on this door. */
+  socialRole?: "student" | "mentor" | "recruiter";
+  /** Google can't create mentor accounts (mentors are verified via LinkedIn or the application). */
+  google?: boolean;
+  join?: { prompt: string; label: string; to: string };
+}
+
+const COPY: Record<Portal, PortalCopy> = {
+  student: {
+    eyebrow: "Student sign-in",
+    title: "Welcome back",
+    subtitle: "Your Talent Passport, roadmap and Jo are waiting.",
+    social: true,
+    socialRole: "student",
+    google: true,
+    join: {
+      prompt: "New here?",
+      label: "Create a student account",
+      to: "/register/student",
+    },
+  },
+  mentor: {
+    eyebrow: "Mentor sign-in",
+    title: "Good to see you",
+    subtitle: "Your sessions, mentees and endorsements are waiting.",
+    social: true,
+    socialRole: "mentor",
+    google: false,
+    join: {
+      prompt: "Want to mentor?",
+      label: "Apply to mentor",
+      to: "/apply/mentor",
+    },
+  },
+  recruiter: {
+    eyebrow: "Recruiter sign-in",
+    title: "Hire from proof",
+    subtitle: "Your jobs, applicants and verified talent search.",
+    social: true,
+    socialRole: "recruiter",
+    google: true,
+    join: {
+      prompt: "New recruiter?",
+      label: "Create a recruiter account",
+      to: "/register/recruiter",
+    },
+  },
+  admin: {
+    eyebrow: "Admin sign-in",
+    title: "Restricted area",
+    subtitle:
+      "Password plus your authenticator code. Admins join by invite only.",
+    social: false,
+  },
 };
 
-export function LoginPage(): React.ReactNode {
+const PORTAL_NAME: Record<Portal, string> = {
+  student: "student",
+  mentor: "mentor",
+  recruiter: "recruiter",
+  admin: "admin",
+};
+
+interface LoginPageProps {
+  /** Which door this page is. */
+  portal: Portal;
+}
+
+/**
+ * One sign-in page per role (ADR-026): the portal is sent to the API, which
+ * refuses accounts that belong to another door and tells us which one.
+ */
+export function LoginPage({ portal }: LoginPageProps): React.ReactNode {
   const dispatch = useAppDispatch();
-  const { user, status, error } = useAppSelector((state) => state.auth);
+  const {
+    user,
+    status,
+    error,
+    errorPortal,
+    twoFactorPending,
+    twoFactorChallenge,
+  } = useAppSelector((state) => state.auth);
   const navigate = useNavigate();
   const location = useLocation();
+  const copy = COPY[portal];
 
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<LoginInput>({ resolver: zodResolver(schema) });
+  const otpForm = useForm<OtpInput>({ resolver: zodResolver(otpSchema) });
 
   useEffect(() => {
     if (user) {
       const fallback = ROLE_HOME[user.role] ?? "/";
       const target =
-        ((location.state as { from?: { pathname?: string } } | null)?.from?.pathname) ??
-        fallback;
+        (location.state as { from?: { pathname?: string } } | null)?.from
+          ?.pathname ?? fallback;
       navigate(target, { replace: true });
     }
   }, [user, navigate, location]);
@@ -51,63 +147,140 @@ export function LoginPage(): React.ReactNode {
   const [oauthError, setOauthError] = useState<string | null>(null);
 
   const onSubmit = handleSubmit(async (values) => {
-    await dispatch(loginThunk(values));
+    await dispatch(loginThunk({ ...values, portal }));
   });
+
+  const onVerify = otpForm.handleSubmit(async ({ otp }) => {
+    if (twoFactorChallenge)
+      await dispatch(
+        verifyTwoFactorThunk({ challenge: twoFactorChallenge, otp }),
+      );
+  });
+
+  const wrongDoor =
+    errorPortal && errorPortal !== portal ? (
+      <Alert severity="warning">
+        {error}{" "}
+        <MuiLink
+          component={Link}
+          to={LOGIN_PATH[errorPortal]}
+          sx={{ fontWeight: 700 }}
+        >
+          Go to the {PORTAL_NAME[errorPortal]} sign-in
+        </MuiLink>
+      </Alert>
+    ) : null;
 
   return (
     <AuthShell
-      title="Sign in"
-      subtitle="Welcome back to your operating system for growth."
+      eyebrow={copy.eyebrow}
+      title={twoFactorPending ? "Enter your code" : copy.title}
+      subtitle={
+        twoFactorPending
+          ? "Open your authenticator app and enter the 6-digit code."
+          : copy.subtitle
+      }
+      showPanel={portal !== "admin"}
       footer={
-        <Stack spacing={1} sx={{ textAlign: "center" }}>
-          <Typography variant="body2" color="text.secondary">
-            New student?{" "}
-            <MuiLink component={Link} to="/register/student" color="primary" underline="hover">
-              Create an account
-            </MuiLink>
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            <MuiLink component={Link} to="/register/recruiter" color="inherit" underline="hover">
-              Register as a recruiter
-            </MuiLink>{" "}
-            ·{" "}
-            <MuiLink component={Link} to="/apply/mentor" color="inherit" underline="hover">
-              Apply as a mentor
-            </MuiLink>
-          </Typography>
-        </Stack>
+        twoFactorPending || portal === "admin" ? null : (
+          <Stack spacing={1} sx={{ textAlign: "center" }}>
+            {copy.join ? (
+              <Typography variant="body2" color="text.secondary">
+                {copy.join.prompt}{" "}
+                <MuiLink
+                  component={Link}
+                  to={copy.join.to}
+                  color="primary"
+                  underline="hover"
+                >
+                  {copy.join.label}
+                </MuiLink>
+              </Typography>
+            ) : null}
+            {portal !== "admin" ? (
+              <Typography variant="body2" color="text.secondary">
+                Not a {PORTAL_NAME[portal]}?{" "}
+                <MuiLink
+                  component={Link}
+                  to="/login"
+                  color="inherit"
+                  underline="hover"
+                >
+                  Choose another sign-in
+                </MuiLink>
+              </Typography>
+            ) : null}
+          </Stack>
+        )
       }
     >
-      <Stack spacing={1.5}>
-        <GoogleButton label="signin_with" onError={setOauthError} />
-        <LinkedInButton label="Sign in with LinkedIn" onError={setOauthError} />
-        {oauthError ? <Alert severity="error">{oauthError}</Alert> : null}
-      </Stack>
+      {twoFactorPending ? (
+        <Box component="form" onSubmit={onVerify} noValidate>
+          <Stack spacing={2}>
+            <Field
+              label="Authenticator code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoFocus
+              {...otpForm.register("otp")}
+              error={otpForm.formState.errors.otp?.message}
+            />
+            {error ? <Alert severity="error">{error}</Alert> : null}
+            <Button type="submit" loading={otpForm.formState.isSubmitting}>
+              Verify and sign in
+            </Button>
+          </Stack>
+        </Box>
+      ) : (
+        <>
+          {copy.social ? (
+            <>
+              <Stack spacing={1.5}>
+                {copy.google ? (
+                  <GoogleButton
+                    label="signin_with"
+                    role={copy.socialRole}
+                    onError={setOauthError}
+                  />
+                ) : null}
+                <LinkedInButton
+                  label="Sign in with LinkedIn"
+                  role={copy.socialRole}
+                  onError={setOauthError}
+                />
+                {oauthError ? (
+                  <Alert severity="error">{oauthError}</Alert>
+                ) : null}
+              </Stack>
+              <OAuthDivider />
+            </>
+          ) : null}
 
-      <OAuthDivider />
-
-      <Box component="form" onSubmit={onSubmit}>
-        <Stack spacing={2}>
-          <Field
-            label="Email"
-            type="email"
-            autoComplete="email"
-            {...register("email")}
-            error={errors.email?.message}
-          />
-          <Field
-            label="Password"
-            type="password"
-            autoComplete="current-password"
-            {...register("password")}
-            error={errors.password?.message}
-          />
-          {error ? <Alert severity="error">{error}</Alert> : null}
-          <Button type="submit" loading={status === "loading"}>
-            Sign in
-          </Button>
-        </Stack>
-      </Box>
+          <Box component="form" onSubmit={onSubmit} noValidate>
+            <Stack spacing={2}>
+              <Field
+                label="Email"
+                type="email"
+                autoComplete="email"
+                {...register("email")}
+                error={errors.email?.message}
+              />
+              <Field
+                label="Password"
+                type="password"
+                autoComplete="current-password"
+                {...register("password")}
+                error={errors.password?.message}
+              />
+              {wrongDoor ??
+                (error ? <Alert severity="error">{error}</Alert> : null)}
+              <Button type="submit" loading={status === "loading"}>
+                Sign in
+              </Button>
+            </Stack>
+          </Box>
+        </>
+      )}
     </AuthShell>
   );
 }
