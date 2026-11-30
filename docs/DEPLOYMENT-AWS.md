@@ -151,14 +151,18 @@ Google needs a **client ID** that names the site as allowed. About five minutes,
 in any Google account:
 
 1. Google Cloud console → **Google Auth Platform → Branding**: register the app
-   (name `Bridgelyn`, support e-mail, audience **External**).
+   (name `Bridgelyn`, support e-mail, audience **External**). Then fill *App
+   domain*: home page `https://bridgelyn.in`, privacy policy
+   `https://bridgelyn.in/privacy`, terms `https://bridgelyn.in/terms`, and add
+   `bridgelyn.in` under *Authorized domains*. Google keeps **Publish app**
+   disabled until the home page and privacy policy links are set.
 2. **Clients → Create client** → type **Web application** → **Authorized
    JavaScript origins**: `https://bridgelyn.in` and `https://www.bridgelyn.in`
    (add `http://localhost:5173` for local dev). No redirect URIs needed. Create,
    then copy the client ID (`…apps.googleusercontent.com`).
 3. **Audience → Publish app**, so any Google account can sign in (while in
-   testing mode only the listed test users can). The basic sign-in scopes need
-   no Google review.
+   testing mode only the accounts under *Test users* can, which is fine for
+   trying it). The basic sign-in scopes need no Google review.
 4. GitHub → repo → Settings → Secrets and variables → Actions → **Variables** →
    New repository variable `VITE_GOOGLE_OAUTH_CLIENT_ID` = the client ID. It is
    public by design, so a variable rather than a secret.

@@ -6,3 +6,5 @@
  */
 export { MarketingHomePage } from "./pages/MarketingHomePage";
 export { ProductPage } from "./pages/ProductPage";
+export { PrivacyPage } from "./pages/PrivacyPage";
+export { TermsPage } from "./pages/TermsPage";

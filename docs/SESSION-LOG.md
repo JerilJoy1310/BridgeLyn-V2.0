@@ -1425,6 +1425,17 @@ writes `GOOGLE_OAUTH_CLIENT_ID` / `LINKEDIN_CLIENT_ID` (repo variables) and
 `LINKEDIN_CLIENT_SECRET` (secret) into `.env.prod` on each deploy, only when
 set. Google Cloud steps: DEPLOYMENT-AWS → *Turn on Google sign-in*.
 
+**Privacy + Terms pages (same session):** Google keeps an External app in
+Testing until Branding has a home page and a privacy policy link, and the site
+had neither page. Added `/privacy` and `/terms` (marketing module,
+`LegalLayout` + `PrivacyPage` / `TermsPage`, lazy routes in the shell) and
+linked both from the footer, which is on the home page as Google expects. The
+privacy policy is written from what the code actually stores and sends (no
+résumé files kept, AWS Sydney hosting, AI/e-mail/video/error-monitoring
+providers, Google user data and Limited Use, DPDP Act rights, 18+); contact
+`hello@bridgelyn.in`. Both are drafts for the founder to review, not legal
+advice. Test: `marketing/tests/legal.test.tsx`.
+
 **Next:** Google client ID (founder, in Google Cloud) → repo variable → deploy;
 upgrade the AWS account to the Paid plan before the credits run out (about a
 month); real keys for e-mail, AI and Daily.co; first admin account; CSP
