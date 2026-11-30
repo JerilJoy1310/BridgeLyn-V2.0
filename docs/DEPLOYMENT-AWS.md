@@ -7,9 +7,9 @@ Terraform in `infra/aws/` creates the server; `.github/workflows/deploy.yml`
 deploys to it over SSH on every push to `main` (tests gate every deploy).
 
 **Live now (since 2026-11-30):** Sydney (`ap-southeast-2`), `m7i-flex.large`,
-running on AWS Free-plan credits; DNS at Hostinger; private preview on (see
-*Private preview* below). The Mumbai / `t3a.large` defaults below apply to an
-account that allows them (see *Which AWS account*).
+running on AWS Free-plan credits; DNS at Hostinger; public (the private preview
+below was on for the first day). The Mumbai / `t3a.large` defaults below apply
+to an account that allows them (see *Which AWS account*).
 
 The compose stack, topology and migration playbook are the same as the GCP
 setup in `docs/DEPLOYMENT.md`; this file covers what is AWS-specific.
@@ -94,9 +94,12 @@ cloud)** so Caddy can issue its Let's Encrypt certificates:
 | `VM_SSH_KEY` | the private key the script printed, `BEGIN` and `END` lines included |
 | `GHCR_PAT` | GitHub token (classic) with `read:packages`; not needed if the GHCR packages are public |
 | `SITE_PASSWORD` | Optional **private preview**: while set, the website asks for user `bridgelyn` and this password |
+| `LINKEDIN_CLIENT_SECRET` | Optional, for LinkedIn sign-in (with the variable below) |
 
-Optional variables (same screen → Variables): `VITE_GOOGLE_OAUTH_CLIENT_ID`,
-`VITE_LINKEDIN_CLIENT_ID`.
+Optional variables (same screen → **Variables** tab): `VITE_GOOGLE_OAUTH_CLIENT_ID`,
+`VITE_LINKEDIN_CLIENT_ID`. Each deploy bakes them into the website and writes
+them into the server's `.env.prod`, so the API accepts the same sign-ins. While
+one is unset, its sign-in button is hidden. See *Turn on Google sign-in*.
 
 **4. Deploy.** Wait ~5 minutes after step 1 (first boot), then GitHub →
 Actions → Deploy → Run workflow (`main`). Tests, image builds and the deploy
@@ -142,14 +145,39 @@ reachable because the app calls it from the browser; its data still needs a
 login. **To go public:** delete the secret, then Actions → Deploy → Run
 workflow (the lock file is removed and Caddy reloads without downtime).
 
+### Turn on Google sign-in
+
+Google needs a **client ID** that names the site as allowed. About five minutes,
+in any Google account:
+
+1. Google Cloud console → **Google Auth Platform → Branding**: register the app
+   (name `Bridgelyn`, support e-mail, audience **External**).
+2. **Clients → Create client** → type **Web application** → **Authorized
+   JavaScript origins**: `https://bridgelyn.in` and `https://www.bridgelyn.in`
+   (add `http://localhost:5173` for local dev). No redirect URIs needed. Create,
+   then copy the client ID (`…apps.googleusercontent.com`).
+3. **Audience → Publish app**, so any Google account can sign in (while in
+   testing mode only the listed test users can). The basic sign-in scopes need
+   no Google review.
+4. GitHub → repo → Settings → Secrets and variables → Actions → **Variables** →
+   New repository variable `VITE_GOOGLE_OAUTH_CLIENT_ID` = the client ID. It is
+   public by design, so a variable rather than a secret.
+5. Actions → Deploy → Run workflow. The button appears on the student and
+   recruiter sign-in pages and on student sign-up (mentors use LinkedIn or the
+   application). New origins can take a few minutes to work at Google.
+
+LinkedIn works the same way: an app at developer.linkedin.com with redirect URL
+`https://bridgelyn.in/auth/linkedin/callback`, then the variable
+`VITE_LINKEDIN_CLIENT_ID` and the secret `LINKEDIN_CLIENT_SECRET`.
+
 ### Turn on the real services
 
-The server starts in verify-first mode: e-mail prints to the logs, OAuth is
-off, AI runs in mock mode; uploads already go to S3. Edit
-`~/bridgelyn-mvp/infra/docker/.env.prod` (SMTP, `GOOGLE_OAUTH_CLIENT_ID` /
-`LINKEDIN_*`, `GEMINI_API_KEY` or another provider key, `SENTRY_DSN`,
-`DAILY_*`), then `$DC up -d`. The file is never overwritten by deploys or by
-re-running the first-boot script.
+The server starts in verify-first mode: e-mail prints to the logs, AI runs in
+mock mode, social sign-in waits for its client IDs (above); uploads already go
+to S3. Edit `~/bridgelyn-mvp/infra/docker/.env.prod` (SMTP, `GEMINI_API_KEY` or
+another provider key, `SENTRY_DSN`, `DAILY_*`), then `$DC up -d`. Deploys only
+set the social sign-in keys from GitHub; nothing else in the file is touched,
+and re-running the first-boot script never overwrites it.
 
 ### Backups and restore
 
@@ -189,3 +217,6 @@ Termination protection is on by design. To remove everything: set
 | `terraform apply`: vCPU limit or account verification | New AWS accounts: wait for verification, or Service Quotas → raise "Running On-Demand Standard instances" |
 | `not eligible for Free Tier` | Account is on the Free plan: upgrade to the Paid plan (credits are kept), or re-run with `BRIDGELYN_INSTANCE_TYPE=m7i-flex.large` |
 | `can't create resources in ap-south-1` | New-AWS-experience account outside its Region: run the command from a CloudShell in the project's Region, or set `BRIDGELYN_REGION` |
+| No Google button on the sign-in page | The `VITE_GOOGLE_OAUTH_CLIENT_ID` variable isn't set (or no deploy since): see *Turn on Google sign-in* |
+| Google pop-up says the origin isn't allowed | Add both `https://bridgelyn.in` and `https://www.bridgelyn.in` to the client's Authorized JavaScript origins, then wait a few minutes |
+| Google: "access blocked" for other accounts | The app is still in testing mode: Google Auth Platform → Audience → Publish app |

@@ -835,9 +835,13 @@ credits (~US$96/month; the budget counts usage before credits so it warns
 before they run out). The Free plan ends when credits run out or after six
 months, so the account must move to the Paid plan to keep the site up. DNS is
 not on Cloudflare after all: `bridgelyn.in` is registered at Hostinger and uses
-Hostinger's nameservers, with A records for apex, `www` and `api`. The website
-is private until launch (Caddy basic auth generated from the `SITE_PASSWORD`
-secret on each deploy; the API host stays open because the SPA calls it).
+Hostinger's nameservers, with A records for apex, `www` and `api`. A
+private-preview switch exists (Caddy basic auth generated from the
+`SITE_PASSWORD` secret on each deploy); it was on for the first day, then
+removed to go public. Social sign-in client IDs live in repo variables (plus
+the LinkedIn secret): each deploy bakes them into the SPA and writes them into
+`.env.prod`, so the SPA and the API always agree, and production hides the
+button of a provider that isn't configured.
 
 **Rationale:** The founder chose AWS (Session 37); the GCP deployment was not
 reachable at the time (DNS had moved to Cloudflare, `api.bridgelyn.in` had no

@@ -131,6 +131,19 @@ jobs:
             else
               rm -f caddy/site-lock.caddy
             fi
+            # Social sign-in: the same public client IDs the SPA was built with
+            # (repo variables) go to the API too, which verifies each sign-in.
+            # Only these keys are touched, and only when they're set.
+            set_env() {  # KEY VALUE: replace or add KEY=VALUE in .env.prod
+              sed -i "/^$1=/d" .env.prod
+              printf '%s=%s\n' "$1" "$2" >> .env.prod
+            }
+            GOOGLE_ID='${{ vars.VITE_GOOGLE_OAUTH_CLIENT_ID }}'
+            if [ -n "$GOOGLE_ID" ]; then set_env GOOGLE_OAUTH_CLIENT_ID "$GOOGLE_ID"; fi
+            LINKEDIN_ID='${{ vars.VITE_LINKEDIN_CLIENT_ID }}'
+            if [ -n "$LINKEDIN_ID" ]; then set_env LINKEDIN_CLIENT_ID "$LINKEDIN_ID"; fi
+            LINKEDIN_SECRET='${{ secrets.LINKEDIN_CLIENT_SECRET }}'
+            if [ -n "$LINKEDIN_SECRET" ]; then set_env LINKEDIN_CLIENT_SECRET "$LINKEDIN_SECRET"; fi
             # Private GHCR images need GHCR_PAT (read:packages); public ones don't.
             GHCR_PAT='${{ secrets.GHCR_PAT }}'
             if [ -n "$GHCR_PAT" ]; then

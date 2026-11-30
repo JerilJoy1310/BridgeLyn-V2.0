@@ -18,6 +18,7 @@ import {
 import { GoogleButton } from "../components/GoogleButton";
 import { LinkedInButton } from "../components/LinkedInButton";
 import { OAuthDivider } from "../components/OAuthDivider";
+import { GOOGLE_BUTTON_VISIBLE, LINKEDIN_BUTTON_VISIBLE } from "../components/socialConfig";
 import { LOGIN_PATH, ROLE_HOME, type Portal } from "../routing/portals";
 import { loginThunk, verifyTwoFactorThunk } from "../store/authSlice";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -126,6 +127,9 @@ export function LoginPage({ portal }: LoginPageProps): React.ReactNode {
   const navigate = useNavigate();
   const location = useLocation();
   const copy = COPY[portal];
+  // Unconfigured providers render nothing in production, so the block and its
+  // divider only show when at least one button will.
+  const showGoogle = Boolean(copy.google) && GOOGLE_BUTTON_VISIBLE;
 
   const {
     register,
@@ -231,21 +235,23 @@ export function LoginPage({ portal }: LoginPageProps): React.ReactNode {
         </Box>
       ) : (
         <>
-          {copy.social ? (
+          {copy.social && (showGoogle || LINKEDIN_BUTTON_VISIBLE) ? (
             <>
               <Stack spacing={1.5}>
-                {copy.google ? (
+                {showGoogle ? (
                   <GoogleButton
                     label="signin_with"
                     role={copy.socialRole}
                     onError={setOauthError}
                   />
                 ) : null}
-                <LinkedInButton
-                  label="Sign in with LinkedIn"
-                  role={copy.socialRole}
-                  onError={setOauthError}
-                />
+                {LINKEDIN_BUTTON_VISIBLE ? (
+                  <LinkedInButton
+                    label="Sign in with LinkedIn"
+                    role={copy.socialRole}
+                    onError={setOauthError}
+                  />
+                ) : null}
                 {oauthError ? (
                   <Alert severity="error">{oauthError}</Alert>
                 ) : null}

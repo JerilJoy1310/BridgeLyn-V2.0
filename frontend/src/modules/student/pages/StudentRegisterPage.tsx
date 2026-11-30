@@ -15,8 +15,7 @@ import {
   Stack,
   Typography,
 } from "@bridgelyn/maya-kit";
-import { GoogleButton } from "@bridgelyn/auth";
-import { OAuthDivider } from "@bridgelyn/auth";
+import { GOOGLE_BUTTON_VISIBLE, GoogleButton, OAuthDivider } from "@bridgelyn/auth";
 
 const schema = z.object({
   full_name: z.string().min(2, "Tell us your name"),
@@ -71,10 +70,14 @@ export function StudentRegisterPage(): React.ReactNode {
         </Typography>
       }
     >
-      <Stack spacing={1.5}>
-        <GoogleButton role="student" label="signup_with" onError={setError} />
-      </Stack>
-      <OAuthDivider />
+      {GOOGLE_BUTTON_VISIBLE ? (
+        <>
+          <Stack spacing={1.5}>
+            <GoogleButton role="student" label="signup_with" onError={setError} />
+          </Stack>
+          <OAuthDivider />
+        </>
+      ) : null}
       <Box component="form" onSubmit={onSubmit}>
         <Stack spacing={2}>
           <Field

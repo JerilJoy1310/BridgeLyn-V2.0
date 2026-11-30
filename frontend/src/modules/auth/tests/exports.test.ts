@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   DashboardShell,
+  GOOGLE_BUTTON_VISIBLE,
   GoogleButton,
+  LINKEDIN_BUTTON_VISIBLE,
   LinkedInButton,
   LinkedInCallbackPage,
   LoginPage,
@@ -19,6 +21,7 @@ import {
   loginThunk,
   logoutThunk,
   oauthApi,
+  socialButtonVisible,
   store,
   tokenStorage,
 } from "@bridgelyn/auth";
@@ -33,6 +36,12 @@ describe("@bridgelyn/auth public API", () => {
     expect(typeof OAuthDivider).toBe("function");
     expect(typeof DashboardShell).toBe("function");
     expect(typeof ProtectedRoute).toBe("function");
+  });
+
+  it("exports social sign-in visibility", () => {
+    expect(typeof GOOGLE_BUTTON_VISIBLE).toBe("boolean");
+    expect(typeof LINKEDIN_BUTTON_VISIBLE).toBe("boolean");
+    expect(socialButtonVisible).toBeTypeOf("function");
   });
 
   it("exports store + thunks", () => {
