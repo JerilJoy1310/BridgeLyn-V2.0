@@ -18,4 +18,14 @@
   body {
     @apply antialiased;
   }
+  /*
+   * Headlines use the display face (ADR-024). MUI Typography sets its own
+   * font-family by class, which outranks this element rule, so this only
+   * reaches the Tailwind-built marketing pages.
+   */
+  h1,
+  h2,
+  h3 {
+    font-family: "Space Grotesk", "Inter", system-ui, sans-serif;
+  }
 }

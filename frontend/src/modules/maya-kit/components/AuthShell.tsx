@@ -3,6 +3,7 @@ import Paper from "@mui/material/Paper";
 import Typography from "@mui/material/Typography";
 import { alpha } from "@mui/material/styles";
 
+import { radius } from "../theme/tokens";
 import { Brand } from "./Brand";
 
 interface AuthShellProps {
@@ -33,14 +34,14 @@ export function AuthShell({
         px: 2,
         py: { xs: 4, sm: 5 },
         background: (theme) =>
-          `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.1)} 0%, ${
+          `radial-gradient(1200px 600px at 0% 0%, ${alpha(theme.palette.primary.main, 0.12)} 0%, transparent 60%), ${
             theme.palette.background.default
-          } 45%, ${theme.palette.background.default} 100%)`,
+          }`,
       }}
     >
       <Paper
         variant="outlined"
-        sx={{ width: "100%", maxWidth: 440, p: { xs: 3, sm: 4 }, borderRadius: 4 }}
+        sx={{ width: "100%", maxWidth: 440, p: { xs: 3, sm: 4 }, borderRadius: `${radius.panel}px`, borderColor: "divider" }}
       >
         <Brand subtitle="Connecting Ambition With Experience" />
         <Box sx={{ mt: 4 }}>

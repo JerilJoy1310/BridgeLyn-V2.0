@@ -29,21 +29,21 @@ const caps: JoCapability[] = [
     tag: "F-JO-03",
     title: "Skill gap, ranked by priority.",
     body: "Not a generic curriculum. The exact 3 skills standing between you and the role you want.",
-    accent: "from-bridgeviolet/20 to-transparent",
+    accent: "from-bridgeblue/25 to-transparent",
   },
   {
     icon: FileText,
     tag: "F-JO-02",
     title: "Résumé reviewed in seconds.",
     body: "Quantified impact, structural fixes, keyword density tuned to your target role.",
-    accent: "from-bridgepink/20 to-transparent",
+    accent: "from-bridgeblue-300/20 to-transparent",
   },
   {
     icon: MessageSquare,
     tag: "F-JO-06",
     title: "Mock interviews on tap.",
     body: "Role-specific questions, follow-ups, and feedback — practise without burning real chances.",
-    accent: "from-bridgeamber/20 to-transparent",
+    accent: "from-bridgeteal/15 to-transparent",
   },
 ];
 
@@ -52,7 +52,7 @@ export function JoStory() {
     <section
       id="jo"
       className="relative px-5 py-20 text-white sm:px-6 sm:py-28"
-      style={{ backgroundColor: "#06121E" }}
+      style={{ backgroundColor: "#142B4F" }}
     >
       <div
         aria-hidden
@@ -68,7 +68,7 @@ export function JoStory() {
             Not a chatbot.
             <br />
             A career{" "}
-            <span className="text-bridgeteal">operator.</span>
+            <span className="text-bridgeblue-300">operator.</span>
           </h2>
           <p className="mt-5 max-w-md text-base text-white/70 sm:text-lg">
             Jo doesn't answer questions. It does the work — plans, audits,
@@ -90,7 +90,7 @@ export function JoStory() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: i * 0.05 }}
-              className="relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur transition hover:border-white/20 sm:p-8"
+              className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur transition hover:border-white/20 sm:p-8"
             >
               <div
                 aria-hidden
@@ -98,12 +98,12 @@ export function JoStory() {
                 style={{
                   background: `radial-gradient(circle, ${
                     c.accent.includes("teal")
-                      ? "rgba(11,165,183,0.15)"
+                      ? "rgba(32,198,183,0.15)"
                       : c.accent.includes("violet")
-                        ? "rgba(123,97,255,0.15)"
+                        ? "rgba(65,105,225,0.2)"
                         : c.accent.includes("pink")
-                          ? "rgba(224,36,111,0.15)"
-                          : "rgba(208,138,31,0.15)"
+                          ? "rgba(142,166,245,0.16)"
+                          : "rgba(32,198,183,0.1)"
                   }, transparent 60%)`,
                 }}
               />

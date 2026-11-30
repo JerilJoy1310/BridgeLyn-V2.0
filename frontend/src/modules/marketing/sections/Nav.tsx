@@ -54,7 +54,7 @@ export function Nav() {
 
   const ctaClass = onDark
     ? "rounded-lg bg-white px-4 py-2 text-sm font-semibold text-bridgeink transition hover:bg-white/90"
-    : "rounded-lg bg-bridgeink px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800";
+    : "rounded-lg bg-bridgeblue px-4 py-2 text-sm font-semibold text-white transition hover:bg-bridgeblue-600";
 
   const burgerClass = onDark
     ? "inline-flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10 md:hidden"
@@ -130,7 +130,7 @@ export function Nav() {
                 </Link>
                 <Link
                   to="/register/student"
-                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-bridgeink px-4 py-2.5 text-sm font-medium text-white"
+                  className="flex min-h-[44px] items-center justify-center rounded-lg bg-bridgeblue px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   Get started as a student
                 </Link>

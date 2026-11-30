@@ -1,22 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import {
-  ArrowRight,
-  Briefcase,
-  CalendarClock,
-  Eye,
-  Trophy,
-  type LucideIcon,
-} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { ArrowRight, Briefcase, CalendarClock, CircleCheck, Eye, TrendingUp, Trophy } from "lucide-react";
 
 import { DashboardShell } from "@bridgelyn/auth";
 import {
   Box,
   Card,
   CardContent,
+  EmptyState,
   Grid,
   LinearProgress,
   Link as MuiLink,
+  Skeleton,
+  StatTile,
   Stack,
   Typography,
 } from "@bridgelyn/maya-kit";
@@ -43,43 +39,9 @@ interface Task {
   to: string;
 }
 
-function MetricCard({
-  label,
-  value,
-  sub,
-  icon: Icon,
-  color,
-}: {
-  label: string;
-  value: string | number;
-  sub?: string;
-  icon: LucideIcon;
-  color: string;
-}) {
-  return (
-    <Card sx={{ height: "100%" }}>
-      <CardContent>
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1, color }}>
-          <Icon size={18} />
-          <Typography variant="overline" color="text.secondary">
-            {label}
-          </Typography>
-        </Box>
-        <Typography variant="h4" sx={{ mt: 0.5, fontWeight: 700 }}>
-          {value}
-        </Typography>
-        {sub ? (
-          <Typography variant="caption" color="text.secondary">
-            {sub}
-          </Typography>
-        ) : null}
-      </CardContent>
-    </Card>
-  );
-}
-
 export function StudentDashboard() {
   const [m, setM] = useState<Metrics | null>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const now = Date.now();
@@ -140,47 +102,39 @@ export function StudentDashboard() {
     <DashboardShell
       title="Welcome back"
       description="Your progress at a glance, and what needs your attention."
+      actions={<NotificationBell />}
     >
-      <Box sx={{ mb: 2, display: "flex", justifyContent: "flex-end" }}>
-        <NotificationBell />
-      </Box>
-
-      {/* Performance metrics */}
+      {/* Performance metrics — the level tile anchors the row */}
       <Grid container spacing={2}>
         <Grid size={{ xs: 6, md: 3 }}>
-          <MetricCard
+          <StatTile
+            tone="brand"
             label="Level"
             value={xp ? xp.level : "—"}
-            sub={xp ? `${xp.total_xp} XP` : undefined}
+            hint={xp ? `${xp.total_xp.toLocaleString()} XP earned` : "Earn XP to level up"}
             icon={Trophy}
-            color="warning.main"
+            onClick={() => navigate("/leaderboard")}
           />
         </Grid>
         <Grid size={{ xs: 6, md: 3 }}>
-          <MetricCard
+          <StatTile
             label="Rank"
             value={xp ? `#${xp.rank}` : "—"}
-            sub="on the leaderboard"
-            icon={Trophy}
-            color="primary.main"
+            hint="on the leaderboard"
+            icon={TrendingUp}
+            onClick={() => navigate("/leaderboard")}
           />
         </Grid>
         <Grid size={{ xs: 6, md: 3 }}>
-          <MetricCard
-            label="Profile views"
-            value={m ? m.profileViews : "—"}
-            sub="who viewed you"
-            icon={Eye}
-            color="secondary.main"
-          />
+          <StatTile label="Profile views" value={m ? m.profileViews : "—"} hint="recruiters and mentors" icon={Eye} />
         </Grid>
         <Grid size={{ xs: 6, md: 3 }}>
-          <MetricCard
+          <StatTile
             label="Applications"
             value={m ? m.activeApplications : "—"}
-            sub="active"
+            hint={m && m.shortlisted > 0 ? `${m.shortlisted} shortlisted` : "active"}
             icon={Briefcase}
-            color="error.main"
+            onClick={() => navigate("/student/applications")}
           />
         </Grid>
       </Grid>
@@ -189,18 +143,19 @@ export function StudentDashboard() {
       {xp ? (
         <Card sx={{ mt: 2 }}>
           <CardContent>
-            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 2 }}>
               <Typography variant="overline" color="text.secondary">
                 Progress to level {xp.level + 1}
               </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {xp.xp_to_next_level !== null ? `${xp.xp_to_next_level} XP to go` : "Max level"}
+              <Typography variant="caption" color="text.secondary" sx={{ fontVariantNumeric: "tabular-nums" }}>
+                {xp.xp_to_next_level !== null ? `${xp.xp_to_next_level.toLocaleString()} XP to go` : "Max level"}
               </Typography>
             </Box>
             <LinearProgress
               variant="determinate"
               value={xpPct}
-              sx={{ mt: 1, height: 8, borderRadius: 4 }}
+              aria-label={`Progress to level ${xp.level + 1}: ${xpPct}%`}
+              sx={{ mt: 1.25 }}
             />
           </CardContent>
         </Card>
@@ -208,36 +163,58 @@ export function StudentDashboard() {
 
       {/* Pending tasks */}
       <Card sx={{ mt: 2 }}>
-        <CardContent>
+        <CardContent sx={{ pb: tasks.length ? 1 : undefined }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-            <CalendarClock size={18} />
-            <Typography variant="h6" sx={{ fontWeight: 700 }}>
+            <Box sx={{ display: "flex", color: "primary.main" }} aria-hidden>
+              <CalendarClock size={18} />
+            </Box>
+            <Typography variant="h6" component="h2">
               Needs your attention
             </Typography>
           </Box>
-          {tasks.length === 0 ? (
-            <Typography color="text.secondary">
-              {m ? "You're all caught up." : "Loading…"}
-            </Typography>
+          {!m ? (
+            <Stack spacing={1.5} sx={{ py: 1 }} aria-busy="true" aria-label="Loading your tasks">
+              <Skeleton variant="rounded" height={20} />
+              <Skeleton variant="rounded" height={20} width="80%" />
+              <Skeleton variant="rounded" height={20} width="60%" />
+            </Stack>
+          ) : tasks.length === 0 ? (
+            <EmptyState
+              dense
+              icon={CircleCheck}
+              title="You're all caught up"
+              description="New sessions, shortlists and messages will show up here."
+            />
           ) : (
-            <Stack divider={<Box sx={{ borderBottom: 1, borderColor: "divider" }} />}>
+            <Stack
+              component="ul"
+              sx={{ listStyle: "none", m: 0, p: 0, "& > li + li": { borderTop: 1, borderColor: "divider" } }}
+            >
               {tasks.map((t) => (
-                <Box
-                  key={t.to + t.label}
-                  component={Link}
-                  to={t.to}
-                  sx={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    py: 1.25,
-                    textDecoration: "none",
-                    color: "text.primary",
-                    "&:hover": { color: "primary.main" },
-                  }}
-                >
-                  <Typography variant="body2">{t.label}</Typography>
-                  <ArrowRight size={16} />
+                <Box component="li" key={t.to + t.label}>
+                  <Box
+                    component={Link}
+                    to={t.to}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: 2,
+                      minHeight: 48,
+                      px: 1,
+                      mx: -1,
+                      borderRadius: 1,
+                      textDecoration: "none",
+                      color: "text.primary",
+                      "&:hover": { color: "primary.main", bgcolor: "action.hover" },
+                      "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2 },
+                    }}
+                  >
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      {t.label}
+                    </Typography>
+                    <ArrowRight size={16} aria-hidden />
+                  </Box>
                 </Box>
               ))}
             </Stack>
@@ -245,17 +222,17 @@ export function StudentDashboard() {
         </CardContent>
       </Card>
 
-      <Typography variant="caption" color="text.secondary" sx={{ mt: 2, display: "block" }}>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 2.5 }}>
         Explore everything from the left navigation —{" "}
-        <MuiLink component={Link} to="/jobs" underline="hover">
+        <MuiLink component={Link} to="/jobs">
           jobs
         </MuiLink>
         ,{" "}
-        <MuiLink component={Link} to="/feed" underline="hover">
+        <MuiLink component={Link} to="/feed">
           community
         </MuiLink>
         ,{" "}
-        <MuiLink component={Link} to="/events" underline="hover">
+        <MuiLink component={Link} to="/events">
           events
         </MuiLink>{" "}
         and more.

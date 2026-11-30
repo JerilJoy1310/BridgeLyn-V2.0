@@ -25,7 +25,7 @@ export function Hero() {
       className="relative flex min-h-[100svh] flex-col overflow-hidden text-white"
       style={
         {
-          backgroundColor: "#06121E",
+          backgroundColor: "#142B4F",
           "--glow-x": "50%",
           "--glow-y": "30%",
         } as React.CSSProperties
@@ -36,12 +36,12 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 opacity-60"
         style={{
           background:
-            "radial-gradient(circle 600px at var(--glow-x) var(--glow-y), rgba(11,165,183,0.25), transparent 60%)",
+            "radial-gradient(circle 600px at var(--glow-x) var(--glow-y), rgba(65,105,225,0.35), transparent 60%)",
         }}
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-32 top-24 h-[480px] w-[480px] rounded-full bg-bridgeviolet/15 blur-3xl"
+        className="pointer-events-none absolute -right-32 top-24 h-[480px] w-[480px] rounded-full bg-bridgeblue/20 blur-3xl"
       />
       <div
         aria-hidden
@@ -69,7 +69,7 @@ export function Hero() {
             className="text-[3rem] font-semibold leading-[0.96] tracking-tightest text-white sm:text-7xl lg:text-[5.5rem]"
           >
             Talent is a{" "}
-            <span className="relative text-bridgeteal">
+            <span className="relative text-bridgeblue-300">
               proof
               <svg
                 className="absolute -bottom-2 left-0 h-2 w-full"
@@ -80,7 +80,7 @@ export function Hero() {
                 <motion.path
                   d="M0 6 Q 25 0 50 4 T 100 5"
                   fill="none"
-                  stroke="#0BA5B7"
+                  stroke="#8EA6F5"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   initial={{ pathLength: 0 }}
@@ -102,7 +102,7 @@ export function Hero() {
                 <motion.path
                   d="M1 4 Q 50 1 99 5"
                   fill="none"
-                  stroke="#E0246F"
+                  stroke="#F97066"
                   strokeWidth="3"
                   strokeLinecap="round"
                   initial={{ pathLength: 0 }}
@@ -164,18 +164,18 @@ function HeroVisual() {
     >
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-gradient-to-br from-bridgeteal/30 via-bridgeviolet/20 to-transparent blur-3xl"
+        className="absolute inset-0 -z-10 bg-gradient-to-br from-bridgeblue/30 via-bridgeteal/15 to-transparent blur-3xl"
       />
 
       <div
-        className="relative rounded-[2rem] border border-white/10 p-4 shadow-2xl backdrop-blur"
-        style={{ backgroundColor: "rgba(11, 27, 42, 0.8)" }}
+        className="relative rounded-2xl border border-white/10 p-4 shadow-2xl backdrop-blur"
+        style={{ backgroundColor: "rgba(10, 26, 51, 0.8)" }}
       >
         <div className="rounded-2xl bg-white p-5 text-bridgeink shadow-inner">
           <div className="flex items-center justify-between text-xs text-slate-500">
             <span className="font-medium">Jo · 12:42</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-700">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
+            <span className="inline-flex items-center gap-1 rounded-full bg-bridgeteal-50 px-2 py-0.5 text-bridgeteal-700">
+              <span className="h-1.5 w-1.5 rounded-full bg-bridgeteal-500" aria-hidden />
               live
             </span>
           </div>
@@ -183,7 +183,7 @@ function HeroVisual() {
           <div className="mt-4 flex items-center gap-4">
             <ATSDial value={92} />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-bridgeteal-700">
+              <p className="text-xs font-semibold uppercase tracking-wider text-bridgeblue">
                 ATS score
               </p>
               <p className="text-xl font-semibold">92 / 100</p>
@@ -193,8 +193,8 @@ function HeroVisual() {
 
           <div className="mt-4 space-y-2">
             <ProgressRow label="Industry match" value={78} accent="bg-bridgeteal" />
-            <ProgressRow label="Quality" value={64} accent="bg-bridgeviolet" />
-            <ProgressRow label="Sections" value={88} accent="bg-bridgeink" />
+            <ProgressRow label="Quality" value={64} accent="bg-bridgeblue" />
+            <ProgressRow label="Sections" value={88} accent="bg-bridgenavy" />
           </div>
 
           <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
@@ -204,7 +204,7 @@ function HeroVisual() {
               </p>
               <p className="text-sm font-semibold">+250 XP · Mentor session</p>
             </div>
-            <span className="rounded-md bg-bridgeink px-2 py-1 text-xs font-semibold text-white">
+            <span className="rounded-md bg-bridgenavy px-2 py-1 text-xs font-semibold text-white">
               Lvl 4
             </span>
           </div>
@@ -215,7 +215,7 @@ function HeroVisual() {
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
         className="absolute -left-6 top-12 hidden rounded-2xl border border-white/15 px-4 py-3 text-sm font-medium text-white shadow-xl backdrop-blur sm:block"
-        style={{ backgroundColor: "rgba(11, 27, 42, 0.9)" }}
+        style={{ backgroundColor: "rgba(10, 26, 51, 0.9)" }}
       >
         <p className="text-[10px] uppercase tracking-wider text-white/60">
           Mentor endorsed
@@ -227,7 +227,7 @@ function HeroVisual() {
         animate={{ y: [0, 10, 0] }}
         transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
         className="absolute -right-4 bottom-8 hidden rounded-2xl border border-white/15 px-4 py-3 text-sm font-medium text-white shadow-xl backdrop-blur sm:block"
-        style={{ backgroundColor: "rgba(11, 27, 42, 0.9)" }}
+        style={{ backgroundColor: "rgba(10, 26, 51, 0.9)" }}
       >
         <p className="text-[10px] uppercase tracking-wider text-bridgeteal">Jo</p>
         <p className="mt-0.5">Roadmap ready — 12 weeks</p>
@@ -242,12 +242,12 @@ function ATSDial({ value }: { value: number }) {
   const offset = c - (value / 100) * c;
   return (
     <svg viewBox="0 0 80 80" className="h-16 w-16">
-      <circle cx="40" cy="40" r={r} stroke="#E6F7F9" strokeWidth="6" fill="none" />
+      <circle cx="40" cy="40" r={r} stroke="#E8EEFF" strokeWidth="6" fill="none" />
       <motion.circle
         cx="40"
         cy="40"
         r={r}
-        stroke="#0BA5B7"
+        stroke="#20C6B7"
         strokeWidth="6"
         fill="none"
         strokeLinecap="round"

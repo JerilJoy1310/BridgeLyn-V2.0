@@ -22,7 +22,7 @@ export function Marquee({ items, className = "", reverse = false }: MarqueeProps
             className="flex items-center gap-12 text-base font-medium uppercase tracking-[0.18em] text-slate-400"
           >
             {item}
-            <span className="h-1 w-1 rounded-full bg-bridgeteal" aria-hidden />
+            <span className="h-1 w-1 rounded-full bg-bridgeblue" aria-hidden />
           </span>
         ))}
       </div>

@@ -51,7 +51,7 @@ export function Journey() {
               variants={fadeUp}
               className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
             >
-              <span className="text-xs font-semibold tracking-[0.18em] text-bridgeteal-700">
+              <span className="text-xs font-semibold tracking-[0.18em] text-bridgeblue">
                 STEP {s.n}
               </span>
               <h3 className="mt-2 text-lg font-semibold text-bridgeink">{s.title}</h3>

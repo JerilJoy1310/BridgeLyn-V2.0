@@ -18,7 +18,7 @@ export function PillarsBento() {
     <section
       id="product"
       className="relative px-5 py-24 text-white sm:px-6 sm:py-32"
-      style={{ backgroundColor: "#06121E" }}
+      style={{ backgroundColor: "#142B4F" }}
     >
       <div className="mx-auto max-w-6xl">
         <motion.header
@@ -28,12 +28,12 @@ export function PillarsBento() {
           transition={{ duration: 0.5 }}
           className="mb-12 max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeteal">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue-300">
             What we built
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl">
             One ecosystem for{" "}
-            <span className="text-bridgeteal">credibility</span>, not just
+            <span className="text-bridgeblue-300">credibility</span>, not just
             visibility.
           </h2>
           <p className="mt-4 text-lg text-white/70">
@@ -55,7 +55,7 @@ export function PillarsBento() {
             body="From rejection black-hole to recruiter-ready in one analysis."
             visual={<ATSVisual />}
             href="/product#ats"
-            accent="text-bridgepink"
+            accent="text-bridgeblue"
             icon={ShieldCheck}
           />
 
@@ -66,14 +66,15 @@ export function PillarsBento() {
             title="Verified mentors only"
             body="Identity, credentials, and domain expertise — checked before any session."
             icon={Handshake}
-            accent="text-bridgeviolet"
+            accent="text-bridgeblue"
             visual={<MentorVisual />}
             href="/product#mentorship"
           />
 
           {/* Community */}
           <BentoCard
-            className="bg-bridgeteal text-white lg:col-span-2"
+            className="bg-bridgeblue text-white lg:col-span-2"
+            accent="text-white/85"
             eyebrow="Community"
             title="Projects Hub"
             body="Launch initiatives. Build teams. Ship work that proves itself."
@@ -82,7 +83,8 @@ export function PillarsBento() {
 
           {/* Opportunity */}
           <BentoCard
-            className="bg-bridgeink text-white lg:col-span-2"
+            className="border border-white/10 bg-bridgenavy-950 text-white lg:col-span-2"
+            accent="text-bridgeblue-300"
             eyebrow="Opportunity"
             title="Discovered, not buried"
             body="Recruiters search by evidence — XP, projects, endorsements, scores."
@@ -110,10 +112,10 @@ function JoSpotlightCard() {
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-50px" }}
-      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-bridgeink p-6 text-white transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 lg:col-span-4 lg:row-span-2"
+      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-bridgenavy-950 p-6 text-white transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 lg:col-span-4 lg:row-span-2"
     >
       <div
-        className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-bridgeteal/15 blur-3xl"
+        className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-bridgeblue/20 blur-3xl"
         aria-hidden
       />
       <div className="relative z-10 grid h-full gap-6 lg:grid-cols-2 lg:gap-8">
@@ -200,7 +202,7 @@ function BentoCard({
   body,
   visual,
   href,
-  accent = "text-bridgeteal-700",
+  accent = "text-bridgeblue",
   icon: Icon = Sparkles,
 }: BentoCardProps) {
   return (
@@ -209,7 +211,7 @@ function BentoCard({
       initial="hidden"
       whileInView="show"
       viewport={{ once: true, margin: "-50px" }}
-      className={`group relative overflow-hidden rounded-3xl border border-slate-200/70 p-6 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 ${className}`}
+      className={`group relative overflow-hidden rounded-2xl border border-slate-200/70 p-6 transition hover:-translate-y-0.5 hover:shadow-lg sm:p-7 ${className}`}
     >
       <div className="relative z-10 flex h-full flex-col gap-4">
         <div className="flex items-center justify-between">
@@ -243,16 +245,16 @@ function BentoCard({
 function ATSVisual() {
   return (
     <div className="mt-4 grid grid-cols-3 gap-2">
-      <ScoreCell label="ATS" value={92} accent="bg-bridgeteal" />
-      <ScoreCell label="Quality" value={78} accent="bg-bridgeink" />
-      <ScoreCell label="Match" value={64} accent="bg-bridgeviolet" />
+      <ScoreCell label="ATS" value={92} accent="bg-bridgeteal text-bridgeink" />
+      <ScoreCell label="Quality" value={78} accent="bg-bridgenavy text-white" />
+      <ScoreCell label="Match" value={64} accent="bg-bridgeblue text-white" />
     </div>
   );
 }
 
 function ScoreCell({ label, value, accent }: { label: string; value: number; accent: string }) {
   return (
-    <div className={`rounded-xl px-2 py-3 text-center text-white ${accent}`}>
+    <div className={`rounded-xl px-2 py-3 text-center ${accent}`}>
       <p className="text-[10px] uppercase tracking-wider opacity-80">{label}</p>
       <p className="text-xl font-bold">{value}</p>
     </div>
@@ -262,7 +264,7 @@ function ScoreCell({ label, value, accent }: { label: string; value: number; acc
 function MentorVisual() {
   return (
     <div className="relative mt-4 flex -space-x-3">
-      {["#0BA5B7", "#7B61FF", "#E0246F", "#D08A1F"].map((color, i) => (
+      {["#4169E1", "#142B4F", "#0B7A70", "#3457C9"].map((color, i) => (
         <div
           key={color}
           className="grid h-10 w-10 place-items-center rounded-full border-2 border-white text-xs font-semibold text-white shadow-sm"

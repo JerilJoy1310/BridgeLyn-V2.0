@@ -30,14 +30,14 @@ export function IndustryShift() {
           transition={{ duration: 0.5 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgepink">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue">
             The industry shift
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-bridgeink sm:text-5xl">
             Professional networks build{" "}
             <span className="text-slate-400">visibility</span>.
             <br className="hidden sm:block" /> Bridgelyn builds{" "}
-            <span className="text-bridgeteal">credibility</span>.
+            <span className="text-bridgeblue">credibility</span>.
           </h2>
           <p className="mt-4 text-lg text-slate-600">
             One gets you seen. The other gets you trusted. Bridgelyn closes the
@@ -52,7 +52,7 @@ export function IndustryShift() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
-            className="rounded-3xl border border-slate-200 bg-slate-50 p-7 lg:rounded-r-none"
+            className="rounded-2xl border border-slate-200 bg-slate-50 p-7 lg:rounded-r-none"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
               The old playbook
@@ -82,20 +82,20 @@ export function IndustryShift() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
-            className="relative overflow-hidden rounded-3xl border border-bridgeteal/30 p-7 text-white shadow-2xl lg:rounded-l-none"
-            style={{ backgroundColor: "#06121E" }}
+            className="relative overflow-hidden rounded-2xl border border-bridgeblue/30 p-7 text-white shadow-2xl lg:rounded-l-none"
+            style={{ backgroundColor: "#142B4F" }}
           >
             <div
-              className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-bridgeteal/20 blur-3xl"
+              className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-bridgeblue/25 blur-3xl"
               aria-hidden
             />
-            <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-bridgeteal">
+            <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue-300">
               The Bridgelyn standard
             </p>
             <ul className="relative mt-6 space-y-4">
               {bridgelynStandard.map((b) => (
                 <li key={b} className="flex items-center gap-3 text-base font-medium text-white">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bridgeteal text-bridgeink">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bridgeblue text-white">
                     <Check className="h-4 w-4" />
                   </span>
                   {b}

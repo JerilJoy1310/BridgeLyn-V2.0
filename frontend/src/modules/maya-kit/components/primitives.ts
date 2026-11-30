@@ -43,6 +43,7 @@ export { default as DialogActions } from "@mui/material/DialogActions";
 export { default as Link } from "@mui/material/Link";
 export { default as Rating } from "@mui/material/Rating";
 export { default as LinearProgress } from "@mui/material/LinearProgress";
+export { default as Skeleton } from "@mui/material/Skeleton";
 export { default as Badge } from "@mui/material/Badge";
 export { default as Switch } from "@mui/material/Switch";
 export { default as FormControlLabel } from "@mui/material/FormControlLabel";

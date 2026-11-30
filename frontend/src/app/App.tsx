@@ -9,7 +9,7 @@ import {
   bootstrapAuthThunk,
   useAppDispatch,
 } from "@bridgelyn/auth";
-import { Spinner } from "@bridgelyn/maya-kit";
+import { ErrorBoundary, Spinner } from "@bridgelyn/maya-kit";
 
 import { ScrollToHash } from "./ScrollToHash";
 
@@ -117,230 +117,232 @@ export function App() {
   return (
     <BrowserRouter>
       <ScrollToHash />
-      <Suspense fallback={<Spinner />}>
-        <Routes>
-          <Route path="/" element={<MarketingHomePage />} />
-          <Route path="/product" element={<ProductPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register/student" element={<StudentRegisterPage />} />
-          <Route path="/register/recruiter" element={<RecruiterRegisterPage />} />
-          <Route path="/apply/mentor" element={<MentorApplyPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/auth/linkedin/callback" element={<LinkedInCallbackPage />} />
+      <ErrorBoundary>
+        <Suspense fallback={<Spinner />}>
+          <Routes>
+            <Route path="/" element={<MarketingHomePage />} />
+            <Route path="/product" element={<ProductPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register/student" element={<StudentRegisterPage />} />
+            <Route path="/register/recruiter" element={<RecruiterRegisterPage />} />
+            <Route path="/apply/mentor" element={<MentorApplyPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/auth/linkedin/callback" element={<LinkedInCallbackPage />} />
 
-          <Route
-            path="/student/dashboard"
-            element={
-              <ProtectedRoute allow={["student"]}>
-                <StudentDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/jo"
-            element={
-              <ProtectedRoute allow={["student"]}>
-                <JoPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/ats"
-            element={
-              <ProtectedRoute allow={["student"]}>
-                <ATSPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/mentors"
-            element={
-              <ProtectedRoute allow={["student"]}>
-                <MentorshipPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/showcase"
-            element={
-              <ProtectedRoute allow={["student"]}>
-                <ShowcasePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mentor/dashboard"
-            element={
-              <ProtectedRoute allow={["mentor"]}>
-                <MentorDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mentor/pending"
-            element={
-              <ProtectedRoute allow={["mentor"]}>
-                <MentorPendingPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/mentor/sessions"
-            element={
-              <ProtectedRoute allow={["mentor"]}>
-                <MentorSessionsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recruiter/dashboard"
-            element={
-              <ProtectedRoute allow={["recruiter"]}>
-                <RecruiterDashboard />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/dashboard"
-            element={
-              <ProtectedRoute allow={["super_admin"]}>
-                <AdminDashboard />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/student/dashboard"
+              element={
+                <ProtectedRoute allow={["student"]}>
+                  <StudentDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/jo"
+              element={
+                <ProtectedRoute allow={["student"]}>
+                  <JoPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/ats"
+              element={
+                <ProtectedRoute allow={["student"]}>
+                  <ATSPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/mentors"
+              element={
+                <ProtectedRoute allow={["student"]}>
+                  <MentorshipPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/showcase"
+              element={
+                <ProtectedRoute allow={["student"]}>
+                  <ShowcasePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mentor/dashboard"
+              element={
+                <ProtectedRoute allow={["mentor"]}>
+                  <MentorDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mentor/pending"
+              element={
+                <ProtectedRoute allow={["mentor"]}>
+                  <MentorPendingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mentor/sessions"
+              element={
+                <ProtectedRoute allow={["mentor"]}>
+                  <MentorSessionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recruiter/dashboard"
+              element={
+                <ProtectedRoute allow={["recruiter"]}>
+                  <RecruiterDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/dashboard"
+              element={
+                <ProtectedRoute allow={["super_admin"]}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route
-            path="/leaderboard"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <LeaderboardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/notifications"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <NotificationsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/feed"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <FeedPageView />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/jobs"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <JobsBoardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/student/applications"
-            element={
-              <ProtectedRoute allow={["student"]}>
-                <MyApplicationsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recruiter/jobs"
-            element={
-              <ProtectedRoute allow={["recruiter"]}>
-                <RecruiterJobsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/verification"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <VerificationPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/verification"
-            element={
-              <ProtectedRoute allow={["super_admin"]}>
-                <AdminVerificationPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/initiatives"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <InitiativesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/recruiter/talent"
-            element={
-              <ProtectedRoute allow={["recruiter"]}>
-                <TalentSearchPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/assessments"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <AssessmentPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/newsroom"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <NewsroomPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/events"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <EventsPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/support"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <SupportPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/community"
-            element={
-              <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
-                <CommunityLinksPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/admin/support"
-            element={
-              <ProtectedRoute allow={["super_admin"]}>
-                <AdminSupportPage />
-              </ProtectedRoute>
-            }
-          />
+            <Route
+              path="/leaderboard"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <LeaderboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/feed"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <FeedPageView />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/jobs"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <JobsBoardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/student/applications"
+              element={
+                <ProtectedRoute allow={["student"]}>
+                  <MyApplicationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recruiter/jobs"
+              element={
+                <ProtectedRoute allow={["recruiter"]}>
+                  <RecruiterJobsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/verification"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <VerificationPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/verification"
+              element={
+                <ProtectedRoute allow={["super_admin"]}>
+                  <AdminVerificationPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/initiatives"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <InitiativesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/recruiter/talent"
+              element={
+                <ProtectedRoute allow={["recruiter"]}>
+                  <TalentSearchPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessments"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <AssessmentPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/newsroom"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <NewsroomPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <EventsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/support"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <SupportPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/community"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
+                  <CommunityLinksPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/support"
+              element={
+                <ProtectedRoute allow={["super_admin"]}>
+                  <AdminSupportPage />
+                </ProtectedRoute>
+              }
+            />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </ErrorBoundary>
     </BrowserRouter>
   );
 }

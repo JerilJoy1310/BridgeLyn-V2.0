@@ -67,7 +67,7 @@ export function VerifiedIdentity() {
             variants={fadeUp}
             className="flex h-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5"
           >
-            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bridgeink text-white">
+            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-bridgenavy text-white">
               <Icon className="h-5 w-5" />
             </div>
             <div>

@@ -40,7 +40,7 @@ export function ATSFeature() {
               key={c}
               className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3"
             >
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-bridgeteal-50 text-bridgeteal-700">
                 <Check className="h-4 w-4" />
               </span>
               <span className="text-sm text-slate-700">{c}</span>
@@ -63,7 +63,7 @@ function ATSDial({ value }: { value: number }) {
         cx="120"
         cy="120"
         r={radius}
-        stroke="rgba(11,165,183,0.12)"
+        stroke="rgba(65,105,225,0.12)"
         strokeWidth="14"
         fill="none"
       />
@@ -71,7 +71,7 @@ function ATSDial({ value }: { value: number }) {
         cx="120"
         cy="120"
         r={radius}
-        stroke="#0BA5B7"
+        stroke="#4169E1"
         strokeWidth="14"
         fill="none"
         strokeLinecap="round"

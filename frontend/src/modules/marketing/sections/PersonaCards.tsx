@@ -23,7 +23,7 @@ const personas: PersonaCard[] = [
     body: "Free forever. Jo, ATS, mentor access, and verified XP from day one.",
     ctaLabel: "Create student account",
     to: "/register/student",
-    bg: "bg-bridgeteal",
+    bg: "bg-bridgeblue",
     text: "text-white",
     rotate: "-rotate-1",
   },
@@ -45,7 +45,7 @@ const personas: PersonaCard[] = [
     body: "Search verified candidates by skill, XP, projects, mentor endorsements.",
     ctaLabel: "Hire on Bridgelyn",
     to: "/register/recruiter",
-    bg: "bg-bridgeink",
+    bg: "bg-bridgenavy",
     text: "text-white",
     rotate: "rotate-1",
   },
@@ -62,12 +62,12 @@ export function PersonaCards() {
           transition={{ duration: 0.5 }}
           className="mb-14 max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeteal-700">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeblue">
             Three doors. One ecosystem.
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-bridgeink sm:text-6xl">
             Pick the path that{" "}
-            <span className="text-bridgeteal">fits you.</span>
+            <span className="text-bridgeblue">fits you.</span>
           </h2>
         </motion.header>
 
@@ -83,7 +83,7 @@ export function PersonaCards() {
             >
               <Link
                 to={p.to}
-                className={`relative flex h-full flex-col gap-6 overflow-hidden rounded-3xl p-7 transition-transform hover:-translate-y-1 ${p.bg} ${p.text}`}
+                className={`relative flex h-full flex-col gap-6 overflow-hidden rounded-2xl p-7 transition-transform hover:-translate-y-1 ${p.bg} ${p.text}`}
               >
                 <div className="flex items-center justify-between">
                   <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">

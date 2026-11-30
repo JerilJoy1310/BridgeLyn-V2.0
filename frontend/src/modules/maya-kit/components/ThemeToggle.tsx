@@ -1,5 +1,5 @@
-import DarkModeIcon from "@mui/icons-material/DarkModeOutlined";
-import LightModeIcon from "@mui/icons-material/LightModeOutlined";
+import { Moon, Sun } from "lucide-react";
+
 import Box from "@mui/material/Box";
 import IconButton from "@mui/material/IconButton";
 import MenuItem from "@mui/material/MenuItem";
@@ -17,10 +17,11 @@ const TYPO_OPTIONS: { value: TypographyTheme; label: string }[] = [
 
 /**
  * Theme controls: a dark/light toggle and a typography-theme picker. Drop into
- * the top nav. Demonstrates the "change theme + dark mode very easily" goal.
+ * the top nav. Icons are Lucide, like the rest of the product.
  */
 export function ThemeToggle({ showTypography = true }: { showTypography?: boolean }) {
   const { mode, toggleMode, typography, setTypography } = useColorMode();
+  const label = mode === "light" ? "Switch to dark" : "Switch to light";
 
   return (
     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -30,7 +31,7 @@ export function ThemeToggle({ showTypography = true }: { showTypography?: boolea
           size="small"
           value={typography}
           onChange={(e) => setTypography(e.target.value as TypographyTheme)}
-          sx={{ minWidth: 110 }}
+          sx={{ minWidth: 110, display: { xs: "none", sm: "inline-flex" } }}
           aria-label="Typography theme"
         >
           {TYPO_OPTIONS.map((o) => (
@@ -40,9 +41,9 @@ export function ThemeToggle({ showTypography = true }: { showTypography?: boolea
           ))}
         </TextField>
       ) : null}
-      <Tooltip title={mode === "light" ? "Switch to dark" : "Switch to light"}>
-        <IconButton onClick={toggleMode} color="inherit" aria-label="Toggle colour mode">
-          {mode === "light" ? <DarkModeIcon /> : <LightModeIcon />}
+      <Tooltip title={label}>
+        <IconButton onClick={toggleMode} color="inherit" aria-label={label} sx={{ width: 44, height: 44 }}>
+          {mode === "light" ? <Moon size={20} /> : <Sun size={20} />}
         </IconButton>
       </Tooltip>
     </Box>

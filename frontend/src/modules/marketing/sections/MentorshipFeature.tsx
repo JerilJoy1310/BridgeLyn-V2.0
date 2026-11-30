@@ -55,7 +55,7 @@ export function MentorshipFeature() {
             variants={fadeUp}
             className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
           >
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-bridgeteal-50 text-bridgeteal">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-bridgeblue-100 text-bridgeblue">
               <Icon className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-base font-semibold text-bridgeink">{name}</h3>

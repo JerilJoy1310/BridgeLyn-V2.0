@@ -15,25 +15,25 @@ const frameworks: Framework[] = [
     name: "Big Five",
     meta: "OCEAN · 5 factors",
     body: "Career fit signals across openness, conscientiousness, extraversion, agreeableness, neuroticism.",
-    accent: "bg-bridgeteal text-white",
+    accent: "bg-bridgeteal text-bridgeink",
   },
   {
     name: "MBTI",
     meta: "Type Indicator",
     body: "16 types — team dynamics, work style, communication approach.",
-    accent: "bg-bridgeviolet text-white",
+    accent: "bg-bridgeblue text-white",
   },
   {
     name: "HEXACO",
     meta: "6 factors",
     body: "Adds Honesty-Humility to the Big Five for richer behavioural signal.",
-    accent: "bg-bridgepink text-white",
+    accent: "bg-bridgenavy text-white",
   },
   {
     name: "Hogan",
     meta: "Leadership",
     body: "Leadership potential, performance risk factors, core values alignment.",
-    accent: "bg-bridgeamber text-white",
+    accent: "bg-bridgeblue-600 text-white",
   },
 ];
 
