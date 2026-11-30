@@ -6,6 +6,11 @@ worker + beat, the event consumer, AI, realtime, Postgres and Redis (ADR-027).
 Terraform in `infra/aws/` creates the server; `.github/workflows/deploy.yml`
 deploys to it over SSH on every push to `main` (tests gate every deploy).
 
+**Live now (since 2026-11-30):** Sydney (`ap-southeast-2`), `m7i-flex.large`,
+running on AWS Free-plan credits; DNS at Hostinger; private preview on (see
+*Private preview* below). The Mumbai / `t3a.large` defaults below apply to an
+account that allows them (see *Which AWS account*).
+
 The compose stack, topology and migration playbook are the same as the GCP
 setup in `docs/DEPLOYMENT.md`; this file covers what is AWS-specific.
 
@@ -68,8 +73,11 @@ the credits (or the 6-month free period) run out, AWS stops the account's
 services and the site goes offline; upgrading to the Paid plan within 90 days
 restores everything.
 
-**2. DNS (Cloudflare).** `bridgelyn.in` → DNS → Records. Three A records, all
-**DNS only (grey cloud)** so Caddy can issue its Let's Encrypt certificates:
+**2. DNS.** At the domain's DNS host (Hostinger today: hPanel → Domains →
+`bridgelyn.in` → DNS / Nameservers, with Hostinger's own nameservers), add three
+A records and remove any other A, AAAA or CNAME record on the same names. If
+the domain ever moves to Cloudflare, set the records to **DNS only (grey
+cloud)** so Caddy can issue its Let's Encrypt certificates:
 
 | Name | Type | Value |
 |---|---|---|
@@ -109,7 +117,8 @@ docker compose --env-file .env.prod -f docker-compose.prod.yml exec core python 
 ## Operate the server
 
 Shell: EC2 console → Instances → `bridgelyn` → **Connect → Session Manager**
-(or `aws ssm start-session --region ap-south-1 --target <instance-id>`), then:
+(or `aws ssm start-session --region ap-southeast-2 --target <instance-id>` for
+the live Sydney server), then:
 
 ```bash
 sudo -iu deploy
@@ -174,9 +183,9 @@ Termination protection is on by design. To remove everything: set
 | Symptom | Fix |
 |---|---|
 | Deploy job: `missing server host` | The `VM_*` secrets aren't set (step 3) |
-| Deploy job: `ssh: handshake failed` | `VM_SSH_KEY` incomplete (paste the whole key), or first boot still running (wait 5 minutes) |
+| Deploy job: `ssh: handshake failed` | `VM_SSH_KEY` incomplete (paste the whole key, `BEGIN` and `END` lines included), the key was replaced on the server but not in the secret, or first boot still running (wait 5 minutes) |
 | Deploy job: `.env.prod: no such file` | First boot failed: read `/var/log/bridgelyn-setup.log` via Session Manager |
-| Browser certificate error | DNS doesn't point at the server yet, or the Cloudflare proxy is on (must be DNS only); then `$DC restart caddy` |
+| Browser certificate error | DNS doesn't point at the server yet, an old AAAA/CNAME record is left on the name, or a Cloudflare proxy is on (must be DNS only); then `$DC restart caddy` |
 | `terraform apply`: vCPU limit or account verification | New AWS accounts: wait for verification, or Service Quotas → raise "Running On-Demand Standard instances" |
 | `not eligible for Free Tier` | Account is on the Free plan: upgrade to the Paid plan (credits are kept), or re-run with `BRIDGELYN_INSTANCE_TYPE=m7i-flex.large` |
 | `can't create resources in ap-south-1` | New-AWS-experience account outside its Region: run the command from a CloudShell in the project's Region, or set `BRIDGELYN_REGION` |

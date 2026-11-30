@@ -828,6 +828,17 @@ a denied Region and falls back to the console's Region, and the subnet takes
 the Region's first available zone. Mumbai needs a "Sign up for AWS (advanced)"
 account (or activating advanced features and editing the SCP).
 
+**As built (2026-11-30):** The founder's account uses the new AWS experience on
+the Free plan, so the live server is an **`m7i-flex.large` in `ap-southeast-2`
+(Sydney)**: Free-plan eligible, same 2 vCPU / 8 GiB x86 shape, paid from
+credits (~US$96/month; the budget counts usage before credits so it warns
+before they run out). The Free plan ends when credits run out or after six
+months, so the account must move to the Paid plan to keep the site up. DNS is
+not on Cloudflare after all: `bridgelyn.in` is registered at Hostinger and uses
+Hostinger's nameservers, with A records for apex, `www` and `api`. The website
+is private until launch (Caddy basic auth generated from the `SITE_PASSWORD`
+secret on each deploy; the API host stays open because the SPA calls it).
+
 **Rationale:** The founder chose AWS (Session 37); the GCP deployment was not
 reachable at the time (DNS had moved to Cloudflare, `api.bridgelyn.in` had no
 record, auto-deploy was never wired). `t3a.large` is the cheapest x86 2 vCPU /
