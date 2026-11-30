@@ -1,6 +1,14 @@
 # Small dedicated network: one public subnet, no NAT gateway (the server has
 # its own Elastic IP). Keeps Bridgelyn independent of the account's default VPC.
 
+data "aws_availability_zones" "available" {
+  state = "available"
+}
+
+locals {
+  availability_zone = var.availability_zone != "" ? var.availability_zone : data.aws_availability_zones.available.names[0]
+}
+
 resource "aws_vpc" "main" {
   cidr_block           = "10.42.0.0/16"
   enable_dns_support   = true
@@ -18,7 +26,7 @@ resource "aws_internet_gateway" "main" {
 resource "aws_subnet" "public" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = "10.42.1.0/24"
-  availability_zone = var.availability_zone
+  availability_zone = local.availability_zone
 
   # The server's public address is the Elastic IP below, not an auto-assigned one.
   map_public_ip_on_launch = false

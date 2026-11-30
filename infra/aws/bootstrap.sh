@@ -10,9 +10,16 @@
 # Terraform state in S3, shows the plan, asks "yes", creates the server, then
 # prints the DNS records and GitHub secrets to set. Safe to re-run: it reuses
 # the saved state, key and checkout, and only changes what differs.
+#
+# Region: Mumbai (ap-south-1) by default. Accounts that can't use it — e.g.
+# the new AWS experience, which locks each project to one Region (India →
+# Sydney) — fall back to the console's Region automatically.
+# Optional overrides: BRIDGELYN_REGION, BRIDGELYN_INSTANCE_TYPE (e.g.
+# m7i-flex.large on a Free plan account).
 set -euo pipefail
 
 REGION="${BRIDGELYN_REGION:-ap-south-1}"
+INSTANCE_TYPE="${BRIDGELYN_INSTANCE_TYPE:-t3a.large}"
 ALERT_EMAIL="${1:-${BRIDGELYN_ALERT_EMAIL:-}}"
 REPO_URL="https://github.com/JerilJoy1310/BridgeLyn-V2.0.git"
 BRANCH="${BRIDGELYN_BRANCH:-main}"
@@ -26,7 +33,24 @@ die() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*" >&2; exit 1; }
 command -v aws >/dev/null 2>&1 || die "Run this in AWS CloudShell (or anywhere the AWS CLI is signed in)."
 ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text 2>/dev/null)" \
   || die "The AWS CLI is not signed in."
-say "AWS account $ACCOUNT_ID, region $REGION"
+
+# Pick a Region this account is allowed to use.
+region_ok() { aws ec2 describe-availability-zones --region "$1" --output text >/dev/null 2>&1; }
+if ! region_ok "$REGION"; then
+  CONSOLE_REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-}}"
+  if [ -n "$CONSOLE_REGION" ] && [ "$CONSOLE_REGION" != "$REGION" ] && region_ok "$CONSOLE_REGION"; then
+    say "This AWS account can't create resources in $REGION; using its own Region, $CONSOLE_REGION."
+    REGION="$CONSOLE_REGION"
+  else
+    die "This AWS account can't create resources in $REGION. Set BRIDGELYN_REGION to a Region it can use."
+  fi
+fi
+case "$REGION" in
+  ap-south-1)     PLACE="Mumbai";  COST="about US\$45/month"; BUDGET=60 ;;
+  ap-southeast-2) PLACE="Sydney";  COST="about US\$80/month"; BUDGET=100 ;;
+  *)              PLACE="$REGION"; COST="see calculator.aws for this Region"; BUDGET=100 ;;
+esac
+say "AWS account $ACCOUNT_ID, Region $REGION ($PLACE), server $INSTANCE_TYPE"
 
 # ---- 1. Terraform (in ~/bin, which survives CloudShell restarts) ------------
 mkdir -p "$HOME/bin"
@@ -93,18 +117,20 @@ terraform init -input=false -upgrade -reconfigure \
 say "Planning"
 terraform plan -input=false -out=tfplan \
   -var "region=$REGION" \
+  -var "instance_type=$INSTANCE_TYPE" \
+  -var "monthly_budget_usd=$BUDGET" \
   -var "ssh_public_key=$(cat "$KEY.pub")" \
   -var "alert_email=$ALERT_EMAIL"
 
 cat <<EOF
 
-  This creates, in Mumbai ($REGION):
-    - 1 server: t3a.large (2 vCPU, 8 GB), Ubuntu 24.04, 40 GB encrypted disk
+  This creates, in $PLACE ($REGION):
+    - 1 server: $INSTANCE_TYPE, Ubuntu 24.04, 40 GB encrypted disk
     - a fixed public IP, a private network and a firewall (80/443, SSH by key)
     - 2 private S3 buckets: uploads, and nightly database backups (30 days)
     - daily disk snapshots (last 7 kept), auto-recover and auto-reboot alarms
-    - a monthly billing alert${ALERT_EMAIL:+ to $ALERT_EMAIL}
-  Estimated cost: about US\$45/month (on-demand, before taxes).
+    - a monthly billing alert (US\$$BUDGET)${ALERT_EMAIL:+ to $ALERT_EMAIL}
+  Estimated cost: $COST (on-demand, before taxes).
 
 EOF
 read -r -p "Create it now? Type yes: " ANSWER < /dev/tty

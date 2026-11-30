@@ -822,6 +822,11 @@ bucket through the **instance IAM role (no access keys)**, nightly `pg_dump` to
 S3 (30 days, server cannot delete), daily EBS snapshots via DLM (7 kept),
 auto-recover / auto-reboot alarms, a monthly budget alert, Session Manager
 access. DNS stays on Cloudflare (DNS-only A records for apex, `www`, `api`).
+Accounts from the *new AWS experience* are locked by an AWS-managed SCP
+(`RegionFloor`) to one Region (India → `ap-southeast-2`); the bootstrap detects
+a denied Region and falls back to the console's Region, and the subnet takes
+the Region's first available zone. Mumbai needs a "Sign up for AWS (advanced)"
+account (or activating advanced features and editing the SCP).
 
 **Rationale:** The founder chose AWS (Session 37); the GCP deployment was not
 reachable at the time (DNS had moved to Cloudflare, `api.bridgelyn.in` had no
