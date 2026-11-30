@@ -1,0 +1,33 @@
+/**
+ * @bridgelyn/auth — public API.
+ *
+ * Federation target: shared module. Provides the AuthProvider, the JWT-aware
+ * axios client, the auth slice, and the route guard. Persona apps depend on
+ * this. This module depends only on @bridgelyn/maya-kit and
+ * @bridgelyn/shared-types.
+ */
+export { api, tokenStorage } from "./api/client";
+export { authApi, oauthApi } from "./api/auth";
+
+export { DashboardShell } from "./components/DashboardShell";
+export { GoogleButton } from "./components/GoogleButton";
+export { LinkedInButton } from "./components/LinkedInButton";
+export { OAuthDivider } from "./components/OAuthDivider";
+
+export { LinkedInCallbackPage } from "./pages/LinkedInCallbackPage";
+export { LoginPage } from "./pages/LoginPage";
+export { VerifyEmailPage } from "./pages/VerifyEmailPage";
+
+export { ProtectedRoute } from "./routing/ProtectedRoute";
+
+export {
+  bootstrapAuthThunk,
+  default as authReducer,
+  loginThunk,
+  logoutThunk,
+  setUser,
+} from "./store/authSlice";
+export { useAppDispatch, useAppSelector } from "./store/hooks";
+export { store } from "./store";
+
+export type { AuthState } from "./store/authSlice";

@@ -1,0 +1,171 @@
+# Bridgelyn — production stack (single VM, all services).
+#
+# Images are pulled from GHCR (built by CI), so the VM never builds. Every
+# external dependency is reached via an env var in .env.prod
+# (DATABASE_URL / REDIS_URL / CELERY_* / EVENT_BUS_URL / AI_SERVICE_URL), so
+# moving Postgres or Redis to a managed service is an .env.prod change + removing
+# the local service — no code edit. See docs/DEPLOYMENT.md.
+#
+# Run on the VM:
+#   export REGISTRY=ghcr.io/<owner>/bridgelyn IMAGE_TAG=<git-sha>
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml pull
+#   docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+name: bridgelyn
+
+x-core-image: &core-image ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/core:${IMAGE_TAG:-latest}
+
+services:
+  # ---- edge: TLS + routing (bridgelyn.in → SPA, api.bridgelyn.in → core/ws) --
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static_data:/srv/static:ro      # Django static (admin/swagger)
+      - caddy_data:/data                 # persisted Let's Encrypt certs
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - core
+      - realtime
+
+  # ---- frontend SPA (nginx serving the Vite build) -------------------------
+  frontend:
+    image: ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/frontend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    expose:
+      - "80"
+
+  # ---- one-shot: migrate + collectstatic (gates the app services) ----------
+  migrate:
+    image: *core-image
+    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput"
+    env_file: [.env.prod]
+    volumes:
+      - static_data:/app/staticfiles
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ---- core Django API (gunicorn) ------------------------------------------
+  core:
+    image: *core-image
+    restart: unless-stopped
+    env_file: [.env.prod]
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/readyz').status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # ---- celery worker -------------------------------------------------------
+  worker:
+    image: *core-image
+    restart: unless-stopped
+    command: celery -A config worker -l info --concurrency=2
+    env_file: [.env.prod]
+    healthcheck:
+      disable: true   # core image's HTTP probe doesn't apply to a celery worker
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # ---- celery beat (DB-backed schedule) ------------------------------------
+  beat:
+    image: *core-image
+    restart: unless-stopped
+    command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    env_file: [.env.prod]
+    healthcheck:
+      disable: true
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # ---- event-bus consumer (in-core handlers: gamification, notifications…) --
+  consumer:
+    image: *core-image
+    restart: unless-stopped
+    command: python manage.py run_event_consumer --group core --consumer w1
+    env_file: [.env.prod]
+    healthcheck:
+      disable: true
+    depends_on:
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  # ---- AI satellite (FastAPI) — internal only ------------------------------
+  ai:
+    image: ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/ai:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: [.env.prod]
+    expose:
+      - "8100"
+
+  # ---- realtime gateway (FastAPI ASGI websockets) --------------------------
+  # In-memory connection hub → EXACTLY ONE instance. Do not scale to >1 until a
+  # Redis pub/sub backplane is added (see services/realtime/README).
+  realtime:
+    image: ${REGISTRY:-ghcr.io/unnikk45-oss/bridgelyn}/realtime:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: [.env.prod]
+    expose:
+      - "8200"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  # ---- Postgres (remove + repoint DATABASE_URL to migrate to managed) ------
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: [.env.prod]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ---- Redis (remove + repoint *_URL to migrate to managed) ----------------
+  # noeviction: never drop the Celery broker / event-bus stream under memory
+  # pressure. appendonly: broker durability across restarts.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres_data:
+  redis_data:
+  static_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,113 @@
+import { motion } from "framer-motion";
+import { ArrowUpRight, Briefcase, GraduationCap, Users } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { Link } from "react-router-dom";
+
+interface PersonaCard {
+  icon: LucideIcon;
+  eyebrow: string;
+  title: string;
+  body: string;
+  ctaLabel: string;
+  to: string;
+  bg: string;
+  text: string;
+  rotate: string;
+}
+
+const personas: PersonaCard[] = [
+  {
+    icon: GraduationCap,
+    eyebrow: "Students",
+    title: "Build a profile worth hiring from.",
+    body: "Free forever. Jo, ATS, mentor access, and verified XP from day one.",
+    ctaLabel: "Create student account",
+    to: "/register/student",
+    bg: "bg-bridgeteal",
+    text: "text-white",
+    rotate: "-rotate-1",
+  },
+  {
+    icon: Users,
+    eyebrow: "Mentors",
+    title: "Pay it forward. Get paid for it.",
+    body: "Verified before activation. Manage availability, endorse skills, build reputation.",
+    ctaLabel: "Apply to mentor",
+    to: "/apply/mentor",
+    bg: "bg-white",
+    text: "text-bridgeink",
+    rotate: "rotate-0",
+  },
+  {
+    icon: Briefcase,
+    eyebrow: "Recruiters",
+    title: "Hire from proof, not résumés.",
+    body: "Search verified candidates by skill, XP, projects, mentor endorsements.",
+    ctaLabel: "Hire on Bridgelyn",
+    to: "/register/recruiter",
+    bg: "bg-bridgeink",
+    text: "text-white",
+    rotate: "rotate-1",
+  },
+];
+
+export function PersonaCards() {
+  return (
+    <section id="recruiters" className="relative bg-slate-50 px-5 py-24 sm:px-6 sm:py-28">
+      <div className="mx-auto max-w-6xl">
+        <motion.header
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.5 }}
+          className="mb-14 max-w-3xl"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeteal-700">
+            Three doors. One ecosystem.
+          </p>
+          <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-bridgeink sm:text-6xl">
+            Pick the path that{" "}
+            <span className="text-bridgeteal">fits you.</span>
+          </h2>
+        </motion.header>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {personas.map((p, i) => (
+            <motion.div
+              key={p.eyebrow}
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-50px" }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+              className={`group lg:${p.rotate} transition-transform hover:rotate-0`}
+            >
+              <Link
+                to={p.to}
+                className={`relative flex h-full flex-col gap-6 overflow-hidden rounded-3xl p-7 transition-transform hover:-translate-y-1 ${p.bg} ${p.text}`}
+              >
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-[0.18em] opacity-70">
+                    {p.eyebrow}
+                  </p>
+                  <p.icon className="h-6 w-6 opacity-90" aria-hidden />
+                </div>
+
+                <div>
+                  <h3 className="text-3xl font-semibold leading-[1.05] tracking-tight">
+                    {p.title}
+                  </h3>
+                  <p className="mt-3 text-base leading-relaxed opacity-80">{p.body}</p>
+                </div>
+
+                <div className="mt-auto inline-flex items-center gap-2 text-sm font-semibold">
+                  {p.ctaLabel}
+                  <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

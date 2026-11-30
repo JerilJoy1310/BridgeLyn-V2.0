@@ -1,0 +1,102 @@
+name: Deploy
+
+# True CD: every push to main builds + pushes images to GHCR, then redeploys
+# the single VM over SSH. Manual runs via the Actions "Run workflow" button.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository_owner }}/bridgelyn
+
+jobs:
+  # Gate: backend pytest (≥80% coverage), AI-service tests, frontend
+  # lint/test/build. No image is built or deployed unless this passes.
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build & push core (Django)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: ${{ env.REGISTRY }}/core:${{ github.sha }},${{ env.REGISTRY }}/core:latest
+          cache-from: type=gha,scope=core
+          cache-to: type=gha,mode=max,scope=core
+
+      - name: Build & push ai (FastAPI)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./services/ai
+          push: true
+          tags: ${{ env.REGISTRY }}/ai:${{ github.sha }},${{ env.REGISTRY }}/ai:latest
+          cache-from: type=gha,scope=ai
+          cache-to: type=gha,mode=max,scope=ai
+
+      - name: Build & push realtime (FastAPI ASGI)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./services/realtime
+          push: true
+          tags: ${{ env.REGISTRY }}/realtime:${{ github.sha }},${{ env.REGISTRY }}/realtime:latest
+          cache-from: type=gha,scope=realtime
+          cache-to: type=gha,mode=max,scope=realtime
+
+      - name: Build & push frontend (Vite → nginx)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          # VITE_* are baked at build time. Public client IDs come from repo vars;
+          # API/ws URLs are the production subdomains.
+          build-args: |
+            VITE_API_BASE_URL=https://api.bridgelyn.in/api
+            VITE_REALTIME_URL=wss://api.bridgelyn.in/ws
+            VITE_GOOGLE_OAUTH_CLIENT_ID=${{ vars.VITE_GOOGLE_OAUTH_CLIENT_ID }}
+            VITE_LINKEDIN_CLIENT_ID=${{ vars.VITE_LINKEDIN_CLIENT_ID }}
+            VITE_LINKEDIN_REDIRECT_URI=https://bridgelyn.in/auth/linkedin/callback
+          tags: ${{ env.REGISTRY }}/frontend:${{ github.sha }},${{ env.REGISTRY }}/frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to VM over SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            set -euo pipefail
+            cd ~/bridgelyn-mvp
+            git pull --ff-only origin main          # refresh compose / Caddyfile (not .env.prod)
+            cd infra/docker
+            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            export REGISTRY=ghcr.io/${{ github.repository_owner }}/bridgelyn
+            export IMAGE_TAG=${{ github.sha }}
+            docker compose --env-file .env.prod -f docker-compose.prod.yml pull
+            docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+            docker image prune -f

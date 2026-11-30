@@ -1,0 +1,134 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bridgelyn_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bridgelyn}
+      POSTGRES_USER: ${POSTGRES_USER:-bridgelyn}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bridgelyn_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bridgelyn} -d ${POSTGRES_DB:-bridgelyn}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: bridgelyn_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # AI satellite (ADR-014). Optional in dev — run via the `ai` profile:
+  #   docker compose --env-file ../../.env --profile ai up -d
+  # Then set AI_SERVICE_URL=http://localhost:8100 in the root .env.
+  ai:
+    build:
+      context: ../../services/ai
+    container_name: bridgelyn_ai
+    restart: unless-stopped
+    profiles: ["ai"]
+    environment:
+      LITELLM_DEFAULT_MODEL: ${LITELLM_DEFAULT_MODEL:-gemini/gemini-1.5-pro}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "8100:8100"
+
+  # Realtime gateway satellite (ADR-014/021). Optional in dev — run via the
+  # `realtime` profile:  docker compose --env-file ../../.env --profile realtime up -d
+  # REALTIME_JWT_SECRET must equal the core SECRET_KEY so it can verify ws tokens.
+  realtime:
+    build:
+      context: ../../services/realtime
+    container_name: bridgelyn_realtime
+    restart: unless-stopped
+    profiles: ["realtime"]
+    environment:
+      REALTIME_EVENT_BUS_URL: ${EVENT_BUS_URL:-redis://redis:6379/3}
+      REALTIME_EVENT_BUS_STREAM: ${EVENT_BUS_STREAM:-bridgelyn:events}
+      REALTIME_JWT_SECRET: ${SECRET_KEY:-dev-insecure-secret}
+    depends_on:
+      - redis
+    ports:
+      - "8200:8200"
+
+  # --- Gateway profile (ADR-019): nginx ingress + multi-instance core -------
+  # Run the scaled, gatewayed stack:
+  #   docker compose --env-file ../../.env --profile gateway up -d --build
+  # Then hit the API through the gateway at http://localhost:8080
+  # (core replicas are not published directly — only nginx is).
+
+  # One-shot migration runner so the scaled core replicas never race to migrate.
+  core-migrate:
+    build:
+      context: ../../backend
+    container_name: bridgelyn_core_migrate
+    profiles: ["gateway"]
+    command: python manage.py migrate --noinput
+    environment: &core_env
+      DJANGO_SETTINGS_MODULE: config.settings.dev
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-dev-insecure-replace-me}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,core,nginx
+      DATABASE_URL: postgres://${POSTGRES_USER:-bridgelyn}:${POSTGRES_PASSWORD:-bridgelyn_dev_password}@postgres:5432/${POSTGRES_DB:-bridgelyn}
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      EVENT_BUS_URL: redis://redis:6379/3
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  core:
+    build:
+      context: ../../backend
+    restart: unless-stopped
+    profiles: ["gateway"]
+    # No container_name — replicas need unique names.
+    environment: *core_env
+    expose:
+      - "8000"
+    deploy:
+      replicas: 2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/readyz').status==200 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      core-migrate:
+        condition: service_completed_successfully
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: bridgelyn_gateway
+    restart: unless-stopped
+    profiles: ["gateway"]
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - core
+
+volumes:
+  postgres_data:
+  redis_data:

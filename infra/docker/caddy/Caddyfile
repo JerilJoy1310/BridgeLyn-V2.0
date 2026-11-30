@@ -1,0 +1,31 @@
+# Bridgelyn edge — automatic HTTPS (Let's Encrypt) for all hostnames.
+# Requires ports 80/443 reachable and DNS A-records pointing at this VM.
+
+# ---- Frontend SPA --------------------------------------------------------
+bridgelyn.in, www.bridgelyn.in {
+	encode zstd gzip
+	reverse_proxy frontend:80
+}
+
+# ---- Backend API + websocket gateway -------------------------------------
+api.bridgelyn.in {
+	encode zstd gzip
+
+	# Django static assets (admin, DRF, swagger) collected into the shared
+	# volume by the `migrate` one-shot. If you later set USE_S3 for staticfiles,
+	# STATIC_URL points at the CDN and this handler simply serves nothing.
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	# Websocket gateway (realtime satellite).
+	handle /ws* {
+		reverse_proxy realtime:8200
+	}
+
+	# Everything else → Django core.
+	handle {
+		reverse_proxy core:8000
+	}
+}

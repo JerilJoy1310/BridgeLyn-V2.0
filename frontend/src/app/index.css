@@ -1,0 +1,21 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family:
+      "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, sans-serif;
+  }
+  /*
+   * Body background + text colour are owned by MUI's CssBaseline so they follow
+   * the active maya-kit colour mode (ADR-020). Don't hardcode them here — a
+   * Tailwind `bg-*`/`text-*` on body wins over CssBaseline (StyledEngineProvider
+   * injectFirst puts MUI styles first) and breaks dark mode. Marketing sections
+   * paint their own backgrounds.
+   */
+  body {
+    @apply antialiased;
+  }
+}

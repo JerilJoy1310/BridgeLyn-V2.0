@@ -1,0 +1,39 @@
+import { useLocation, useNavigate } from "react-router-dom";
+
+import { AppShell, navItemsFor } from "@bridgelyn/maya-kit";
+
+import { logoutThunk } from "../store/authSlice";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+
+interface DashboardShellProps {
+  title: string;
+  description: string;
+  children?: React.ReactNode;
+}
+
+/**
+ * Authenticated app chrome. Composes maya-kit's presentational AppShell
+ * (top nav + left nav) and wires in router navigation, the current user, the
+ * persona's nav items, and sign-out. Lives in `auth` (not maya-kit) because it
+ * reads the auth store — per ADR-011.
+ */
+export function DashboardShell({ title, description, children }: DashboardShellProps) {
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const user = useAppSelector((state) => state.auth.user);
+
+  return (
+    <AppShell
+      title={title}
+      description={description}
+      navItems={navItemsFor(user?.role)}
+      currentPath={location.pathname}
+      onNavigate={(path) => navigate(path)}
+      userLabel={user ? `${user.email} · ${user.role}` : undefined}
+      onSignOut={() => dispatch(logoutThunk())}
+    >
+      {children}
+    </AppShell>
+  );
+}
