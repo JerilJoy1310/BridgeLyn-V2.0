@@ -1,0 +1,153 @@
+# Bridgelyn — Deployment on AWS (one EC2 server + GitHub Actions CD)
+
+Production runs the **whole stack on one EC2 server in Mumbai (`ap-south-1`)**
+from `infra/docker/docker-compose.prod.yml`: Caddy, the SPA, Django, Celery
+worker + beat, the event consumer, AI, realtime, Postgres and Redis (ADR-027).
+Terraform in `infra/aws/` creates the server; `.github/workflows/deploy.yml`
+deploys to it over SSH on every push to `main` (tests gate every deploy).
+
+The compose stack, topology and migration playbook are the same as the GCP
+setup in `docs/DEPLOYMENT.md`; this file covers what is AWS-specific.
+
+## What `infra/aws` creates
+
+| Piece | Detail |
+|---|---|
+| Server | `t3a.large` (2 vCPU, 8 GiB, x86), Ubuntu 24.04, 40 GiB gp3 disk (encrypted), IMDSv2, 2 GB swap, Docker with log rotation |
+| Fixed IP | Elastic IP. DNS records and the `VM_HOST` secret point here |
+| Network | Own VPC + public subnet. Firewall: 80/443 open, 22 key-only (GitHub runners deploy over SSH) |
+| Identity | IAM role on the server: Session Manager (console shell, no SSH key) + S3 access. No access keys stored anywhere |
+| Uploads | Private S3 bucket `bridgelyn-media-<account>`; `USE_S3=true` with blank keys, so django-storages uses the IAM role. Versioned (deleted files recoverable for 30 days); served with signed URLs |
+| Backups | Nightly `pg_dump` at 02:00 IST to `bridgelyn-backups-<account>` (kept 30 days; the server can add dumps but not delete them) + daily disk snapshots at 02:30 IST (last 7) |
+| Self-healing | Alarm → auto-recover on AWS hardware faults; alarm → reboot if the OS stops answering for 5 minutes |
+| Billing alert | Monthly budget (default US$60): e-mail at 80% actual and when the forecast passes 100% |
+| Terraform state | S3 bucket `bridgelyn-tfstate-<account>` (versioned, locked) |
+
+Rough cost: **about US$45/month** on-demand. The server is ~US$36 of that
+(`t3a.large` in Mumbai is about $0.0493/hour); the rest is the disk, the
+public IPv4 address, snapshots and S3.
+
+First boot (`infra/aws/user_data.sh.tftpl`) installs Docker, creates the
+`deploy` user, clones this repo to `/home/deploy/bridgelyn-mvp`, writes
+`infra/docker/.env.prod` with fresh secrets (`scripts/gen-env-prod.sh`) and
+schedules the backup. Log: `/var/log/bridgelyn-setup.log`.
+
+---
+
+## First-time setup (about 30 minutes)
+
+**0. Merge to `main` first.** The server checks out `main`, and the first boot
+runs `scripts/gen-env-prod.sh` from it.
+
+**1. Create the server.** AWS console → CloudShell (the `>_` icon at the top),
+then run:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/JerilJoy1310/BridgeLyn-V2.0/main/infra/aws/bootstrap.sh) you@example.com
+```
+
+The e-mail gets billing alerts (optional). The script installs Terraform,
+creates the deploy SSH key (also saved encrypted in Parameter Store as
+`/bridgelyn/deploy-ssh-key`), shows the plan and asks for `yes`. At the end it
+prints the server IP, the DNS records, the GitHub secrets and the private key.
+It works from CloudShell in any region; the server always goes to Mumbai.
+
+**2. DNS (Cloudflare).** `bridgelyn.in` → DNS → Records. Three A records, all
+**DNS only (grey cloud)** so Caddy can issue its Let's Encrypt certificates:
+
+| Name | Type | Value |
+|---|---|---|
+| `bridgelyn.in` | A | server IP |
+| `www` | A | server IP |
+| `api` | A | server IP |
+
+**3. GitHub secrets.** Repo → Settings → Secrets and variables → Actions:
+
+| Secret | Value |
+|---|---|
+| `VM_HOST` | server IP |
+| `VM_USER` | `deploy` |
+| `VM_SSH_KEY` | the private key the script printed, `BEGIN` and `END` lines included |
+| `GHCR_PAT` | GitHub token (classic) with `read:packages`; not needed if the GHCR packages are public |
+
+Optional variables (same screen → Variables): `VITE_GOOGLE_OAUTH_CLIENT_ID`,
+`VITE_LINKEDIN_CLIENT_ID`.
+
+**4. Deploy.** Wait ~5 minutes after step 1 (first boot), then GitHub →
+Actions → Deploy → Run workflow (`main`). Tests, image builds and the deploy
+take about 15 minutes.
+
+**5. Check.** `https://bridgelyn.in`, `https://api.bridgelyn.in/readyz` (200:
+db/cache/event bus ok), `https://api.bridgelyn.in/api/schema/swagger-ui/`.
+
+Optional demo data:
+
+```bash
+cd ~/bridgelyn-mvp/infra/docker
+docker compose --env-file .env.prod -f docker-compose.prod.yml exec core python manage.py seed_demo
+```
+
+---
+
+## Operate the server
+
+Shell: EC2 console → Instances → `bridgelyn` → **Connect → Session Manager**
+(or `aws ssm start-session --region ap-south-1 --target <instance-id>`), then:
+
+```bash
+sudo -iu deploy
+cd ~/bridgelyn-mvp/infra/docker
+DC="docker compose --env-file .env.prod -f docker-compose.prod.yml"
+$DC ps                 # service status
+$DC logs -f core       # tail a service
+$DC restart caddy      # e.g. retry certificates after a DNS fix
+```
+
+SSH also works with the deploy key:
+`ssh -i ~/.ssh/bridgelyn_deploy deploy@<server IP>`.
+
+### Turn on the real services
+
+The server starts in verify-first mode: e-mail prints to the logs, OAuth is
+off, AI runs in mock mode; uploads already go to S3. Edit
+`~/bridgelyn-mvp/infra/docker/.env.prod` (SMTP, `GOOGLE_OAUTH_CLIENT_ID` /
+`LINKEDIN_*`, `GEMINI_API_KEY` or another provider key, `SENTRY_DSN`,
+`DAILY_*`), then `$DC up -d`. The file is never overwritten by deploys or by
+re-running the first-boot script.
+
+### Backups and restore
+
+- Dumps: `~/bridgelyn-mvp/infra/docker/backups/` (14 days) and
+  `s3://bridgelyn-backups-<account>/db/` (30 days). Log: `~/backup.log`.
+  Run one now: `~/bridgelyn-mvp/scripts/backup-db.sh`.
+- Restore a dump into an empty database:
+  ```bash
+  aws s3 cp s3://bridgelyn-backups-<account>/db/<file>.sql.gz .
+  gunzip -c <file>.sql.gz | $DC exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+  ```
+- Whole-disk restore: EC2 → Snapshots → pick a day → Create volume.
+
+### Resize or change the server
+
+Re-run the CloudShell command at any time; it shows what would change and asks
+first. To resize, change `instance_type` in `infra/aws/variables.tf` (for
+example `t3a.xlarge`), merge, and re-run: the server stops, resizes and starts
+again with the same IP and data (a few minutes of downtime). Moving Postgres or
+Redis to RDS / ElastiCache later follows the migration playbook in
+`docs/DEPLOYMENT.md`.
+
+### Tear down
+
+Termination protection is on by design. To remove everything: set
+`termination_protection = false`, apply, empty the two buckets, then
+`terraform destroy`.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Deploy job: `missing server host` | The `VM_*` secrets aren't set (step 3) |
+| Deploy job: `ssh: handshake failed` | `VM_SSH_KEY` incomplete (paste the whole key), or first boot still running (wait 5 minutes) |
+| Deploy job: `.env.prod: no such file` | First boot failed: read `/var/log/bridgelyn-setup.log` via Session Manager |
+| Browser certificate error | DNS doesn't point at the server yet, or the Cloudflare proxy is on (must be DNS only); then `$DC restart caddy` |
+| `terraform apply`: vCPU limit or account verification | New AWS accounts: wait for verification, or Service Quotas → raise "Running On-Demand Standard instances" |

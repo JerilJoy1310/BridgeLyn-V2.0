@@ -1353,6 +1353,41 @@ PR: https://github.com/JerilJoy1310/BridgeLyn-V2.0/compare/main...design/proof
 
 ---
 
+## Session 37 — Production on AWS (one-command server), deploy fixes
+
+**Trigger:** Deploy job kept failing with "missing server host"; user weighed
+Vercel / GCP / AWS and chose AWS ("do it").
+
+**Found:** `bridgelyn.in` now uses Cloudflare nameservers and
+`api.bridgelyn.in` has no DNS record; the GCP VM was never wired for
+auto-deploy (images built on the VM). The deploy job failed only because the
+`VM_*` secrets don't exist.
+
+**Built / Decided / Fixed:**
+- ADR-027: production on one EC2 `t3a.large` in Mumbai. `infra/aws/` Terraform
+  (VPC, Elastic IP, firewall, IAM role with Session Manager + S3, private media
+  + backup buckets, DLM daily snapshots, recover/reboot alarms, budget alert,
+  S3 state) + `user_data.sh.tftpl` first boot + `bootstrap.sh` (CloudShell one
+  command: installs Terraform, creates the deploy key, plans, asks, applies,
+  prints DNS records and GitHub secrets). Guide: `docs/DEPLOYMENT-AWS.md`.
+- `scripts/gen-env-prod.sh`: `.env.prod` from the template with generated
+  secrets (realtime JWT secret = Django key), S3 media via IAM role when
+  `MEDIA_BUCKET` is set, console e-mail; never overwrites.
+- `deploy.yml`: deploy job skips with a warning when `VM_HOST` is unset; GHCR
+  login only when `GHCR_PAT` is set. `frontend/vercel.json` kept for an optional
+  Vercel preview of the SPA.
+- Compose default registry → `ghcr.io/jeriljoy1310/bridgelyn` (manual
+  `up -d` on the server no longer pulls the old owner's images).
+- Checked: shellcheck clean, HCL parses, references and template variables
+  cross-checked, env generator tested (14 assertions). Terraform itself was not
+  run here; `bootstrap.sh` runs `terraform plan` before anything is created.
+
+**Notes:** Order to go live: merge to `main` → CloudShell command → Cloudflare
+A records (DNS only) → secrets `VM_HOST`/`VM_USER=deploy`/`VM_SSH_KEY`/
+`GHCR_PAT` → Actions → Deploy. Then retire the GCP VM.
+
+---
+
 ## How to add a new session entry
 
 At the end of every working session, append:

@@ -1,5 +1,9 @@
 # Bridgelyn — Deployment (single GCE VM + GitHub Actions CD)
 
+> **Production host is now AWS (ADR-027): see `docs/DEPLOYMENT-AWS.md`.** This
+> guide remains the reference for the compose topology, DNS, GitHub settings and
+> the migration playbook, and for running the same stack on GCP.
+
 Production runs the **whole stack on one Google Compute Engine VM** in
 `asia-south1` (Mumbai) via `infra/docker/docker-compose.prod.yml`. Pushing to
 `main` triggers `.github/workflows/deploy.yml`, which builds images, pushes them
@@ -52,7 +56,7 @@ curl -fsSL https://get.docker.com | sh
 sudo usermod -aG docker "$USER" && newgrp docker
 
 # Clone the repo (read-only deploy key or HTTPS)
-git clone https://github.com/unnikk45-oss/bridgelyn-mvp.git ~/bridgelyn-mvp
+git clone https://github.com/JerilJoy1310/BridgeLyn-V2.0.git ~/bridgelyn-mvp
 cd ~/bridgelyn-mvp/infra/docker
 
 # Create the prod env file (NEVER committed)

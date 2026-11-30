@@ -806,6 +806,36 @@ account, one audit trail).
 painful role changes); keeping admins on the public login (larger attack
 surface; social login bypassed admin 2FA).
 
+## ADR-027 — Production host moves to AWS: one EC2 server in Mumbai
+
+**Status:** Accepted. Supersedes the GCP hosting part of ADR-023; its
+single-server design, compose stack and test-gated CD are unchanged.
+
+**Decision:** Production runs on **one EC2 `t3a.large` in `ap-south-1`**
+(Ubuntu 24.04, 40 GiB encrypted gp3, Elastic IP, own VPC), created by Terraform
+in `infra/aws/` through a one-command CloudShell bootstrap (`bootstrap.sh`;
+state in S3 with native locking). Same `docker-compose.prod.yml`, same
+`deploy.yml` (SSH as `deploy`). First boot clones the public repo and writes
+`.env.prod` with generated secrets (`scripts/gen-env-prod.sh`), which makes
+auto-deploy work from day one. Added over the GCP box: uploads on a private S3
+bucket through the **instance IAM role (no access keys)**, nightly `pg_dump` to
+S3 (30 days, server cannot delete), daily EBS snapshots via DLM (7 kept),
+auto-recover / auto-reboot alarms, a monthly budget alert, Session Manager
+access. DNS stays on Cloudflare (DNS-only A records for apex, `www`, `api`).
+
+**Rationale:** The founder chose AWS (Session 37); the GCP deployment was not
+reachable at the time (DNS had moved to Cloudflare, `api.bridgelyn.in` had no
+record, auto-deploy was never wired). `t3a.large` is the cheapest x86 2 vCPU /
+8 GiB size in Mumbai (~$0.0493/h vs ~$0.0896/h for `t3.large`), and x86 matches
+the amd64 images CI builds. One server keeps the bill low (~$45/month) while
+keeping ADR-023's portability: every dependency is still an env var.
+
+**Rejected:** ECS Fargate + RDS + ElastiCache (several always-on managed
+charges, overkill before launch: same reasoning as ADR-023); Lightsail (no
+instance IAM role, so S3 and Session Manager would need stored keys); Graviton
+`t4g` (needs multi-arch image builds); Vercel for everything (Services and
+Daemons in beta, daemons production-only, Postgres/Redis still external).
+
 ## How to add a new ADR
 
 Pick the next number, copy this skeleton:

@@ -2,19 +2,23 @@
 
 > Living doc. Update at the end of every working session.
 
-## Deployment status — LIVE on GCP (ADR-023)
+## Deployment status — moving to AWS (ADR-027)
 
-Production is **live**: **https://bridgelyn.in** (SPA) + **https://api.bridgelyn.in**
-(API + `/ws`). Single GCE VM in `asia-south1` (IP `34.14.178.152`), Terraform-
-provisioned (`infra/terraform/`), Cloud DNS zone, Caddy auto-TLS (Let's Encrypt).
-Running `infra/docker/docker-compose.prod.yml`. Currently **verify-first** (no
-R2/SMTP/OAuth wired yet). CD pipeline (`deploy.yml`, test-gated) builds images on
-every push; **auto-deploy to the VM still needs wiring** (VM git checkout +
-GitHub secrets). Ops, SSH access, and pending items: `docs/ENVIRONMENT.md` →
-"Production (GCP) — LIVE".
+Production host is **one EC2 server in Mumbai** created by `infra/aws/`
+(one CloudShell command: `infra/aws/bootstrap.sh`), running
+`infra/docker/docker-compose.prod.yml` behind Caddy for **https://bridgelyn.in**
++ **https://api.bridgelyn.in**. Auto-deploy is wired end to end: the server is a
+git checkout with a generated `.env.prod`, and `deploy.yml` (test-gated) deploys
+on every push to `main` once the `VM_*` secrets are set. Uploads on S3 (IAM
+role), nightly DB dumps to S3, daily snapshots, auto-recovery, billing alert.
+Steps: `docs/DEPLOYMENT-AWS.md`. The earlier GCP VM (ADR-023) is retired once
+AWS is live.
 
-**Pending before real users:** real secrets (R2/SMTP/OAuth) in `.env.prod`,
-CSP enforcement (django-csp), auto-CD wiring.
+**To go live:** merge to `main` → run the CloudShell command → Cloudflare A
+records (DNS only) → `VM_*` + `GHCR_PAT` secrets → Actions → Deploy.
+
+**Pending before real users:** real secrets (SMTP/OAuth/AI key) in `.env.prod`,
+CSP enforcement (django-csp).
 
 ## Target & architecture (read before planning new work)
 

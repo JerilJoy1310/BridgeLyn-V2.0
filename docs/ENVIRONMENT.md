@@ -3,46 +3,37 @@
 > Current as of Session 11. Update if anything in `~/bridgelyn-mvp/.env`
 > or the install layout changes.
 
-## Production (GCP) — LIVE
+## Production (AWS) — set up from `infra/aws` (ADR-027)
 
-The full stack runs on a single GCE VM (ADR-023), provisioned by Terraform
-(`infra/terraform/`), running `infra/docker/docker-compose.prod.yml`.
+The full stack runs on one EC2 server in Mumbai, running
+`infra/docker/docker-compose.prod.yml`; GitHub Actions deploys on every push to
+`main`. Step-by-step setup, operations, backups and troubleshooting:
+**`docs/DEPLOYMENT-AWS.md`**.
 
 | | |
 |---|---|
-| Live URLs | `https://bridgelyn.in` (SPA), `https://api.bridgelyn.in` (API + `/ws`) |
-| GCP project / region | `bridgelyn` / `asia-south1` (Mumbai) |
-| VM | `bridgelyn` · e2-standard-2 (2 vCPU / 8 GB) · static IP **34.14.178.152** |
-| DNS | Cloud DNS zone `bridgelyn.in`; registrar (Hostinger) NS delegated to Google |
+| URLs | `https://bridgelyn.in` (SPA), `https://api.bridgelyn.in` (API + `/ws`) |
+| Region / server | `ap-south-1` (Mumbai) · `t3a.large` (2 vCPU / 8 GiB) · Ubuntu 24.04 |
+| IP | Elastic IP printed by `infra/aws/bootstrap.sh` (also `terraform output server_ip`) |
+| DNS | Cloudflare (nameservers moved from Cloud DNS): `@`, `www`, `api` A-records, **DNS only** |
 | TLS | Caddy auto-issues + renews Let's Encrypt certs for all 3 hostnames |
-| SSH | `ssh -i ~/.ssh/bridgelyn_deploy deploy@34.14.178.152` (key is LOCAL only, never in repo) |
-| Prod env | `~/bridgelyn-mvp/infra/docker/.env.prod` on the VM only (secrets generated on the VM; never committed) |
-| Mode | **verify-first**: `USE_S3=false` (local media), console email, OAuth disabled |
-| Demo users | `student@` / `mentor@` / `recruiter@demo.test` · `demopass1234` |
-
-### Operate the VM
-
-```bash
-ssh -i ~/.ssh/bridgelyn_deploy deploy@34.14.178.152
-cd ~/bridgelyn-mvp/infra/docker
-DC="docker compose --env-file .env.prod -f docker-compose.prod.yml"
-$DC ps                 # service status
-$DC logs -f core       # tail a service
-$DC restart caddy      # e.g. force a cert retry
-```
-
-Images are currently built **on the VM** (tag `:local`). **Auto-CD is not yet
-wired** — the VM was tar-copied (not git-cloned) and the GitHub deploy secrets
-aren't set, so `deploy.yml`'s deploy job fails until: the VM is converted to a
-git checkout + secrets (`VM_HOST`/`VM_USER`/`VM_SSH_KEY`/`GHCR_PAT`) + vars
-(`VITE_*`) are set. `test` + `build` (push to GHCR) already pass on every push.
+| Access | Session Manager (EC2 console → Connect), or `ssh -i ~/.ssh/bridgelyn_deploy deploy@<IP>`; key in CloudShell + Parameter Store `/bridgelyn/deploy-ssh-key` |
+| Prod env | `/home/deploy/bridgelyn-mvp/infra/docker/.env.prod`, generated at first boot (`scripts/gen-env-prod.sh`), never committed |
+| Mode | **verify-first** except media: uploads on S3 via the IAM role; console e-mail, OAuth off, AI mock |
+| Backups | Nightly `pg_dump` → `s3://bridgelyn-backups-<account>/db/` (30 d) + daily disk snapshots (7) |
+| Terraform state | `s3://bridgelyn-tfstate-<account>/bridgelyn/aws.tfstate` |
 
 ### Pending before real users
-- Real secrets in `.env.prod`: R2 (`USE_S3=true`), SMTP, OAuth client IDs.
+- Real secrets in `.env.prod`: SMTP, OAuth client IDs, an AI provider key.
 - CSP enforcement (`django-csp`).
-- Wire auto-CD (above).
-- Re-provision note: `terraform.tfstate` + `terraform.tfvars` live locally only
-  (git-ignored). The deploy SSH key is `~/.ssh/bridgelyn_deploy`.
+
+### Previous host: GCP (ADR-023)
+
+One GCE VM (`asia-south1`, e2-standard-2, IP `34.14.178.152`) ran the stack with
+images built on the VM; auto-deploy was never wired. By Session 37 the domain
+had moved to Cloudflare and `api.bridgelyn.in` no longer resolved. Once AWS is
+live, delete the GCE VM, its static IP and the Cloud DNS zone so they stop
+billing. `infra/terraform/` stays as the GCP option.
 
 ## What's running
 

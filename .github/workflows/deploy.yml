@@ -106,7 +106,11 @@ jobs:
             cd "${APP_DIR:-$HOME/bridgelyn-mvp}"
             git pull --ff-only origin main          # refresh compose / Caddyfile (not .env.prod)
             cd infra/docker
-            echo "${{ secrets.GHCR_PAT }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            # Private GHCR images need GHCR_PAT (read:packages); public ones don't.
+            GHCR_PAT='${{ secrets.GHCR_PAT }}'
+            if [ -n "$GHCR_PAT" ]; then
+              echo "$GHCR_PAT" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            fi
             export REGISTRY="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/bridgelyn"
             export IMAGE_TAG=${{ github.sha }}
             docker compose --env-file .env.prod -f docker-compose.prod.yml pull
