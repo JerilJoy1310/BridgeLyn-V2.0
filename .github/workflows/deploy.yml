@@ -92,6 +92,24 @@ jobs:
         if: env.VM_HOST == ''
         run: echo "::warning title=Backend deploy skipped::Add the VM_HOST, VM_USER, VM_SSH_KEY and GHCR_PAT repository secrets to deploy the API to the server."
 
+      # Private preview: while the SITE_PASSWORD secret is set, the website asks
+      # for a username ("bridgelyn") and that password. Delete the secret and
+      # deploy again to make the site public.
+      - name: Site password (private preview)
+        id: lock
+        if: env.VM_HOST != ''
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          if [ -n "$SITE_PASSWORD" ]; then
+            HASH="$(docker run --rm caddy:2-alpine caddy hash-password --plaintext "$SITE_PASSWORD")"
+            echo "::add-mask::$HASH"
+            echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+            echo "Private preview: the website will ask for a password (user: bridgelyn)."
+          else
+            echo "No SITE_PASSWORD secret: the website is public."
+          fi
+
       - name: Deploy to VM over SSH
         if: env.VM_HOST != ''
         uses: appleboy/ssh-action@v1
@@ -106,6 +124,13 @@ jobs:
             cd "${APP_DIR:-$HOME/bridgelyn-mvp}"
             git pull --ff-only origin main          # refresh compose / Caddyfile (not .env.prod)
             cd infra/docker
+            # Private preview lock (see the "Site password" step above).
+            LOCK_HASH='${{ steps.lock.outputs.hash }}'
+            if [ -n "$LOCK_HASH" ]; then
+              printf 'basic_auth {\n\tbridgelyn %s\n}\nheader X-Robots-Tag "noindex, nofollow"\n' "$LOCK_HASH" > caddy/site-lock.caddy
+            else
+              rm -f caddy/site-lock.caddy
+            fi
             # Private GHCR images need GHCR_PAT (read:packages); public ones don't.
             GHCR_PAT='${{ secrets.GHCR_PAT }}'
             if [ -n "$GHCR_PAT" ]; then
@@ -115,4 +140,8 @@ jobs:
             export IMAGE_TAG=${{ github.sha }}
             docker compose --env-file .env.prod -f docker-compose.prod.yml pull
             docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+            # Apply a changed site lock without dropping connections.
+            docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T caddy \
+              caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile \
+              || docker compose --env-file .env.prod -f docker-compose.prod.yml restart caddy
             docker image prune -f
