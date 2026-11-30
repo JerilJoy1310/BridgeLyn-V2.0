@@ -1404,6 +1404,14 @@ the founder's Gmail; budget counts usage before credits (PR #5).
 by the Caddyfile through a glob (no file = public); caddy now mounts the whole
 `caddy/` directory and is reloaded after each deploy.
 
+**Configurable domain:** bridgelyn.in's DNS isn't in the founder's reach for
+now (its Cloudflare zone is in another login). `SITE_DOMAIN` repo variable
+(default `bridgelyn.in`) now drives the frontend build URLs, Caddy hostnames
+(`WEB_HOSTS` / `API_HOST` env) and the Django host/CORS/CSRF/cookie settings
+that deploy.yml writes into `.env.prod` each run. Founder's other domains
+(jeriljoyjoseph.com, certiflow.in, worldstartupatlas.com, quillhues.com) use
+Hostinger DNS.
+
 ---
 
 ## How to add a new session entry

@@ -123,6 +123,20 @@ $DC restart caddy      # e.g. retry certificates after a DNS fix
 SSH also works with the deploy key:
 `ssh -i ~/.ssh/bridgelyn_deploy deploy@<server IP>`.
 
+### Using another domain (`SITE_DOMAIN`)
+
+The site's address is one GitHub **repository variable**, `SITE_DOMAIN`
+(Settings → Secrets and variables → Actions → Variables; default
+`bridgelyn.in`). Every deploy derives the rest from it: the web host (plus
+`www.` for an apex domain), `api.<domain>`, the frontend's API/websocket URLs,
+and the Django `ALLOWED_HOSTS` / CORS / CSRF / cookie-domain / frontend-URL
+values in `.env.prod`; Caddy reads the hostnames from `WEB_HOSTS` / `API_HOST`.
+Example while bridgelyn.in isn't available: `SITE_DOMAIN =
+bridgelyn.jeriljoyjoseph.com` with two A records at that domain's DNS
+(`bridgelyn` and `api.bridgelyn` → server IP). Switching back is the same
+variable plus the bridgelyn.in records. Media CORS (`site_origins` in
+`infra/aws`) still lists bridgelyn.in; images and downloads work regardless.
+
 ### Private preview (only you can see the site)
 
 With the `SITE_PASSWORD` secret set, every deploy writes

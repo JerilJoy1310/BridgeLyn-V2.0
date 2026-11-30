@@ -69,13 +69,13 @@ jobs:
           context: ./frontend
           push: true
           # VITE_* are baked at build time. Public client IDs come from repo vars;
-          # API/ws URLs are the production subdomains.
+          # API/ws URLs follow the SITE_DOMAIN repo variable (default bridgelyn.in).
           build-args: |
-            VITE_API_BASE_URL=https://api.bridgelyn.in/api
-            VITE_REALTIME_URL=wss://api.bridgelyn.in/ws
+            VITE_API_BASE_URL=https://api.${{ vars.SITE_DOMAIN || 'bridgelyn.in' }}/api
+            VITE_REALTIME_URL=wss://api.${{ vars.SITE_DOMAIN || 'bridgelyn.in' }}/ws
             VITE_GOOGLE_OAUTH_CLIENT_ID=${{ vars.VITE_GOOGLE_OAUTH_CLIENT_ID }}
             VITE_LINKEDIN_CLIENT_ID=${{ vars.VITE_LINKEDIN_CLIENT_ID }}
-            VITE_LINKEDIN_REDIRECT_URI=https://bridgelyn.in/auth/linkedin/callback
+            VITE_LINKEDIN_REDIRECT_URI=https://${{ vars.SITE_DOMAIN || 'bridgelyn.in' }}/auth/linkedin/callback
           tags: ${{ env.REGISTRY }}/frontend:${{ github.sha }},${{ env.REGISTRY }}/frontend:latest
           cache-from: type=gha,scope=frontend
           cache-to: type=gha,mode=max,scope=frontend
@@ -124,6 +124,28 @@ jobs:
             cd "${APP_DIR:-$HOME/bridgelyn-mvp}"
             git pull --ff-only origin main          # refresh compose / Caddyfile (not .env.prod)
             cd infra/docker
+            # Site domain (repo variable SITE_DOMAIN, default bridgelyn.in): the
+            # web host(s), api.<domain>, and the matching Django/CORS/cookie
+            # settings in .env.prod. An apex domain also gets www.<domain>.
+            SITE_DOMAIN='${{ vars.SITE_DOMAIN || 'bridgelyn.in' }}'
+            case "$SITE_DOMAIN" in
+              *.*.*) WEB_HOSTS="$SITE_DOMAIN"; ORIGINS="https://$SITE_DOMAIN" ;;
+              *)     WEB_HOSTS="$SITE_DOMAIN www.$SITE_DOMAIN"; ORIGINS="https://$SITE_DOMAIN,https://www.$SITE_DOMAIN" ;;
+            esac
+            API_HOST="api.$SITE_DOMAIN"
+            set_env() {
+              if grep -q "^$1=" .env.prod; then sed -i "s|^$1=.*|$1=$2|" .env.prod
+              else printf '%s=%s\n' "$1" "$2" >> .env.prod; fi
+            }
+            set_env WEB_HOSTS "\"$WEB_HOSTS\""
+            set_env API_HOST "$API_HOST"
+            set_env DJANGO_ALLOWED_HOSTS "$API_HOST"
+            set_env CORS_ALLOWED_ORIGINS "$ORIGINS"
+            set_env CSRF_TRUSTED_ORIGINS "$ORIGINS,https://$API_HOST"
+            set_env FRONTEND_BASE_URL "https://$SITE_DOMAIN"
+            set_env AUTH_COOKIE_DOMAIN ".$SITE_DOMAIN"
+            set_env CSRF_COOKIE_DOMAIN ".$SITE_DOMAIN"
+            set_env SESSION_COOKIE_DOMAIN ".$SITE_DOMAIN"
             # Private preview lock (see the "Site password" step above).
             LOCK_HASH='${{ steps.lock.outputs.hash }}'
             if [ -n "$LOCK_HASH" ]; then

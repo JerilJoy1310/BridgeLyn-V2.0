@@ -1,8 +1,11 @@
 # Bridgelyn edge — automatic HTTPS (Let's Encrypt) for all hostnames.
 # Requires ports 80/443 reachable and DNS A-records pointing at this VM.
+# Hostnames come from the environment (compose → .env.prod, written by
+# deploy.yml from the SITE_DOMAIN repo variable); defaults are bridgelyn.in.
+# WEB_HOSTS may hold several space-separated hosts (e.g. apex + www).
 
 # ---- Frontend SPA --------------------------------------------------------
-bridgelyn.in, www.bridgelyn.in {
+{$WEB_HOSTS:bridgelyn.in} {
 	# Private preview: deploy.yml writes site-lock.caddy (a password prompt)
 	# when the SITE_PASSWORD GitHub secret is set, and deletes it otherwise.
 	# A glob import that matches no file is a no-op, so no file = public site.
@@ -13,7 +16,7 @@ bridgelyn.in, www.bridgelyn.in {
 }
 
 # ---- Backend API + websocket gateway -------------------------------------
-api.bridgelyn.in {
+{$API_HOST:api.bridgelyn.in} {
 	encode zstd gzip
 
 	# Django static assets (admin, DRF, swagger) collected into the shared
