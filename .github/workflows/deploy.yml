@@ -83,8 +83,17 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
     steps:
+      # Until the server secrets exist in this repo, finish green with a clear
+      # warning instead of failing with "missing server host".
+      - name: Server not configured — skip backend deploy
+        if: env.VM_HOST == ''
+        run: echo "::warning title=Backend deploy skipped::Add the VM_HOST, VM_USER, VM_SSH_KEY and GHCR_PAT repository secrets to deploy the API to the server."
+
       - name: Deploy to VM over SSH
+        if: env.VM_HOST != ''
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.VM_HOST }}
