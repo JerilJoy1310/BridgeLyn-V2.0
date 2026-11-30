@@ -1340,6 +1340,7 @@ benchmarks, then "a fresh new colour scheme", better fonts and caricature faces.
   next steps, mentor session) + `student/tests/StudentDashboard.test.tsx`.
 - Marketing: new hero (example passport, faces), light nav, product intro on
   canvas, faces on persona cards and mentors tile, muted-text contrast fixes.
+- Home page rebuilt (f7d7013) after the founder pointed at allthingswtf.com: dark grainy gate, the crew (faces + Jo mascot), big questions, four colour pillar cards, "Sign your passport" signature pad, draggable proof wall (labelled examples), sourced numbers; Unbounded for marketing headlines only.
 - Backend: `GET /api/jo/roadmaps/` and `/api/jo/roadmaps/latest/` + tests.
 - Local backend venv must be **Python 3.12** (3.13 breaks litellm's `re.T`).
 
