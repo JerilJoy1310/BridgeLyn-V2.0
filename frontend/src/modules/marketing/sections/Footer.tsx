@@ -25,6 +25,8 @@ export function Footer() {
           </FooterCol>
           <FooterCol heading="Company">
             <a href="mailto:hello@bridgelyn.in" className="hover:text-white">Contact</a>
+            <Link to="/privacy" className="hover:text-white">Privacy</Link>
+            <Link to="/terms" className="hover:text-white">Terms</Link>
             <Link to="/login" className="hover:text-white">Sign in</Link>
           </FooterCol>
         </div>

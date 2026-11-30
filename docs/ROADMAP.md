@@ -22,7 +22,10 @@ e-mail at US$80 of usage is the cue.
 
 **Pending:** Google sign-in needs its client ID in the repo variable
 `VITE_GOOGLE_OAUTH_CLIENT_ID` (steps in `docs/DEPLOYMENT-AWS.md`; until then the
-button is hidden in production). Real keys for SMTP, AI and Daily.co in
+button is hidden in production), and the app published in Google Auth Platform
+once Branding links `/privacy` and `/terms`. Have the Privacy Policy and Terms
+(drafted from the code) reviewed, and make sure `hello@bridgelyn.in` receives
+mail. Real keys for SMTP, AI and Daily.co in
 `.env.prod`, the first admin account, CSP enforcement (django-csp). Delete the
 old GCP VM (ADR-023) if it still runs.
 

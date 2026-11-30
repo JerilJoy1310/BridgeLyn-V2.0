@@ -24,6 +24,12 @@ const MarketingHomePage = lazy(() =>
 const ProductPage = lazy(() =>
   import("@bridgelyn/marketing").then((m) => ({ default: m.ProductPage })),
 );
+const PrivacyPage = lazy(() =>
+  import("@bridgelyn/marketing").then((m) => ({ default: m.PrivacyPage })),
+);
+const TermsPage = lazy(() =>
+  import("@bridgelyn/marketing").then((m) => ({ default: m.TermsPage })),
+);
 const StudentDashboard = lazy(() =>
   import("@bridgelyn/student").then((m) => ({ default: m.StudentDashboard })),
 );
@@ -123,6 +129,8 @@ export function App() {
           <Routes>
             <Route path="/" element={<MarketingHomePage />} />
             <Route path="/product" element={<ProductPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
             <Route path="/login" element={<PortalChooserPage />} />
             <Route path="/login/student" element={<LoginPage portal="student" />} />
             <Route path="/login/mentor" element={<LoginPage portal="mentor" />} />
