@@ -30,16 +30,16 @@ export function IndustryShift() {
           transition={{ duration: 0.5 }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgepink">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">
             The industry shift
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-bridgeink sm:text-5xl">
             Professional networks build{" "}
-            <span className="text-slate-400">visibility</span>.
+            <span className="text-bridgemuted">visibility</span>.
             <br className="hidden sm:block" /> Bridgelyn builds{" "}
-            <span className="text-bridgeteal">credibility</span>.
+            <span className="text-bridgeaction">credibility</span>.
           </h2>
-          <p className="mt-4 text-lg text-slate-600">
+          <p className="mt-4 text-lg text-stone-600">
             One gets you seen. The other gets you trusted. Bridgelyn closes the
             missing half — with proof, not just presence.
           </p>
@@ -52,18 +52,18 @@ export function IndustryShift() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
-            className="rounded-3xl border border-slate-200 bg-slate-50 p-7 lg:rounded-r-none"
+            className="rounded-2xl border border-bridgecanvas-300 bg-bridgecanvas p-7 lg:rounded-r-none"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgemuted">
               The old playbook
             </p>
             <ul className="mt-6 space-y-4">
               {oldPlaybook.map((t) => (
-                <li key={t} className="flex items-center gap-3 text-base text-slate-400">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500">
+                <li key={t} className="flex items-center gap-3 text-base text-bridgemuted">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-stone-200 text-stone-500">
                     <X className="h-4 w-4" />
                   </span>
-                  <span className="line-through decoration-slate-300">{t}</span>
+                  <span className="line-through decoration-stone-300">{t}</span>
                 </li>
               ))}
             </ul>
@@ -71,7 +71,7 @@ export function IndustryShift() {
 
           {/* VS badge bridges the two cards on desktop */}
           <div className="relative z-10 grid place-items-center py-1 lg:px-4">
-            <span className="grid h-14 w-14 place-items-center rounded-full border border-slate-200 bg-white text-sm font-bold uppercase tracking-wider text-bridgeink shadow-xl">
+            <span className="grid h-14 w-14 place-items-center rounded-full border border-bridgecanvas-300 bg-white text-sm font-bold uppercase tracking-wider text-bridgeink shadow-xl">
               vs
             </span>
           </div>
@@ -82,20 +82,16 @@ export function IndustryShift() {
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-60px" }}
-            className="relative overflow-hidden rounded-3xl border border-bridgeteal/30 p-7 text-white shadow-2xl lg:rounded-l-none"
-            style={{ backgroundColor: "#06121E" }}
+            className="relative overflow-hidden rounded-2xl border border-bridgeaction/30 p-7 text-white shadow-2xl lg:rounded-l-none"
+            style={{ backgroundColor: "#0F2D21" }}
           >
-            <div
-              className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-bridgeteal/20 blur-3xl"
-              aria-hidden
-            />
-            <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-bridgeteal">
+            <p className="relative text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction-300">
               The Bridgelyn standard
             </p>
             <ul className="relative mt-6 space-y-4">
               {bridgelynStandard.map((b) => (
                 <li key={b} className="flex items-center gap-3 text-base font-medium text-white">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bridgeteal text-bridgeink">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-bridgeaction text-white">
                     <Check className="h-4 w-4" />
                   </span>
                   {b}
@@ -110,7 +106,7 @@ export function IndustryShift() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: "-40px" }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="mx-auto mt-10 max-w-2xl text-center text-base text-slate-500"
+          className="mx-auto mt-10 max-w-2xl text-center text-base text-stone-500"
         >
           Recruiters don't hire a follower count. They hire proof —{" "}
           <span className="font-semibold text-bridgeink">that's what we measure.</span>

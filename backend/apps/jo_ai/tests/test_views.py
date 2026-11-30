@@ -80,3 +80,51 @@ def test_roadmap_validation_rejects_missing_role(auth_client):
     client = auth_client(student)
     res = client.post(reverse("jo_ai:roadmap"), {"current_skills": []}, format="json")
     assert res.status_code == 400
+
+
+def _make_roadmap(student, role):
+    return CareerRoadmap.objects.create(
+        student=student,
+        target_role=role,
+        payload={"target_role": role, "summary": "", "milestones": [], "closing_advice": ""},
+        model_used="mock",
+        mocked=True,
+    )
+
+
+def test_latest_roadmap_returns_newest_for_owner_only(auth_client):
+    student = StudentUserFactory()
+    other = StudentUserFactory()
+    _make_roadmap(student, "Data Analyst")
+    newest = _make_roadmap(student, "Backend Engineer")
+    _make_roadmap(other, "Designer")
+
+    res = auth_client(student).get(reverse("jo_ai:roadmap-latest"))
+
+    assert res.status_code == 200
+    assert res.data["id"] == str(newest.id)
+    assert res.data["target_role"] == "Backend Engineer"
+
+
+def test_latest_roadmap_404_when_none(auth_client):
+    res = auth_client(StudentUserFactory()).get(reverse("jo_ai:roadmap-latest"))
+    assert res.status_code == 404
+
+
+def test_roadmap_list_is_scoped_and_ordered(auth_client):
+    student = StudentUserFactory()
+    _make_roadmap(student, "First")
+    _make_roadmap(student, "Second")
+    _make_roadmap(StudentUserFactory(), "Someone else")
+
+    res = auth_client(student).get(reverse("jo_ai:roadmaps"))
+
+    assert res.status_code == 200
+    roles = [r["target_role"] for r in res.data["results"]]
+    assert roles == ["Second", "First"]
+
+
+def test_roadmap_reads_are_students_only(auth_client):
+    client = auth_client(RecruiterUserFactory())
+    assert client.get(reverse("jo_ai:roadmap-latest")).status_code == 403
+    assert client.get(reverse("jo_ai:roadmaps")).status_code == 403

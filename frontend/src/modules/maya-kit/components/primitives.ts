@@ -26,6 +26,8 @@ export { default as TextField } from "@mui/material/TextField";
 export { default as InputLabel } from "@mui/material/InputLabel";
 export { default as FormControl } from "@mui/material/FormControl";
 export { default as IconButton } from "@mui/material/IconButton";
+// Raw MUI Button: for links (`component={Link}`) and palette colours. Forms keep using `Button`.
+export { default as MuiButton } from "@mui/material/Button";
 export { default as Tooltip } from "@mui/material/Tooltip";
 export { default as Menu } from "@mui/material/Menu";
 export { default as Tabs } from "@mui/material/Tabs";
@@ -43,6 +45,7 @@ export { default as DialogActions } from "@mui/material/DialogActions";
 export { default as Link } from "@mui/material/Link";
 export { default as Rating } from "@mui/material/Rating";
 export { default as LinearProgress } from "@mui/material/LinearProgress";
+export { default as Skeleton } from "@mui/material/Skeleton";
 export { default as Badge } from "@mui/material/Badge";
 export { default as Switch } from "@mui/material/Switch";
 export { default as FormControlLabel } from "@mui/material/FormControlLabel";

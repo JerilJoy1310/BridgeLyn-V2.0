@@ -8,6 +8,8 @@ import { useAppDispatch, useAppSelector } from "../store/hooks";
 interface DashboardShellProps {
   title: string;
   description: string;
+  /** Extra top-bar controls, e.g. the notification bell. */
+  actions?: React.ReactNode;
   children?: React.ReactNode;
 }
 
@@ -17,7 +19,7 @@ interface DashboardShellProps {
  * persona's nav items, and sign-out. Lives in `auth` (not maya-kit) because it
  * reads the auth store — per ADR-011.
  */
-export function DashboardShell({ title, description, children }: DashboardShellProps) {
+export function DashboardShell({ title, description, actions, children }: DashboardShellProps) {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -32,6 +34,7 @@ export function DashboardShell({ title, description, children }: DashboardShellP
       onNavigate={(path) => navigate(path)}
       userLabel={user ? `${user.email} · ${user.role}` : undefined}
       onSignOut={() => dispatch(logoutThunk())}
+      actions={actions}
     >
       {children}
     </AppShell>

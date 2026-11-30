@@ -6,11 +6,25 @@
  */
 export { AuthShell } from "./components/AuthShell";
 export { Brand } from "./components/Brand";
+export { BridgeArcs } from "./components/BridgeArcs";
 export { Button } from "./components/Button";
+export { EmptyState } from "./components/EmptyState";
+export type { EmptyStateProps } from "./components/EmptyState";
+export { ErrorBoundary } from "./components/ErrorBoundary";
 export { Field } from "./components/Field";
 export { Marquee } from "./components/Marquee";
+export { PassportCard } from "./components/PassportCard";
+export { AvatarStack, PersonAvatar } from "./components/PersonAvatar";
+export type { AvatarStackProps, AvatarTone, PersonAvatarProps } from "./components/PersonAvatar";
+export type { PassportCardProps, PassportStamp } from "./components/PassportCard";
+export { RouteTrack } from "./components/RouteTrack";
+export type { RouteStation, RouteStationState, RouteTrackProps } from "./components/RouteTrack";
 export { Section } from "./components/Section";
 export { Spinner } from "./components/Spinner";
+export { Stamp } from "./components/Stamp";
+export type { StampProps, StampTone } from "./components/Stamp";
+export { StatTile } from "./components/StatTile";
+export type { StatTileProps } from "./components/StatTile";
 
 // Curated MUI primitives (layout + display) — single import surface (ADR-020).
 export * from "./components/primitives";
@@ -30,3 +44,6 @@ export { useColorMode } from "./theme/themeContext";
 export { ThemeToggle } from "./components/ThemeToggle";
 export { buildTheme, TYPOGRAPHY_THEMES } from "./theme/theme";
 export type { ColorMode, TypographyTheme } from "./theme/theme";
+// Design tokens (ADR-025, "Proof") — the single source for brand values.
+export { brand, semantic, fonts, radius, layout, motion } from "./theme/tokens";
+export type { SemanticPalette } from "./theme/tokens";

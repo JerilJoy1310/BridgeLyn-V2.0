@@ -1,3 +1,5 @@
+import { isAxiosError } from "axios";
+
 import { api } from "@bridgelyn/auth";
 
 export interface RoadmapMilestone {
@@ -60,6 +62,20 @@ export const joApi = {
     return data;
   },
 
+  /** The student's newest saved roadmap, or null when Jo hasn't made one yet. */
+  latestRoadmap: async (): Promise<CareerRoadmap | null> => {
+    try {
+      const { data } = await api.get<CareerRoadmap>("/jo/roadmaps/latest/");
+      return data;
+    } catch (err) {
+      if (isAxiosError(err) && err.response?.status === 404) return null;
+      throw err;
+    }
+  },
+  roadmaps: async (): Promise<CareerRoadmap[]> => {
+    const { data } = await api.get<{ results: CareerRoadmap[] }>("/jo/roadmaps/");
+    return data.results;
+  },
   skillGap: async (payload: {
     target_role: string;
     current_skills: string[];

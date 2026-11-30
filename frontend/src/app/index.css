@@ -5,8 +5,8 @@
 @layer base {
   html {
     font-family:
-      "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, sans-serif;
+      "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Roboto, sans-serif;
   }
   /*
    * Body background + text colour are owned by MUI's CssBaseline so they follow
@@ -17,5 +17,30 @@
    */
   body {
     @apply antialiased;
+  }
+  /*
+   * Headlines use the display face, set tight (ADR-025). MUI Typography sets its
+   * own font-family by class, which outranks this element rule, so this only
+   * reaches the Tailwind-built marketing pages.
+   */
+  h1,
+  h2,
+  h3 {
+    font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
+  ::selection {
+    background-color: #ffc531;
+    color: #0a1f17;
+  }
+}
+
+@layer components {
+  /* Proof highlighter behind a word; ink text stays readable on it. */
+  .mark-proof {
+    background-image: linear-gradient(transparent 58%, #ffc531 58%, #ffc531 94%, transparent 94%);
+    padding-inline: 0.12em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
 }

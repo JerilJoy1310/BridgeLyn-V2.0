@@ -19,10 +19,10 @@ export function Marquee({ items, className = "", reverse = false }: MarqueeProps
         {[...items, ...items].map((item, i) => (
           <span
             key={`${item}-${i}`}
-            className="flex items-center gap-12 text-base font-medium uppercase tracking-[0.18em] text-slate-400"
+            className="flex items-center gap-12 text-base font-medium uppercase tracking-[0.18em]"
           >
             {item}
-            <span className="h-1 w-1 rounded-full bg-bridgeteal" aria-hidden />
+            <span className="h-1 w-1 rounded-full bg-bridgeaction" aria-hidden />
           </span>
         ))}
       </div>

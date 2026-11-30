@@ -724,6 +724,62 @@ Cloud SQL + Memorystore (doesn't fit always-on workers, Memorystore ~$35/mo,
 not migratable to the Oracle free-VM fallback); managed Kubernetes (overkill at
 this scale — consistent with ADR-014).
 
+## ADR-024 — Brand identity v1: Midnight Navy + Electric Blue + Teal
+
+**Status:** Superseded by ADR-025
+
+**Decision:** First brand pass on maya-kit: navy sidebar, electric-blue
+actions, teal accents, Space Grotesk headings; tokens in
+`maya-kit/theme/tokens.ts` mirrored into Tailwind, with a WCAG test.
+
+**Rationale:** The founder's brand brief recommended it. After seeing it
+implemented, the founder rejected both this and the earlier yellow/white pass.
+
+**Rejected:** Kept only the plumbing (single token source, Tailwind parity and
+contrast tests, StatTile/EmptyState/ErrorBoundary); colours replaced by ADR-025.
+
+## ADR-025 — Design language: role-named tokens, "Evergreen" palette, Talent Passport
+
+**Status:** Accepted
+
+**Decision:**
+- **Tokens are named by role, not hue:** `action` (buttons, links, active nav,
+  brand accent), `proof` (XP, verified stamps, achievements), `jo` (the AI),
+  and neutrals `ink`, `deep`, `canvas`, `mist`, `line`, `muted`. A palette change
+  is a value change in `tokens.ts` + `tailwind.config.js`, never a class rename.
+  Tailwind classes: `bridgeink`, `bridgedeep`, `bridgecanvas`, `bridgeaction`,
+  `bridgeproof`, `bridgejo`, `bridgemuted`, `bridgered`, `bridgeamber`.
+- **Palette "Evergreen":** green action `#0B7A4B`, gold proof `#FFC531`
+  (a fill on light grounds, never text; `proofText` `#875A00` for text),
+  amethyst Jo `#6A45F5`, deep forest `#0F2D21` for the passport card and dark
+  bands, on a white-mint canvas `#F6F9F7`. Light and dark semantic palettes
+  pass WCAG AA (`maya-kit/tests/tokens.test.ts`).
+- **Type:** Plus Jakarta Sans (UI and headings, 700–800 headlines, tabular
+  figures for numbers); JetBrains Mono only for passport IDs; Inter 800 only for
+  the wordmark, whose letterforms and proportions are unchanged. All fonts are
+  self-hosted via `@fontsource` (no Google Fonts request; CSP-friendly).
+- **Signature components (maya-kit):** `PassportCard` (the student's Talent
+  Passport: face, track, level progress, earned stamps), `Stamp`, `RouteTrack`
+  (a Jo roadmap as a metro line), `BridgeArcs` (decorative motif), and
+  `PersonAvatar`/`AvatarStack` — illustrated caricature faces (DiceBear
+  "Notionists" by Zoish, CC0; MIT library) drawn from a seed (the user id), lazy
+  loaded; a real photo always wins.
+- **Student dashboard** is built only from real API data (gamification,
+  verification badges, ATS history, assessment, Jo's latest roadmap via the new
+  `GET /api/jo/roadmaps/latest/`, mentorship, jobs, notifications).
+
+**Rationale:** The founder asked for an original, premium, eye-catching
+language informed by Stripe, Linear, Sana, Coursera and Brilliant, then for a
+fresh colour scheme, better fonts and human faces. Role naming makes further
+palette iterations cheap; the passport concept turns "proof, not pedigree" into
+UI. Options explored on the "Bridgelyn — design directions" canvas (A–E plus
+three alternate palettes: Berry & Apricot, Cobalt & Sun, Coral & Mint).
+
+**Rejected:** Hue-named tokens (every palette change became a repo-wide rename);
+Google-hosted fonts (CSP and offline dev); photo stock or AI-generated portraits
+(licensing, realism); mono uppercase labels and a serif italic accent (read as
+"not good" to the founder).
+
 ## How to add a new ADR
 
 Pick the next number, copy this skeleton:

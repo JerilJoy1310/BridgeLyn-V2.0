@@ -1322,6 +1322,32 @@ login cookie flow → `/api/auth/me` (Rahul Menon), authenticated reads
 - **Still pending:** real secrets (R2/SMTP/OAuth) in `.env.prod`, CSP enforcement,
   auto-CD wiring (convert VM to git checkout + set GitHub deploy secrets).
 
+## Session 36 — Design language: Evergreen palette, Talent Passport, faces
+
+**Commit:** 1396c9d feat: Evergreen palette, Talent Passport and illustrated faces
+(branch `design/proof`, on top of f2cc68b, the superseded navy pass)
+
+**Trigger:** Founder rejected the yellow/white and navy/blue/teal passes; asked
+for an original premium language from the Stripe/Linear/Sana/Coursera/Brilliant
+benchmarks, then "a fresh new colour scheme", better fonts and caricature faces.
+
+**Built / Decided / Fixed:**
+- ADR-024 (superseded) and ADR-025: role-named tokens, Evergreen palette,
+  Plus Jakarta Sans, self-hosted fonts, Talent Passport components, faces.
+- maya-kit: PassportCard, Stamp, RouteTrack, BridgeArcs, PersonAvatar,
+  AvatarStack, raw `MuiButton` export; AppShell/AuthShell/StatTile/Brand restyled.
+- Student dashboard rebuilt on real data (passport, this week's XP, Jo route,
+  next steps, mentor session) + `student/tests/StudentDashboard.test.tsx`.
+- Marketing: new hero (example passport, faces), light nav, product intro on
+  canvas, faces on persona cards and mentors tile, muted-text contrast fixes.
+- Backend: `GET /api/jo/roadmaps/` and `/api/jo/roadmaps/latest/` + tests.
+- Local backend venv must be **Python 3.12** (3.13 breaks litellm's `re.T`).
+
+**Notes:** Design canvas "Bridgelyn — design directions" holds options A–E and
+the palette sheet. To try another palette, change values in `tokens.ts` and
+`tailwind.config.js` only. Favicon is still the old one — needs a decision.
+PR: https://github.com/JerilJoy1310/BridgeLyn-V2.0/compare/main...design/proof
+
 ---
 
 ## How to add a new session entry

@@ -1,83 +1,172 @@
-import { createTheme, type Theme } from "@mui/material/styles";
+import { alpha, createTheme, type Theme } from "@mui/material/styles";
+
+import { brand, fonts, radius, semantic } from "./tokens";
 
 /**
- * Brand theme factory for Maya Kit (ADR-020).
+ * Brand theme factory for Maya Kit (ADR-020, design language per ADR-025).
  *
  * One function builds a fully themed MUI theme for a given colour mode +
  * typography theme, so dark/light and font switching are a single state change
- * in the ThemeProvider. Brand palette comes from the Bridgelyn tokens
- * (bridgeteal / bridgeink / violet / pink / amber) — deliberately NOT the stock
- * Material look.
+ * in the ThemeProvider. Every value comes from `tokens.ts` (role-named:
+ * action, proof, Jo, neutrals). Deliberately NOT the stock Material look.
  */
 
 export type ColorMode = "light" | "dark";
 export type TypographyTheme = "sans" | "serif" | "rounded";
 
 export const TYPOGRAPHY_THEMES: Record<TypographyTheme, string> = {
-  sans: '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  sans: fonts.sans,
   serif: '"Iowan Old Style", "Palatino Linotype", Georgia, Cambria, "Times New Roman", serif',
   rounded: 'ui-rounded, "SF Pro Rounded", "Hiragino Maru Gothic ProN", "Quicksand", system-ui, sans-serif',
 };
 
-const BRAND = {
-  teal: "#0BA5B7",
-  tealLight: "#2BC0D1",
-  ink: "#0E2233",
-  ink900: "#0B1B2A",
-  ink950: "#06121E",
-  violet: "#7B61FF",
-  pink: "#E0246F",
-  amber: "#D08A1F",
-};
-
 function paletteFor(mode: ColorMode) {
-  if (mode === "dark") {
-    return {
-      mode,
-      primary: { main: BRAND.teal, light: BRAND.tealLight, contrastText: BRAND.ink950 },
-      secondary: { main: BRAND.violet, contrastText: "#FFFFFF" },
-      error: { main: BRAND.pink },
-      warning: { main: BRAND.amber },
-      background: { default: BRAND.ink950, paper: BRAND.ink900 },
-      text: { primary: "#E6F0F5", secondary: "#94A3B8" },
-      divider: "#1E3346",
-    };
-  }
+  const s = semantic[mode];
+  const onStatus = mode === "light" ? brand.white : brand.ink;
   return {
     mode,
-    primary: { main: BRAND.teal, dark: "#067382", contrastText: "#FFFFFF" },
-    secondary: { main: BRAND.violet, contrastText: "#FFFFFF" },
-    error: { main: BRAND.pink },
-    warning: { main: BRAND.amber },
-    background: { default: "#F8FAFC", paper: "#FFFFFF" },
-    text: { primary: BRAND.ink, secondary: "#64748B" },
-    divider: "#E2E8F0",
+    primary: { main: s.primary, dark: s.primaryHover, contrastText: s.onPrimary },
+    secondary: { main: s.secondary, dark: mode === "light" ? brand.jo700 : "#CDBEFF", contrastText: s.onSecondary },
+    success: { main: s.success, contrastText: onStatus },
+    warning: { main: s.warning, contrastText: onStatus },
+    error: { main: s.error, contrastText: onStatus },
+    info: { main: s.info, contrastText: s.onSecondary },
+    background: { default: s.background, paper: s.surface },
+    text: { primary: s.text, secondary: s.textMuted },
+    divider: s.divider,
+    action: {
+      hover: alpha(s.text, 0.04),
+      selected: alpha(s.text, mode === "light" ? 0.06 : 0.1),
+      focus: alpha(s.focus, 0.14),
+    },
   };
 }
 
 export function buildTheme(mode: ColorMode, typography: TypographyTheme): Theme {
+  const s = semantic[mode];
   const fontFamily = TYPOGRAPHY_THEMES[typography];
+  // Headlines use the display face in the default theme; the alternative
+  // typography themes switch headings with the body so they stay coherent.
+  const headings = typography === "sans" ? fonts.display : fontFamily;
+  const focusRing = { outline: `2px solid ${s.focus}`, outlineOffset: 2 };
+
   return createTheme({
     palette: paletteFor(mode),
-    shape: { borderRadius: 12 },
+    shape: { borderRadius: radius.field },
     typography: {
       fontFamily,
-      button: { textTransform: "none", fontWeight: 600 },
-      h1: { fontWeight: 800, letterSpacing: "-0.02em" },
-      h2: { fontWeight: 700, letterSpacing: "-0.02em" },
-      h3: { fontWeight: 700 },
+      h1: { fontFamily: headings, fontWeight: 800, letterSpacing: "-0.035em" },
+      h2: { fontFamily: headings, fontWeight: 800, letterSpacing: "-0.03em" },
+      h3: { fontFamily: headings, fontWeight: 700, letterSpacing: "-0.025em" },
+      h4: { fontFamily: headings, fontWeight: 700, letterSpacing: "-0.02em" },
+      h5: { fontFamily: headings, fontWeight: 700, letterSpacing: "-0.015em" },
+      h6: { fontFamily: headings, fontWeight: 700, letterSpacing: "-0.01em" },
+      button: { textTransform: "none", fontWeight: 700, letterSpacing: 0 },
+      overline: {
+        fontSize: "0.75rem",
+        fontWeight: 700,
+        letterSpacing: "0.08em",
+        lineHeight: 1.6,
+      },
     },
     components: {
+      MuiCssBaseline: {
+        styleOverrides: {
+          body: { WebkitFontSmoothing: "antialiased", MozOsxFontSmoothing: "grayscale" },
+          "code, kbd, samp": { fontFamily: fonts.mono },
+          "::selection": { backgroundColor: mode === "light" ? brand.proof : alpha(brand.proof, 0.4), color: brand.ink },
+        },
+      },
       MuiButton: {
         defaultProps: { disableElevation: true },
-        styleOverrides: { root: { borderRadius: 10, minHeight: 44 } },
+        styleOverrides: {
+          root: {
+            borderRadius: radius.control,
+            minHeight: 44,
+            paddingInline: 20,
+            "&.Mui-focusVisible": focusRing,
+          },
+          sizeSmall: { minHeight: 36, paddingInline: 14 },
+          sizeLarge: { minHeight: 52, paddingInline: 26, fontSize: "1rem" },
+          outlined: {
+            borderColor: s.border,
+            borderWidth: 1.5,
+            "&:hover": { borderColor: s.text, borderWidth: 1.5, backgroundColor: alpha(s.text, 0.04) },
+          },
+        },
+      },
+      MuiIconButton: {
+        styleOverrides: { root: { "&.Mui-focusVisible": focusRing } },
+      },
+      MuiLink: {
+        defaultProps: { underline: "hover", color: "primary" },
+        styleOverrides: {
+          root: { fontWeight: 600, "&.Mui-focusVisible, &:focus-visible": { ...focusRing, borderRadius: 2 } },
+        },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: radius.field,
+            backgroundColor: s.surface,
+            "& .MuiOutlinedInput-notchedOutline": { borderColor: s.border },
+            "&:hover:not(.Mui-focused):not(.Mui-error) .MuiOutlinedInput-notchedOutline": { borderColor: s.text },
+            "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: s.focus, borderWidth: 2 },
+          },
+        },
+      },
+      MuiInputLabel: {
+        styleOverrides: { root: { "&.Mui-focused": { color: s.focus } } },
       },
       MuiTextField: { defaultProps: { fullWidth: true, size: "small" } },
-      MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+      MuiPaper: { styleOverrides: { root: { backgroundImage: "none" }, rounded: { borderRadius: radius.card } } },
       MuiCard: {
         defaultProps: { elevation: 0, variant: "outlined" },
-        styleOverrides: { root: { borderRadius: 16 } },
+        styleOverrides: { root: { borderRadius: radius.card, borderColor: s.divider } },
       },
+      MuiDialog: { styleOverrides: { paper: { borderRadius: radius.panel } } },
+      MuiAlert: { styleOverrides: { root: { borderRadius: radius.field, alignItems: "flex-start" } } },
+      MuiChip: { styleOverrides: { root: { fontWeight: 700 } } },
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: { backgroundColor: brand.ink, color: brand.white, fontSize: 12, fontWeight: 500, borderRadius: 8 },
+          arrow: { color: brand.ink },
+        },
+      },
+      MuiLinearProgress: {
+        styleOverrides: {
+          root: { height: 8, borderRadius: radius.pill },
+          colorPrimary: {
+            backgroundColor: s.primarySoft,
+            "& .MuiLinearProgress-bar": { borderRadius: radius.pill },
+          },
+        },
+      },
+      MuiListItemButton: {
+        styleOverrides: {
+          root: {
+            borderRadius: radius.field,
+            "&.Mui-focusVisible": focusRing,
+            "&.Mui-selected": { backgroundColor: s.primarySoft, fontWeight: 600 },
+            "&.Mui-selected:hover": { backgroundColor: s.primarySoft },
+          },
+        },
+      },
+      MuiTab: { styleOverrides: { root: { textTransform: "none", fontWeight: 600, minHeight: 44 } } },
+      MuiTabs: { styleOverrides: { indicator: { backgroundColor: s.primary, height: 2 } } },
+      MuiTableCell: {
+        styleOverrides: {
+          head: {
+            fontWeight: 700,
+            fontSize: 12,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            color: s.textMuted,
+          },
+        },
+      },
+      MuiToggleButton: { styleOverrides: { root: { textTransform: "none", fontWeight: 600 } } },
+      MuiAppBar: { defaultProps: { elevation: 0 } },
     },
   });
 }

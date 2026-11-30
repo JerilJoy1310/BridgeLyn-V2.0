@@ -1,26 +1,27 @@
 import { useState } from "react";
+import { LogOut, Menu } from "lucide-react";
 
-import LogoutIcon from "@mui/icons-material/Logout";
-import MenuIcon from "@mui/icons-material/Menu";
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
 import Chip from "@mui/material/Chip";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import List from "@mui/material/List";
-import ListSubheader from "@mui/material/ListSubheader";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemIcon from "@mui/material/ListItemIcon";
 import ListItemText from "@mui/material/ListItemText";
+import ListSubheader from "@mui/material/ListSubheader";
 import Toolbar from "@mui/material/Toolbar";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import { alpha, useTheme } from "@mui/material/styles";
 
 import { Brand } from "../components/Brand";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { brand, layout, radius, semantic } from "../theme/tokens";
 import { type NavItem } from "./navConfig";
 
-const DRAWER_WIDTH = 248;
+const DRAWER_WIDTH = layout.drawer;
 
 interface AppShellProps {
   title: string;
@@ -30,14 +31,18 @@ interface AppShellProps {
   onNavigate: (path: string) => void;
   userLabel?: string;
   onSignOut?: () => void;
+  /** Extra top-bar controls (e.g. the notification bell), placed before the theme toggle. */
+  actions?: React.ReactNode;
   children?: React.ReactNode;
 }
 
 /**
- * Maya Kit AppShell (ADR-020) — responsive top nav (AppBar) + left nav (Drawer)
- * + content. Presentational only: navigation is driven by `navItems` +
- * `onNavigate` + `currentPath`, so it stays router-free and lives in the
- * maya-kit leaf. The authenticated DashboardShell (in `auth`) wires user/logout.
+ * Maya Kit AppShell (ADR-020, ADR-025) — a mist sidebar (permanent from `md`,
+ * a drawer below it) with the active item as an action pill and a proof marker,
+ * a canvas top bar, and content. Presentational only:
+ * navigation is driven by `navItems` + `onNavigate` + `currentPath`, so it stays
+ * router-free and lives in the maya-kit leaf. The authenticated DashboardShell
+ * (in `auth`) wires user/logout.
  */
 export function AppShell({
   title,
@@ -47,16 +52,30 @@ export function AppShell({
   onNavigate,
   userLabel,
   onSignOut,
+  actions,
   children,
 }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const theme = useTheme();
+  const s = semantic[theme.palette.mode];
+  const navBg = s.nav;
+  const marker = theme.palette.mode === "light" ? brand.proof : brand.ink;
 
   const navList = (
-    <Box sx={{ px: 1.5, py: 2 }}>
-      <Box sx={{ px: 1, pb: 2 }}>
-        <Brand />
+    <Box
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+        bgcolor: navBg,
+        color: s.text,
+        borderRight: `1px solid ${s.divider}`,
+      }}
+    >
+      <Box sx={{ height: layout.appbar, flexShrink: 0, display: "flex", alignItems: "center", px: 2.5 }}>
+        <Brand align="left" component="div" />
       </Box>
-      <List>
+      <List component="nav" aria-label="Main" sx={{ px: 1.5, pt: 0.5, pb: 2, overflowY: "auto", flex: 1 }}>
         {navItems.map((item, index) => {
           const Icon = item.icon;
           const selected = currentPath === item.path;
@@ -69,13 +88,14 @@ export function AppShell({
                   disableSticky
                   sx={{
                     bgcolor: "transparent",
-                    color: "text.secondary",
+                    color: s.textMuted,
                     fontSize: 11,
                     fontWeight: 700,
-                    letterSpacing: "0.08em",
+                    letterSpacing: "0.1em",
                     textTransform: "uppercase",
-                    lineHeight: 2.4,
-                    px: 1,
+                    lineHeight: "30px",
+                    px: 1.5,
+                    mt: index === 0 ? 0 : 1.25,
                   }}
                 >
                   {item.section}
@@ -84,17 +104,49 @@ export function AppShell({
               <ListItemButton
                 selected={selected}
                 disabled={item.soon}
+                aria-current={selected ? "page" : undefined}
                 onClick={() => {
                   onNavigate(item.path);
                   setMobileOpen(false);
                 }}
-                sx={{ borderRadius: 2, mb: 0.25, minHeight: 42 }}
+                sx={{
+                  borderRadius: `${radius.field}px`,
+                  mb: 0.25,
+                  minHeight: 44,
+                  px: 1.5,
+                  color: s.text,
+                  "& .MuiListItemIcon-root": { color: s.textMuted, minWidth: 34 },
+                  "&:hover": { bgcolor: alpha(s.text, 0.06) },
+                  "&.Mui-selected, &.Mui-selected:hover": { bgcolor: s.primary, color: s.onPrimary },
+                  "&.Mui-selected .MuiListItemIcon-root": { color: s.onPrimary },
+                  "&.Mui-selected::after": {
+                    content: '""',
+                    width: 6,
+                    height: 6,
+                    borderRadius: "2px",
+                    bgcolor: marker,
+                    ml: 1,
+                    flexShrink: 0,
+                  },
+                  "&.Mui-focusVisible": { outline: `2px solid ${s.focus}`, outlineOffset: -2 },
+                  "&.Mui-disabled": { opacity: 0.5 },
+                }}
               >
-                <ListItemIcon sx={{ minWidth: 36 }}>
-                  <Icon size={19} />
+                <ListItemIcon>
+                  <Icon size={18} />
                 </ListItemIcon>
-                <ListItemText primary={item.label} slotProps={{ primary: { sx: { fontSize: 14 } } }} />
-                {item.soon ? <Chip label="soon" size="small" variant="outlined" /> : null}
+                <ListItemText
+                  primary={item.label}
+                  slotProps={{ primary: { sx: { fontSize: 14, fontWeight: selected ? 600 : 500 } } }}
+                />
+                {item.soon ? (
+                  <Chip
+                    label="Soon"
+                    size="small"
+                    variant="outlined"
+                    sx={{ color: s.textMuted, borderColor: s.border, height: 22 }}
+                  />
+                ) : null}
               </ListItemButton>
             </Box>
           );
@@ -108,26 +160,29 @@ export function AppShell({
       <AppBar
         position="fixed"
         color="default"
-        elevation={0}
         sx={{
-          zIndex: (t) => t.zIndex.drawer + 1,
+          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          ml: { md: `${DRAWER_WIDTH}px` },
+          bgcolor: alpha(s.background, 0.92),
+          backdropFilter: "saturate(1.2) blur(8px)",
+          color: "text.primary",
           borderBottom: "1px solid",
           borderColor: "divider",
-          bgcolor: "background.paper",
         }}
       >
-        <Toolbar sx={{ gap: 1 }}>
+        <Toolbar sx={{ gap: 1, minHeight: { xs: layout.appbar, sm: layout.appbar } }}>
           <IconButton
             edge="start"
             onClick={() => setMobileOpen(true)}
-            sx={{ display: { md: "none" } }}
+            sx={{ display: { md: "none" }, width: 44, height: 44 }}
             aria-label="Open navigation"
           >
-            <MenuIcon />
+            <Menu size={22} />
           </IconButton>
-          <Typography variant="h6" sx={{ flexGrow: 1, fontSize: { xs: "1rem", sm: "1.125rem" } }} noWrap>
+          <Typography variant="h6" sx={{ flexGrow: 1, fontSize: { xs: "1rem", sm: "1.0625rem" } }} noWrap>
             {title}
           </Typography>
+          {actions}
           <ThemeToggle />
           {userLabel ? (
             <Typography variant="body2" color="text.secondary" sx={{ display: { xs: "none", md: "block" } }} noWrap>
@@ -136,25 +191,24 @@ export function AppShell({
           ) : null}
           {onSignOut ? (
             <Tooltip title="Sign out">
-              <IconButton onClick={onSignOut} aria-label="Sign out">
-                <LogoutIcon />
+              <IconButton onClick={onSignOut} aria-label="Sign out" sx={{ width: 44, height: 44 }}>
+                <LogOut size={20} />
               </IconButton>
             </Tooltip>
           ) : null}
         </Toolbar>
       </AppBar>
 
-      {/* Permanent drawer on desktop */}
+      {/* Permanent sidebar on desktop */}
       <Drawer
         variant="permanent"
         sx={{
           display: { xs: "none", md: "block" },
           width: DRAWER_WIDTH,
           flexShrink: 0,
-          "& .MuiDrawer-paper": { width: DRAWER_WIDTH, boxSizing: "border-box", borderColor: "divider" },
+          "& .MuiDrawer-paper": { width: DRAWER_WIDTH, boxSizing: "border-box", border: 0, bgcolor: navBg },
         }}
       >
-        <Toolbar />
         {navList}
       </Drawer>
 
@@ -164,15 +218,18 @@ export function AppShell({
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         ModalProps={{ keepMounted: true }}
-        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { width: DRAWER_WIDTH } }}
+        sx={{
+          display: { xs: "block", md: "none" },
+          "& .MuiDrawer-paper": { width: DRAWER_WIDTH, border: 0, bgcolor: navBg },
+        }}
       >
         {navList}
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, width: { md: `calc(100% - ${DRAWER_WIDTH}px)` } }}>
-        <Toolbar />
-        <Box sx={{ px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 5 }, maxWidth: 1100, mx: "auto" }}>
-          <Typography variant="h4" sx={{ fontWeight: 700 }}>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: { md: `calc(100% - ${DRAWER_WIDTH}px)` } }}>
+        <Toolbar sx={{ minHeight: { xs: layout.appbar, sm: layout.appbar } }} />
+        <Box sx={{ px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 5 }, maxWidth: layout.content, mx: "auto" }}>
+          <Typography variant="h4" component="h1" sx={{ fontSize: { xs: "1.75rem", sm: "2.125rem" } }}>
             {title}
           </Typography>
           {description ? (

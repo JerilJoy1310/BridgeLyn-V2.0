@@ -33,7 +33,13 @@ export function NotificationBell() {
 
   return (
     <Tooltip title="Notifications">
-      <IconButton component={Link} to="/notifications" color="inherit" aria-label="Notifications">
+      <IconButton
+        component={Link}
+        to="/notifications"
+        color="inherit"
+        aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
+        sx={{ width: 44, height: 44 }}
+      >
         <Badge badgeContent={count} color="error" max={99}>
           <Bell size={20} />
         </Badge>

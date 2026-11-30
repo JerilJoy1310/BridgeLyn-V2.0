@@ -180,8 +180,11 @@ cd frontend && npm test               # module smoke tests
 - Buttons / inputs: `min-h-[44px]`, `text-base` mobile / `text-sm` ≥sm
 - Mobile-first responsive — every page must work at 320px width
 - No emoji in code/UI unless the user explicitly asks
-- Brand palette: bridgeink (dark), bridgeteal (accent), bridgeviolet,
-  bridgepink, bridgeamber. Avoid generic purple gradients.
+- Brand tokens are role-named (ADR-025): bridgeaction (buttons, links),
+  bridgeproof (XP, stamps; a fill, never text on light), bridgejo (the AI),
+  bridgeink / bridgedeep / bridgecanvas / bridgemuted. Never hard-code hex in
+  components; use maya-kit `tokens.ts` or these classes. Avoid generic purple
+  gradients.
 
 ## Don't
 

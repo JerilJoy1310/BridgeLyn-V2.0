@@ -53,26 +53,26 @@ export function MentorshipFeature() {
           <motion.div
             key={name}
             variants={fadeUp}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="rounded-2xl border border-bridgecanvas-300 bg-white p-6 shadow-sm"
           >
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-bridgeteal-50 text-bridgeteal">
+            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-bridgeaction-50 text-bridgeaction">
               <Icon className="h-5 w-5" />
             </div>
             <h3 className="mt-4 text-base font-semibold text-bridgeink">{name}</h3>
-            <p className="mt-1 text-sm text-slate-600">{body}</p>
+            <p className="mt-1 text-sm text-stone-600">{body}</p>
           </motion.div>
         ))}
       </div>
 
       <motion.div variants={fadeUp} className="mt-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">
           Domains supported
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           {domains.map((d) => (
             <span
               key={d}
-              className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+              className="rounded-full border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700"
             >
               {d}
             </span>

@@ -41,7 +41,7 @@ export function Journey() {
     >
       <div className="relative">
         <div
-          className="absolute left-4 top-0 hidden h-full w-px bg-slate-200 sm:left-1/2 sm:top-6 sm:h-px sm:w-full sm:-translate-x-0 lg:block"
+          className="absolute left-4 top-0 hidden h-full w-px bg-stone-200 sm:left-1/2 sm:top-6 sm:h-px sm:w-full sm:-translate-x-0 lg:block"
           aria-hidden
         />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
@@ -49,13 +49,13 @@ export function Journey() {
             <motion.div
               key={s.n}
               variants={fadeUp}
-              className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="relative rounded-2xl border border-bridgecanvas-300 bg-white p-5 shadow-sm"
             >
-              <span className="text-xs font-semibold tracking-[0.18em] text-bridgeteal-700">
+              <span className="text-xs font-semibold tracking-[0.18em] text-bridgeaction">
                 STEP {s.n}
               </span>
               <h3 className="mt-2 text-lg font-semibold text-bridgeink">{s.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-stone-600">{s.body}</p>
             </motion.div>
           ))}
         </div>
