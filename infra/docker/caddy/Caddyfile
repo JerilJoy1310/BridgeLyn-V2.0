@@ -3,6 +3,11 @@
 
 # ---- Frontend SPA --------------------------------------------------------
 bridgelyn.in, www.bridgelyn.in {
+	# Private preview: deploy.yml writes site-lock.caddy (a password prompt)
+	# when the SITE_PASSWORD GitHub secret is set, and deletes it otherwise.
+	# A glob import that matches no file is a no-op, so no file = public site.
+	import site-lock*.caddy
+
 	encode zstd gzip
 	reverse_proxy frontend:80
 }

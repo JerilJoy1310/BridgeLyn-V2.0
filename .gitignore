@@ -84,6 +84,7 @@ infra/aws/*.tfvars
 !infra/aws/*.tfvars.example
 infra/aws/.terraform.lock.hcl
 infra/aws/tfplan
+infra/docker/caddy/site-lock*.caddy
 
 # ===== Logs =====
 logs/

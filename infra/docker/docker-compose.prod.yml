@@ -23,7 +23,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy:/etc/caddy:ro            # Caddyfile + optional site-lock.caddy
       - static_data:/srv/static:ro      # Django static (admin/swagger)
       - caddy_data:/data                 # persisted Let's Encrypt certs
       - caddy_config:/config

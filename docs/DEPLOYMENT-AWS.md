@@ -85,6 +85,7 @@ restores everything.
 | `VM_USER` | `deploy` |
 | `VM_SSH_KEY` | the private key the script printed, `BEGIN` and `END` lines included |
 | `GHCR_PAT` | GitHub token (classic) with `read:packages`; not needed if the GHCR packages are public |
+| `SITE_PASSWORD` | Optional **private preview**: while set, the website asks for user `bridgelyn` and this password |
 
 Optional variables (same screen → Variables): `VITE_GOOGLE_OAUTH_CLIENT_ID`,
 `VITE_LINKEDIN_CLIENT_ID`.
@@ -121,6 +122,16 @@ $DC restart caddy      # e.g. retry certificates after a DNS fix
 
 SSH also works with the deploy key:
 `ssh -i ~/.ssh/bridgelyn_deploy deploy@<server IP>`.
+
+### Private preview (only you can see the site)
+
+With the `SITE_PASSWORD` secret set, every deploy writes
+`infra/docker/caddy/site-lock.caddy`: Caddy then asks for a username
+(`bridgelyn`) and that password on `bridgelyn.in` and `www`, and adds
+`X-Robots-Tag: noindex`. HTTPS certificates are unaffected. The API host stays
+reachable because the app calls it from the browser; its data still needs a
+login. **To go public:** delete the secret, then Actions → Deploy → Run
+workflow (the lock file is removed and Caddy reloads without downtime).
 
 ### Turn on the real services
 

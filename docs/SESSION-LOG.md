@@ -1395,6 +1395,15 @@ uses the Region's first available zone. Agent Toolkit for AWS can't be set up
 from the cloud workspace (no route to AWS endpoints); it isn't needed for the
 deploy.
 
+**Server created (Free plan, credits only):** Sydney, `m7i-flex.large`,
+Elastic IP `32.236.121.33`, instance `i-0ff5b2fdcbdac7379`; budget e-mail to
+the founder's Gmail; budget counts usage before credits (PR #5).
+
+**Private preview:** `SITE_PASSWORD` GitHub secret → deploy writes
+`caddy/site-lock.caddy` (basic auth, user `bridgelyn`, plus noindex) imported
+by the Caddyfile through a glob (no file = public); caddy now mounts the whole
+`caddy/` directory and is reloaded after each deploy.
+
 ---
 
 ## How to add a new session entry
