@@ -1505,6 +1505,18 @@ the home page background still had "no cartooning, no lines".
   the headline and buttons at 320 px (`grid-cols-1` lets the track shrink).
 - Deep sections use `bg-bridgedeep` instead of a hard-coded hex.
 
+## Session 40 — Favicon
+
+**Trigger:** "create a favicon symbol of bridgelyn", "bridgelyn should be on
+favicon". The tab still showed Vite's default lightning icon.
+
+**Built:** `frontend/public/favicon.svg`, `favicon.ico` (16/32/48) and
+`apple-touch-icon.png` (180, full-bleed for iOS): a white "B" in Inter 800
+(the wordmark's font) with the gold bridge deck through its waist, on the deep
+Evergreen tile. Linked from `index.html` with `?v=2` so browsers drop the
+cached Vite icon. The full name stays readable in the tab title beside it; a
+whole word can't be read at 16 px.
+
 ---
 
 ## How to add a new session entry
