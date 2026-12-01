@@ -130,7 +130,8 @@ The default dev inner-loop is unchanged: `manage.py runserver` on the host.
 - ✅ Home backgrounds: bridge arcs + dot grid behind every section, cartoon bridge
   of students under the hero, face tallies and a student crowd (Session 39)
 - ✅ Logo: through-arch bridge mark and lockups
-- ⏳ Brand favicon (needs founder approval) and design-system artifact sync
+- ✅ Favicon: a white "B" with the gold bridge deck on the deep tile (Session 40)
+- ⏳ Design-system artifact sync
 
 ## Open items / tech debt
 
