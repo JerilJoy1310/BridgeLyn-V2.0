@@ -30,8 +30,6 @@ export default {
       fontFamily: {
         sans: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
         display: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
-        // Loud uppercase marketing headlines only (ADR-025). Never body text.
-        shout: ["Unbounded Variable", "Unbounded", "Plus Jakarta Sans Variable", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
         wordmark: ["Inter", "system-ui", "sans-serif"],
       },

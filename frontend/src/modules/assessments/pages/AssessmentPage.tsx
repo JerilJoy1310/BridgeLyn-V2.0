@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
+import { Brain, ListChecks } from "lucide-react";
 
 import { DashboardShell } from "@bridgelyn/auth";
 import {
   Alert,
+  AvatarStack,
   Box,
   Button,
   Card,
   CardContent,
+  HeroMark,
+  HeroPanel,
   LinearProgress,
+  MuiButton,
+  SectionCard,
   Stack,
+  Stamp,
   ToggleButton,
   ToggleButtonGroup,
   Typography,
@@ -21,36 +28,31 @@ import {
   type AssessmentResult,
 } from "../api/assessments";
 
-function ResultView({ result, onRetake }: { result: AssessmentResult; onRetake: () => void }) {
+function ResultView({ result }: { result: AssessmentResult }) {
   const scores = result.scores!;
   return (
-    <Stack spacing={2}>
-      <Typography variant="body2" color="text.secondary">
-        Your Big Five (OCEAN) profile:
-      </Typography>
-      {(Object.keys(scores) as (keyof typeof scores)[]).map((k) => (
-        <Box key={k}>
-          <Box sx={{ display: "flex", justifyContent: "space-between" }}>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {result.labels[k] ?? k}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {scores[k]}
-            </Typography>
+    <SectionCard title="Your Big Five profile" subtitle="Scores from 0 to 100 on each trait." icon={Brain}>
+      <Stack spacing={2.25}>
+        {(Object.keys(scores) as (keyof typeof scores)[]).map((k) => (
+          <Box key={k}>
+            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                {result.labels[k] ?? k}
+              </Typography>
+              <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                {scores[k]}
+              </Typography>
+            </Box>
+            <LinearProgress
+              variant="determinate"
+              value={scores[k]}
+              aria-label={`${result.labels[k] ?? k}: ${scores[k]} out of 100`}
+              sx={{ mt: 0.75, height: 10, borderRadius: 5 }}
+            />
           </Box>
-          <LinearProgress
-            variant="determinate"
-            value={scores[k]}
-            sx={{ mt: 0.5, height: 8, borderRadius: 4 }}
-          />
-        </Box>
-      ))}
-      <Box>
-        <Button variant="secondary" fullWidth={false} onClick={onRetake}>
-          Retake assessment
-        </Button>
-      </Box>
-    </Stack>
+        ))}
+      </Stack>
+    </SectionCard>
   );
 }
 
@@ -78,7 +80,7 @@ export function AssessmentPage() {
 
   const submit = async () => {
     if (Object.keys(answers).length !== items.length) {
-      setError("Please answer every question.");
+      setError("Answer every statement to see your profile.");
       return;
     }
     setBusy(true);
@@ -88,77 +90,133 @@ export function AssessmentPage() {
       setResult(res);
       setTaking(false);
     } catch {
-      setError("Couldn't submit — please try again.");
+      setError("We couldn't save your answers. Try again in a moment.");
     } finally {
       setBusy(false);
     }
   };
 
   const answered = Object.keys(answers).length;
+  const done = Boolean(result?.scores);
 
   return (
     <DashboardShell
       title="Assessment Center"
       description="A 20-question Big Five (OCEAN) personality assessment — open-licensed Mini-IPIP."
     >
-      {!taking && result?.scores ? (
-        <Card>
-          <CardContent>
-            <ResultView result={result} onRetake={() => void start()} />
-          </CardContent>
-        </Card>
-      ) : !taking ? (
-        <Card>
-          <CardContent>
-            <Typography sx={{ mb: 2 }}>
-              Take a quick 20-question assessment to discover your personality profile across the
-              five major traits. Takes about 3 minutes.
-            </Typography>
-            <Button fullWidth={false} onClick={() => void start()}>
-              Start assessment
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <Stack spacing={2}>
-          <LinearProgress
-            variant="determinate"
-            value={(answered / Math.max(items.length, 1)) * 100}
-            sx={{ height: 8, borderRadius: 4 }}
+      <Stack spacing={2.5}>
+        {!taking ? (
+          <HeroPanel
+            accent="jo"
+            eyebrow="Big Five · Mini-IPIP"
+            title={
+              done ? (
+                <>
+                  Your work style, <HeroMark>on record</HeroMark>
+                </>
+              ) : (
+                <>
+                  Know how you <HeroMark>work best</HeroMark>
+                </>
+              )
+            }
+            description="Twenty quick statements across openness, conscientiousness, extraversion, agreeableness and neuroticism. Jo uses your profile to match you to roles, teams and mentors."
+            stats={[
+              { label: "Questions", value: 20 },
+              { label: "Minutes", value: "~3" },
+              { label: "Status", value: result === null ? null : done ? "Done" : "Not taken" },
+            ]}
+            loading={result === null}
+            actions={
+              <MuiButton variant="proof" onClick={() => void start()}>
+                {done ? "Retake assessment" : "Start assessment"}
+              </MuiButton>
+            }
+            aside={
+              done ? (
+                <Stamp tone="ai" onDark size="md" tilt={-4}>
+                  Assessed · Big Five
+                </Stamp>
+              ) : (
+                <AvatarStack seeds={["meera", "arjun", "zoya"]} size={56} />
+              )
+            }
           />
-          <Typography variant="caption" color="text.secondary">
-            {answered} / {items.length} answered
-          </Typography>
-          {items.map((item, idx) => (
-            <Card key={item.id}>
-              <CardContent>
-                <Typography sx={{ mb: 1.5 }}>
-                  {idx + 1}. {item.text}
-                </Typography>
-                <ToggleButtonGroup
-                  exclusive
-                  size="small"
-                  value={answers[item.id] ?? null}
-                  onChange={(_e, v) => v && setAnswers((a) => ({ ...a, [item.id]: v }))}
-                  sx={{ flexWrap: "wrap" }}
-                >
-                  {LIKERT.map((l) => (
-                    <ToggleButton key={l.value} value={l.value} sx={{ textTransform: "none" }}>
-                      {l.label}
-                    </ToggleButton>
-                  ))}
-                </ToggleButtonGroup>
+        ) : null}
+
+        {!taking && result && done ? <ResultView result={result} /> : null}
+
+        {taking ? (
+          <>
+            <Card sx={{ position: "sticky", top: 72, zIndex: 1 }}>
+              <CardContent sx={{ p: { xs: 2, sm: 2.5 }, "&:last-child": { pb: { xs: 2, sm: 2.5 } } }}>
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
+                  <ListChecks size={18} aria-hidden />
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    {answered} of {items.length} answered
+                  </Typography>
+                </Box>
+                <LinearProgress
+                  variant="determinate"
+                  value={(answered / Math.max(items.length, 1)) * 100}
+                  aria-label="Assessment progress"
+                  sx={{ mt: 1.25, height: 8, borderRadius: 4 }}
+                />
               </CardContent>
             </Card>
-          ))}
-          {error ? <Alert severity="error">{error}</Alert> : null}
-          <Box>
-            <Button fullWidth={false} loading={busy} onClick={() => void submit()}>
-              See my results
-            </Button>
-          </Box>
-        </Stack>
-      )}
+            {items.map((item, idx) => (
+              <Card key={item.id}>
+                <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
+                  <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start", mb: 1.75 }}>
+                    <Box
+                      aria-hidden
+                      sx={{
+                        width: 28,
+                        height: 28,
+                        flexShrink: 0,
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        fontSize: 13,
+                        fontWeight: 800,
+                        bgcolor: answers[item.id] ? "primary.main" : "action.selected",
+                        color: answers[item.id] ? "primary.contrastText" : "primary.main",
+                      }}
+                    >
+                      {idx + 1}
+                    </Box>
+                    <Typography sx={{ fontWeight: 500, pt: 0.25 }}>{item.text}</Typography>
+                  </Box>
+                  <ToggleButtonGroup
+                    exclusive
+                    size="small"
+                    value={answers[item.id] ?? null}
+                    onChange={(_e, v) => v && setAnswers((a) => ({ ...a, [item.id]: v }))}
+                    aria-label={`Answer to statement ${idx + 1}`}
+                    sx={{ flexWrap: "wrap", gap: 0.75, "& .MuiToggleButtonGroup-grouped": { borderRadius: "999px !important", border: 1, borderColor: "divider", minHeight: 40, px: 1.75 } }}
+                  >
+                    {LIKERT.map((l) => (
+                      <ToggleButton key={l.value} value={l.value} sx={{ textTransform: "none" }}>
+                        {l.label}
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                </CardContent>
+              </Card>
+            ))}
+            {error ? <Alert severity="error">{error}</Alert> : null}
+            <Box sx={{ display: "flex", gap: 1.25, flexWrap: "wrap" }}>
+              <Button fullWidth={false} loading={busy} onClick={() => void submit()}>
+                See my results
+              </Button>
+              <Button variant="secondary" fullWidth={false} onClick={() => setTaking(false)}>
+                Cancel
+              </Button>
+            </Box>
+          </>
+        ) : null}
+      </Stack>
     </DashboardShell>
   );
 }
