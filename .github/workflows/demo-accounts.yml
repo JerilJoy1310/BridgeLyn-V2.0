@@ -1,0 +1,50 @@
+name: Demo accounts
+
+# Manual (Actions → Demo accounts → Run workflow): creates, or resets, three
+# demo logins on the live server — student@demo.test, mentor@demo.test and
+# recruiter@demo.test — all with the password in the DEMO_PASSWORD repository
+# secret. The password is never printed: this repo's logs are public.
+on:
+  workflow_dispatch:
+    inputs:
+      sample_data:
+        description: "Also add DemoCo's two sample jobs and a sample event (every visitor sees them)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    env:
+      VM_HOST: ${{ secrets.VM_HOST }}
+      DEMO_PASSWORD: ${{ secrets.DEMO_PASSWORD }}
+    steps:
+      - name: Check the secrets
+        run: |
+          if [ -z "$VM_HOST" ]; then
+            echo "::error title=Server not set up::Add the VM_HOST, VM_USER and VM_SSH_KEY repository secrets first."
+            exit 1
+          fi
+          if [ -z "$DEMO_PASSWORD" ]; then
+            echo "::error title=Set DEMO_PASSWORD::Add a DEMO_PASSWORD repository secret (Settings → Secrets and variables → Actions), at least 10 characters, then run this again."
+            exit 1
+          fi
+
+      - name: Create the demo logins on the server
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: DEMO_PASSWORD
+          script: |
+            set -euo pipefail
+            APP_DIR="${{ vars.VM_APP_DIR }}"
+            cd "${APP_DIR:-$HOME/bridgelyn-mvp}/infra/docker"
+            FLAGS="--accounts-only"
+            if [ "${{ inputs.sample_data }}" = "true" ]; then FLAGS=""; fi
+            docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T \
+              -e DEMO_PASSWORD="$DEMO_PASSWORD" core python manage.py seed_demo $FLAGS

@@ -1,16 +1,28 @@
-"""Seed a demoable mentorship scenario: one mentor (with wide availability)
-and one student, both email-verified and loginable.
+"""Seed demo logins: a mentor (with wide availability), a student and a
+recruiter, all email-verified and loginable, plus DemoCo's two sample jobs and
+a sample event.
 
-Idempotent — safe to re-run. Intended for local demos only.
+Idempotent — safe to re-run; re-running resets the three passwords.
 
-    python manage.py seed_demo
+    python manage.py seed_demo                  # local: default password
+    DEMO_PASSWORD=... python manage.py seed_demo --accounts-only   # live site
+
+The default password is published in this repo, so outside DEBUG the command
+requires DEMO_PASSWORD (checked by the site's password rules) and never prints
+it. `--accounts-only` skips the sample jobs and event, which every visitor of
+a live site would otherwise see.
 """
 from __future__ import annotations
 
 from datetime import time, timedelta
 
+import os
+
+from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from apps.accounts.models import UserRole
@@ -23,21 +35,46 @@ from apps.students.models import StudentProfile
 
 User = get_user_model()
 
-PASSWORD = "demopass1234"  # noqa: S105 — local demo credential only
+PASSWORD = "demopass1234"  # noqa: S105 — local demo credential only (DEBUG)
 MENTOR_EMAIL = "mentor@demo.test"
 STUDENT_EMAIL = "student@demo.test"
 RECRUITER_EMAIL = "recruiter@demo.test"
 
 
 class Command(BaseCommand):
-    help = "Seed a demo mentor (with availability) + student for local demos."
+    help = "Seed demo logins (mentor, student, recruiter) and, unless --accounts-only, sample jobs and an event."
+
+    def add_arguments(self, parser) -> None:
+        parser.add_argument(
+            "--accounts-only",
+            action="store_true",
+            help="Create the three logins and their profiles, without DemoCo's sample jobs or the sample event.",
+        )
+
+    def _password(self) -> tuple[str, bool]:
+        """The demo password and whether it came from DEMO_PASSWORD."""
+        chosen = os.environ.get("DEMO_PASSWORD", "")
+        if chosen:
+            if not settings.DEBUG:
+                try:
+                    validate_password(chosen)
+                except ValidationError as exc:
+                    raise CommandError("DEMO_PASSWORD is too weak: " + " ".join(exc.messages)) from exc
+            return chosen, True
+        if not settings.DEBUG:
+            raise CommandError(
+                "Set DEMO_PASSWORD. The default demo password is published in the repository, "
+                "so it is only used when DEBUG is on."
+            )
+        return PASSWORD, False
 
     def handle(self, *args, **options) -> None:
+        password, from_env = self._password()
         mentor_user, _ = User.objects.get_or_create(
             email=MENTOR_EMAIL,
             defaults={"role": UserRole.MENTOR, "full_name": "Dr. Asha Rao", "email_verified": True},
         )
-        mentor_user.set_password(PASSWORD)
+        mentor_user.set_password(password)
         mentor_user.role = UserRole.MENTOR
         mentor_user.email_verified = True
         mentor_user.save()
@@ -73,7 +110,7 @@ class Command(BaseCommand):
             email=STUDENT_EMAIL,
             defaults={"role": UserRole.STUDENT, "full_name": "Rahul Menon", "email_verified": True},
         )
-        student_user.set_password(PASSWORD)
+        student_user.set_password(password)
         student_user.role = UserRole.STUDENT
         student_user.email_verified = True
         student_user.save()
@@ -101,7 +138,7 @@ class Command(BaseCommand):
                 "email_verified": True,
             },
         )
-        recruiter_user.set_password(PASSWORD)
+        recruiter_user.set_password(password)
         recruiter_user.role = UserRole.RECRUITER
         recruiter_user.email_verified = True
         recruiter_user.save()
@@ -114,7 +151,7 @@ class Command(BaseCommand):
             user=recruiter_user, defaults={"company": company, "title": "Talent Lead"}
         )
 
-        if not Job.objects.filter(company=company).exists():
+        if not options["accounts_only"] and not Job.objects.filter(company=company).exists():
             Job.objects.bulk_create(
                 [
                     Job(
@@ -142,7 +179,7 @@ class Command(BaseCommand):
             )
 
         # A community event (Phase 6) hosted by the mentor.
-        if not Event.objects.filter(host=mentor_user).exists():
+        if not options["accounts_only"] and not Event.objects.filter(host=mentor_user).exists():
             Event.objects.create(
                 host=mentor_user,
                 title="Breaking into Tech — Fireside Chat",
@@ -154,9 +191,13 @@ class Command(BaseCommand):
                 capacity=100,
             )
 
-        self.stdout.write(self.style.SUCCESS("Demo data seeded:"))
-        self.stdout.write(f"  Mentor    : {MENTOR_EMAIL} / {PASSWORD}")
-        self.stdout.write(f"  Student   : {STUDENT_EMAIL} / {PASSWORD}")
-        self.stdout.write(f"  Recruiter : {RECRUITER_EMAIL} / {PASSWORD}")
+        # Never echo a chosen password: deploy logs of a public repo are public.
+        shown = "the DEMO_PASSWORD you set" if from_env else password
+        self.stdout.write(self.style.SUCCESS("Demo logins ready:"))
+        self.stdout.write(f"  Mentor    : {MENTOR_EMAIL} / {shown}")
+        self.stdout.write(f"  Student   : {STUDENT_EMAIL} / {shown}")
+        self.stdout.write(f"  Recruiter : {RECRUITER_EMAIL} / {shown}")
+        if options["accounts_only"]:
+            self.stdout.write("  (accounts only: no sample jobs or event)")
         self.stdout.write("  Mentor has availability every day 00:00–23:00 IST.")
         self.stdout.write("  DemoCo has 2 open jobs.")
