@@ -44,6 +44,7 @@ export { NAV_BY_ROLE, navItemsFor } from "./nav/navConfig";
 export type { NavItem, PersonaRole } from "./nav/navConfig";
 
 export { useMouseGlow } from "./hooks/useMouseGlow";
+export { firstName } from "./utils/names";
 
 export { fade, fadeUp, stagger } from "./motion/variants";
 

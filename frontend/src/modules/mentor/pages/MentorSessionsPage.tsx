@@ -28,6 +28,7 @@ import {
   type AvailabilityWindow,
   type MentorSession,
   type SessionAction,
+  type SessionMode,
   type SessionStatus,
   WEEKDAY_LABELS,
   mentorshipApi,
@@ -43,6 +44,8 @@ const STATUS: Record<SessionStatus, { label: string; tone: StampTone }> = {
   cancelled: { label: "Cancelled", tone: "outline" },
   no_show: { label: "No-show", tone: "outline" },
 };
+
+const MODE: Record<SessionMode, string> = { virtual: "Video call", phone: "Phone", in_person: "In person" };
 
 // Requests first, then what's booked, then history.
 const ORDER: Record<SessionStatus, number> = { requested: 0, confirmed: 1, completed: 2, no_show: 3, cancelled: 4 };
@@ -390,7 +393,7 @@ function SessionQueue({
                 </Box>
                 <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
                   {s.student_name || "A student"} · {when(s.scheduled_start)} · {s.duration_minutes} min ·{" "}
-                  {s.mode}
+                  {MODE[s.mode] ?? s.mode}
                 </Typography>
                 {s.status === "confirmed" && s.meeting_url ? (
                   <MuiLink

@@ -7,6 +7,7 @@ import {
   Box,
   Card,
   CardContent,
+  firstName,
   EmptyState,
   Grid,
   MuiButton,
@@ -155,12 +156,12 @@ export function StudentDashboard() {
       tasks.push({ label: "Check your résumé with ATS", hint: "See how it scores for your target role", to: "/student/ats" });
   }
 
-  const firstName = user?.full_name.trim().split(/\s+/)[0];
+  const name = firstName(user?.full_name);
   const track = d?.roadmap?.target_role ?? d?.latestAts?.target_role ?? null;
 
   return (
     <DashboardShell
-      title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+      title={name ? `Welcome back, ${name}` : "Welcome back"}
       description={
         track ? `Working towards ${track}. Here's your proof so far and what's next.` : "Your proof so far, and what's next."
       }

@@ -10,6 +10,7 @@ import {
   Card,
   CardContent,
   EmptyState,
+  firstName,
   Grid,
   HeroMark,
   HeroPanel,
@@ -64,7 +65,7 @@ export function RecruiterDashboard(): React.ReactNode {
   const list = jobs ?? [];
   const open = list.filter((j) => j.is_open);
   const applicants = list.reduce((sum, j) => sum + j.application_count, 0);
-  const name = user?.full_name?.split(" ")[0] || "there";
+  const name = firstName(user?.full_name) || "there";
 
   return (
     <DashboardShell
@@ -175,85 +176,85 @@ export function RecruiterDashboard(): React.ReactNode {
           </Grid>
 
           <Grid size={{ xs: 12, lg: 5 }}>
-            <Stack spacing={2.5}>
-              <SectionCard
-                title="Verified talent"
-                subtitle="Students with at least one verified badge."
-                icon={BadgeCheck}
-                flush
-              >
-                {talent !== null && talent.length === 0 ? (
-                  <EmptyState
-                    dense
-                    art="faces"
-                    title="No verified profiles yet"
-                    description="As students verify their skills and projects, they show up here."
-                  />
-                ) : (
-                  <Stack component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
-                    {(talent ?? []).slice(0, 4).map((c, i) => (
-                      <li key={c.user_id}>
-                        <Box component={Link} to="/recruiter/talent" sx={rowSx(i === 0)}>
-                          <PersonAvatar seed={c.full_name || c.user_id} size={40} />
-                          <Box sx={{ minWidth: 0, flex: 1 }}>
-                            <Typography sx={{ fontWeight: 700 }} noWrap>
-                              {c.full_name || "Candidate"}
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" noWrap>
-                              {[c.institution, c.skills.slice(0, 2).join(", ")].filter(Boolean).join(" · ") ||
-                                "Profile in progress"}
-                            </Typography>
-                          </Box>
-                          <Box component="span" sx={{ display: "flex", color: "primary.main" }} aria-hidden>
-                            <BadgeCheck size={18} />
-                          </Box>
+            <SectionCard
+              title="Verified talent"
+              subtitle="Students with at least one verified badge."
+              icon={BadgeCheck}
+              flush
+            >
+              {talent !== null && talent.length === 0 ? (
+                <EmptyState
+                  dense
+                  art="faces"
+                  title="No verified profiles yet"
+                  description="As students verify their skills and projects, they show up here."
+                />
+              ) : (
+                <Stack component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+                  {(talent ?? []).slice(0, 4).map((c, i) => (
+                    <li key={c.user_id}>
+                      <Box component={Link} to="/recruiter/talent" sx={rowSx(i === 0)}>
+                        <PersonAvatar seed={c.full_name || c.user_id} size={40} />
+                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                          <Typography sx={{ fontWeight: 700 }} noWrap>
+                            {c.full_name || "Candidate"}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary" noWrap>
+                            {[c.institution, c.skills.slice(0, 2).join(", ")].filter(Boolean).join(" · ") ||
+                              "Profile in progress"}
+                          </Typography>
                         </Box>
-                      </li>
-                    ))}
-                  </Stack>
-                )}
-              </SectionCard>
-
-              {QUICK.map((q) => (
-                <Card
-                  key={q.to}
-                  component={Link}
-                  to={q.to}
-                  sx={{
-                    textDecoration: "none",
-                    transition: "transform .15s, box-shadow .15s",
-                    "&:hover": { transform: "translateY(-2px)", boxShadow: 3 },
-                  }}
-                >
-                  <CardContent sx={{ display: "flex", gap: 1.75, alignItems: "center", p: 2.5, "&:last-child": { pb: 2.5 } }}>
-                    <Box
-                      aria-hidden
-                      sx={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: "12px",
-                        bgcolor: "action.selected",
-                        color: "primary.main",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <q.icon size={20} />
-                    </Box>
-                    <Box sx={{ minWidth: 0, flex: 1 }}>
-                      <Typography sx={{ fontWeight: 700 }}>{q.title}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {q.body}
-                      </Typography>
-                    </Box>
-                    <ArrowRight size={18} aria-hidden />
-                  </CardContent>
-                </Card>
-              ))}
-            </Stack>
+                        <Box component="span" sx={{ display: "flex", color: "primary.main" }} aria-hidden>
+                          <BadgeCheck size={18} />
+                        </Box>
+                      </Box>
+                    </li>
+                  ))}
+                </Stack>
+              )}
+            </SectionCard>
           </Grid>
+
+          {QUICK.map((q) => (
+            <Grid key={q.to} size={{ xs: 12, md: 4 }}>
+              <Card
+                component={Link}
+                to={q.to}
+                sx={{
+                  height: "100%",
+                  textDecoration: "none",
+                  transition: "transform .15s, box-shadow .15s",
+                  "&:hover": { transform: "translateY(-2px)", boxShadow: 3 },
+                }}
+              >
+                <CardContent sx={{ display: "flex", gap: 1.75, alignItems: "center", p: 2.5, "&:last-child": { pb: 2.5 } }}>
+                  <Box
+                    aria-hidden
+                    sx={{
+                      width: 40,
+                      height: 40,
+                      borderRadius: "12px",
+                      bgcolor: "action.selected",
+                      color: "primary.main",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <q.icon size={20} />
+                  </Box>
+                  <Box sx={{ minWidth: 0, flex: 1 }}>
+                    <Typography sx={{ fontWeight: 700 }}>{q.title}</Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {q.body}
+                    </Typography>
+                  </Box>
+                  <ArrowRight size={18} aria-hidden />
+                </CardContent>
+              </Card>
+            </Grid>
+          ))}
         </Grid>
       </Stack>
     </DashboardShell>

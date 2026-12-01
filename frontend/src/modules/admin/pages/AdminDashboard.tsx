@@ -36,6 +36,13 @@ const PRIORITY: Record<SupportTicket["priority"], { label: string; tone: StampTo
   low: { label: "Low", tone: "outline" },
 };
 
+const CATEGORY_LABEL: Record<SupportTicket["category"], string> = {
+  general: "General",
+  technical: "Technical",
+  account: "Account",
+  wellbeing: "Well-being",
+};
+
 /** Queues come back one page (20) at a time; say "20+" rather than a capped count. */
 function upTo20(n: number): string | number {
   return n >= 20 ? "20+" : n;
@@ -43,6 +50,19 @@ function upTo20(n: number): string | number {
 
 function shortDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+// On phones a row's stamp moves into its second line, so the name keeps its width.
+function PhoneOnly({ children }: { children: React.ReactNode }) {
+  return (
+    <Box component="span" sx={{ display: { xs: "inline", sm: "none" }, fontWeight: 700 }}>
+      {children}
+    </Box>
+  );
+}
+
+function WideOnly({ children }: { children: React.ReactNode }) {
+  return <Box sx={{ display: { xs: "none", sm: "block" }, flexShrink: 0 }}>{children}</Box>;
 }
 
 function rowSx(first: boolean) {
@@ -167,10 +187,13 @@ export function AdminDashboard(): React.ReactNode {
                             {r.user_name || "User"}
                           </Typography>
                           <Typography variant="body2" color="text.secondary" noWrap>
+                            <PhoneOnly>{KIND_LABEL[r.kind]} · </PhoneOnly>
                             {r.subject || "No subject"} · {shortDate(r.created_at)}
                           </Typography>
                         </Box>
-                        <Stamp tone="ai">{KIND_LABEL[r.kind]}</Stamp>
+                        <WideOnly>
+                          <Stamp tone="ai">{KIND_LABEL[r.kind]}</Stamp>
+                        </WideOnly>
                       </Box>
                     </li>
                   ))}
@@ -218,10 +241,13 @@ export function AdminDashboard(): React.ReactNode {
                               </Box>
                             </Typography>
                             <Typography variant="body2" color="text.secondary" noWrap>
-                              {t.user_name || "User"} · {t.category} · {shortDate(t.created_at)}
+                              <PhoneOnly>{PRIORITY[t.priority].label} · </PhoneOnly>
+                              {t.user_name || "User"} · {CATEGORY_LABEL[t.category] ?? t.category} · {shortDate(t.created_at)}
                             </Typography>
                           </Box>
-                          <Stamp tone={PRIORITY[t.priority].tone}>{PRIORITY[t.priority].label}</Stamp>
+                          <WideOnly>
+                            <Stamp tone={PRIORITY[t.priority].tone}>{PRIORITY[t.priority].label}</Stamp>
+                          </WideOnly>
                         </Box>
                       </li>
                     ))}

@@ -9,6 +9,7 @@ import { Inbox } from "lucide-react";
 
 import {
   EmptyState,
+  firstName,
   HeroMark,
   HeroPanel,
   InitialTile,
@@ -55,9 +56,17 @@ describe("HeroPanel", () => {
     expect(screen.queryByText("9")).not.toBeInTheDocument();
   });
 
-  it("renders the aside art", () => {
-    render(<HeroPanel title="Hi" aside={<PeopleScene seeds={["a", "b", "c"]} label="Our people" />} />);
-    expect(screen.getByRole("img", { name: "Our people" })).toBeInTheDocument();
+  it("renders the aside art, and the same faces as a compact row for phones", () => {
+    render(
+      <HeroPanel
+        title="Hi"
+        aside={<PeopleScene seeds={["a", "b", "c"]} label="Our people" badge={<Stamp tone="proof">Team</Stamp>} />}
+      />,
+    );
+    // The scene shows from `sm` up and the row below it; jsdom applies no media
+    // queries, so both are present here.
+    expect(screen.getAllByRole("img", { name: "Our people" })).toHaveLength(2);
+    expect(screen.getAllByText("Team")).toHaveLength(2);
   });
 });
 
@@ -120,5 +129,16 @@ describe("EmptyState", () => {
     expect(screen.getByText("No requests yet")).toBeInTheDocument();
     expect(screen.getByText("Bookings land here.")).toBeInTheDocument();
     await waitFor(() => expect(container.querySelectorAll("img").length).toBeGreaterThanOrEqual(3));
+  });
+});
+
+describe("firstName", () => {
+  it("greets people by their first name, skipping titles", () => {
+    expect(firstName("Aditi Sharma")).toBe("Aditi");
+    expect(firstName("Dr. Asha Rao")).toBe("Asha");
+    expect(firstName("  Er Jeril   Joy Joseph ")).toBe("Jeril");
+    expect(firstName("Prof.")).toBeUndefined();
+    expect(firstName("")).toBeUndefined();
+    expect(firstName(null)).toBeUndefined();
   });
 });

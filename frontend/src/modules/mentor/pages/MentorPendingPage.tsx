@@ -3,6 +3,7 @@ import { CalendarClock, Mail, ShieldCheck, type LucideIcon } from "lucide-react"
 import { DashboardShell, useAppSelector } from "@bridgelyn/auth";
 import {
   Box,
+  firstName,
   Grid,
   HeroMark,
   HeroPanel,
@@ -49,7 +50,7 @@ function Note({ icon: Icon, title, children }: { icon: LucideIcon; title: string
 
 export function MentorPendingPage(): React.ReactNode {
   const user = useAppSelector((state) => state.auth.user);
-  const name = user?.full_name?.split(" ")[0];
+  const name = firstName(user?.full_name);
 
   return (
     <DashboardShell

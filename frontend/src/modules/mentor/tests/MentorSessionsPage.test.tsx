@@ -36,7 +36,7 @@ function session(id: string, over: Record<string, unknown>) {
     student_name: `Student ${id}`,
     scheduled_start: "2026-12-10T10:00:00Z",
     duration_minutes: 30,
-    mode: "video",
+    mode: "virtual",
     status: "confirmed",
     meeting_url: "",
     ...over,

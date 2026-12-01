@@ -16,6 +16,7 @@ import {
   Card,
   CardContent,
   EmptyState,
+  firstName,
   Grid,
   HeroMark,
   HeroPanel,
@@ -126,12 +127,14 @@ export function MentorDashboard(): React.ReactNode {
   }, []);
 
   const list = sessions ?? [];
-  const requests = list.filter((s) => s.status === "requested");
+  const requests = list
+    .filter((s) => s.status === "requested")
+    .sort((a, b) => a.scheduled_start.localeCompare(b.scheduled_start));
   const upcoming = list
     .filter((s) => s.status === "confirmed")
     .sort((a, b) => a.scheduled_start.localeCompare(b.scheduled_start));
   const completed = list.filter((s) => s.status === "completed").length;
-  const name = user?.full_name?.split(" ")[0] || "there";
+  const name = firstName(user?.full_name) || "there";
 
   return (
     <DashboardShell

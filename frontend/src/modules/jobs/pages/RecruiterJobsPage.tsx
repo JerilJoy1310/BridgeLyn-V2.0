@@ -5,6 +5,7 @@ import { DashboardShell, useAppSelector } from "@bridgelyn/auth";
 import {
   Box,
   Button,
+  Card,
   EmptyState,
   Grid,
   HeroMark,
@@ -166,7 +167,7 @@ export function RecruiterJobsPage() {
         />
 
         <Grid container spacing={2.5}>
-          <Grid size={{ xs: 12, lg: 4 }}>
+          <Grid size={{ xs: 12, lg: 4 }} sx={{ order: { xs: jobs.length ? 2 : 1, lg: 1 } }}>
             <SectionCard
               title="Post a role"
               subtitle="It goes on the jobs board straight away."
@@ -215,7 +216,7 @@ export function RecruiterJobsPage() {
             </SectionCard>
           </Grid>
 
-          <Grid size={{ xs: 12, lg: 8 }}>
+          <Grid size={{ xs: 12, lg: 8 }} sx={{ order: { xs: jobs.length ? 1 : 2, lg: 2 } }}>
             {loaded && jobs.length === 0 ? (
               <SectionCard>
                 <EmptyState
@@ -267,7 +268,7 @@ function JobCard({
 }) {
   const meta = [job.location, TYPE_LABEL[job.employment_type]].filter(Boolean).join(" · ");
   return (
-    <SectionCard flush>
+    <Card>
       <Box sx={{ p: { xs: 2.5, sm: 3 } }}>
         <Box sx={{ display: "flex", gap: 1.75, alignItems: "flex-start" }}>
           <InitialTile name={job.title} size={44} />
@@ -345,7 +346,7 @@ function JobCard({
           )}
         </Box>
       ) : null}
-    </SectionCard>
+    </Card>
   );
 }
 

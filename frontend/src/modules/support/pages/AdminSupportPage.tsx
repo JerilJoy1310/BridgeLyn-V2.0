@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronRight, LifeBuoy, Lock, MessageSquare } from "lucide-react";
+import { ArrowLeft, ChevronRight, LifeBuoy, Lock } from "lucide-react";
 
 import { DashboardShell } from "@bridgelyn/auth";
 import {
@@ -36,6 +36,13 @@ const STATUS_LABEL: Record<TicketStatus, string> = {
   in_progress: "In progress",
   resolved: "Resolved",
   closed: "Closed",
+};
+
+const CATEGORY_LABEL: Record<SupportTicket["category"], string> = {
+  general: "General",
+  technical: "Technical",
+  account: "Account",
+  wellbeing: "Well-being",
 };
 
 type View = "waiting" | "resolved";
@@ -188,30 +195,52 @@ export function AdminSupportPage() {
                       "&.Mui-focusVisible": { bgcolor: "action.focus" },
                     }}
                   >
-                    <PersonAvatar seed={t.user_name || t.user} size={40} />
+                    <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                      <PersonAvatar seed={t.user_name || t.user} size={40} />
+                    </Box>
                     <Box sx={{ minWidth: 0, flex: 1 }}>
-                      <Typography sx={{ fontWeight: 700, display: "flex", alignItems: "center", gap: 0.75 }}>
+                      {/* Phones: the priority stamp sits above the subject so the subject gets the full width. */}
+                      <Box sx={{ display: { xs: "flex", sm: "none" }, gap: 0.75, alignItems: "center", mb: 0.75 }}>
+                        <Stamp tone={PRIORITY[t.priority].tone}>{PRIORITY[t.priority].label}</Stamp>
+                      </Box>
+                      <Typography sx={{ fontWeight: 700, display: "flex", alignItems: "flex-start", gap: 0.75 }}>
                         {t.is_confidential ? (
-                          <Box component="span" role="img" aria-label="Confidential" sx={{ display: "flex", color: "secondary.main", flexShrink: 0 }}>
+                          <Box
+                            component="span"
+                            role="img"
+                            aria-label="Confidential"
+                            sx={{ display: "flex", color: "secondary.main", flexShrink: 0, mt: "3px" }}
+                          >
                             <Lock size={14} aria-hidden />
                           </Box>
                         ) : null}
-                        <Box component="span" sx={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        <Box
+                          component="span"
+                          sx={{
+                            minWidth: 0,
+                            overflow: "hidden",
+                            display: "-webkit-box",
+                            WebkitLineClamp: { xs: 2, sm: 1 },
+                            WebkitBoxOrient: "vertical",
+                          }}
+                        >
                           {t.subject}
                         </Box>
                       </Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ display: "flex", alignItems: "center", gap: 0.5, flexWrap: "wrap" }}>
-                        <span>
-                          {t.user_name || "User"} · {t.category} · {STATUS_LABEL[t.status]} · {shortDate(t.created_at)}
-                        </span>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+                        {t.user_name || "User"} · {CATEGORY_LABEL[t.category] ?? t.category} · {STATUS_LABEL[t.status]} ·{" "}
+                        {shortDate(t.created_at)}
                         {t.message_count > 0 ? (
-                          <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.25 }}>
-                            · <MessageSquare size={13} aria-hidden /> {t.message_count}
+                          <Box component="span" sx={{ whiteSpace: "nowrap" }}>
+                            {" · "}
+                            {t.message_count} {t.message_count === 1 ? "message" : "messages"}
                           </Box>
                         ) : null}
                       </Typography>
                     </Box>
-                    <Stamp tone={PRIORITY[t.priority].tone}>{PRIORITY[t.priority].label}</Stamp>
+                    <Box sx={{ display: { xs: "none", sm: "block" }, flexShrink: 0 }}>
+                      <Stamp tone={PRIORITY[t.priority].tone}>{PRIORITY[t.priority].label}</Stamp>
+                    </Box>
                     <ChevronRight size={18} aria-hidden style={{ flexShrink: 0 }} />
                   </ButtonBase>
                 </li>

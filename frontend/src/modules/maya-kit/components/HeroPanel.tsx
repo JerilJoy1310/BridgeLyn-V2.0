@@ -1,9 +1,13 @@
+import { isValidElement } from "react";
+
 import Box from "@mui/material/Box";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 
 import { brand, radius } from "../theme/tokens";
 import { BridgeArcs } from "./BridgeArcs";
+import { PeopleScene, type PeopleSceneProps } from "./PeopleScene";
+import { AvatarStack } from "./PersonAvatar";
 
 export interface HeroStat {
   /** 1–3 words, shown as an uppercase label. */
@@ -57,6 +61,10 @@ export function HeroPanel({
   children,
 }: HeroPanelProps) {
   const a = ACCENT[accent];
+  // Phones hide the big scene, so a PeopleScene aside becomes a small row of
+  // the same faces (and its stamp) above the eyebrow: people on every screen.
+  const scene = isValidElement<PeopleSceneProps>(aside) && aside.type === PeopleScene ? aside.props : null;
+  const phoneFaces = hideAsideOnPhone && scene ? [...new Set(scene.seeds)].slice(0, 4) : null;
   return (
     <Box
       component="section"
@@ -83,6 +91,12 @@ export function HeroPanel({
         }}
       >
         <Box sx={{ minWidth: 0 }}>
+          {phoneFaces ? (
+            <Box sx={{ display: { xs: "flex", sm: "none" }, alignItems: "center", gap: 1.5, mb: 2 }}>
+              <AvatarStack seeds={phoneFaces} size={36} label={scene?.label} />
+              {scene?.badge ?? null}
+            </Box>
+          ) : null}
           {eyebrow ? (
             <Typography
               component="p"
