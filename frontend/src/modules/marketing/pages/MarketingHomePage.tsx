@@ -5,6 +5,7 @@ import { IndustryShift } from "../sections/IndustryShift";
 import { Nav } from "../sections/Nav";
 import { PersonaCards } from "../sections/PersonaCards";
 import { PillarsBento } from "../sections/PillarsBento";
+import { StudentRoad } from "../sections/StudentRoad";
 import { TalentParadoxDark } from "../sections/TalentParadoxDark";
 
 export function MarketingHomePage() {
@@ -13,6 +14,7 @@ export function MarketingHomePage() {
       <Nav />
       <main>
         <Hero />
+        <StudentRoad />
         <TalentParadoxDark />
         <PillarsBento />
         <IndustryShift />

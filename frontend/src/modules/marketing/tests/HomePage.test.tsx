@@ -2,7 +2,7 @@
  * Home page (light passport hero): the headline, the two ways in, the three
  * doors, and goals that are labelled as goals rather than results.
  */
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -53,5 +53,22 @@ describe("MarketingHomePage", () => {
   it("labels the big numbers as goals, not results", () => {
     renderHome();
     expect(screen.getByText(/Impact goals · projected at scale/)).toBeInTheDocument();
+  });
+
+  it("maps the student's road from campus to career in six numbered stops", () => {
+    renderHome();
+    const heading = screen.getByRole("heading", { name: "Your road from campus to career" });
+    const section = heading.closest("section") as HTMLElement;
+    const stops = within(within(section).getByRole("list")).getAllByRole("heading", { level: 3 });
+    expect(stops.map((h) => h.textContent)).toEqual([
+      "Tell Jo your goal",
+      "Know your strengths",
+      "Build your proof",
+      "Get verified",
+      "Meet a mentor",
+      "Get hired",
+    ]);
+    expect(within(section).getByText("Stop 6")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Start your route/ })).toHaveAttribute("href", "/register/student");
   });
 });
