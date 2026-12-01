@@ -1517,6 +1517,12 @@ Evergreen tile. Linked from `index.html` with `?v=2` so browsers drop the
 cached Vite icon. The full name stays readable in the tab title beside it; a
 whole word can't be read at 16 px.
 
+**Fixed (same session):** the founder couldn't see the new icon after the
+deploy: `index.html` went out with no `Cache-Control`, so browsers kept the old
+page for a while on their own guess. `frontend/nginx.conf` now sends
+`Cache-Control: no-cache` for the SPA shell and the unhashed files (a cheap 304
+when unchanged); hashed `/assets/` keep the one-year immutable cache.
+
 ---
 
 ## How to add a new session entry
