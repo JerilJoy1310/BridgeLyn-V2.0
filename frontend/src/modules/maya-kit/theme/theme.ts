@@ -11,6 +11,15 @@ import { brand, fonts, radius, semantic } from "./tokens";
  * action, proof, Jo, neutrals). Deliberately NOT the stock Material look.
  */
 
+// Two extra button variants for deep grounds (hero panels, the passport):
+// `proof` is the one gold action, `onDark` the quiet outlined one.
+declare module "@mui/material/Button" {
+  interface ButtonPropsVariantOverrides {
+    proof: true;
+    onDark: true;
+  }
+}
+
 export type ColorMode = "light" | "dark";
 export type TypographyTheme = "sans" | "serif" | "rounded";
 
@@ -85,6 +94,27 @@ export function buildTheme(mode: ColorMode, typography: TypographyTheme): Theme 
             minHeight: 44,
             paddingInline: 20,
             "&.Mui-focusVisible": focusRing,
+            variants: [
+              {
+                props: { variant: "proof" },
+                style: {
+                  backgroundColor: brand.proof,
+                  color: brand.ink,
+                  fontWeight: 700,
+                  "&:hover": { backgroundColor: brand.proofHover },
+                  "&.Mui-focusVisible": { outline: `2px solid ${brand.proof}`, outlineOffset: 2 },
+                },
+              },
+              {
+                props: { variant: "onDark" },
+                style: {
+                  color: brand.white,
+                  border: "1.5px solid rgba(255, 255, 255, 0.42)",
+                  "&:hover": { borderColor: brand.white, backgroundColor: "rgba(255, 255, 255, 0.08)" },
+                  "&.Mui-focusVisible": { outline: `2px solid ${brand.white}`, outlineOffset: 2 },
+                },
+              },
+            ],
           },
           sizeSmall: { minHeight: 36, paddingInline: 14 },
           sizeLarge: { minHeight: 52, paddingInline: 26, fontSize: "1rem" },

@@ -1,8 +1,8 @@
 /**
- * Home page (ADR-025): the gate, the crew, the signable passport, the proof
- * wall and the sourced numbers all render, and the passport tools work.
+ * Home page (light passport hero): the headline, the two ways in, the three
+ * doors, and goals that are labelled as goals rather than results.
  */
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -30,34 +30,45 @@ function renderHome() {
 }
 
 describe("MarketingHomePage", () => {
-  it("opens on the gate with the crew and a way in", () => {
+  it("opens on the proof headline with a way in for students and recruiters", () => {
     renderHome();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Talent is a proof problem/i);
-    const crew = screen.getByRole("list", { name: "The Bridgelyn crew" });
-    expect(crew).toHaveTextContent("Builders");
-    expect(crew).toHaveTextContent("Mentors");
-    expect(crew).toHaveTextContent("Jo · AI");
-    expect(crew).toHaveTextContent("Recruiters");
-    expect(screen.getByRole("link", { name: /Enter/ })).toHaveAttribute("href", "#paradox");
-    expect(screen.getAllByRole("link", { name: /Get started/ })[0]).toHaveAttribute("href", "/register/student");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
+      /Talent is a proof problem, not a pedigree one/i,
+    );
+    expect(screen.getByRole("link", { name: /Get started — it's free/ })).toHaveAttribute(
+      "href",
+      "/register/student",
+    );
+    expect(screen.getByRole("link", { name: "Hire on Bridgelyn" })).toHaveAttribute("href", "/register/recruiter");
   });
 
-  it("lets visitors pick a pen for their passport signature", () => {
+  it("offers a door for each persona", () => {
     renderHome();
-    const tools = screen.getByRole("toolbar", { name: "Signature tools" });
-    const gold = screen.getByRole("button", { name: "Gold" });
-    expect(tools).toContainElement(gold);
-    expect(gold).toHaveAttribute("aria-pressed", "false");
-    fireEvent.click(gold);
-    expect(gold).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Ink" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByLabelText(/Signature pad/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Pick the path that/i })).toBeInTheDocument();
+    for (const who of ["Students", "Mentors", "Recruiters"]) {
+      expect(screen.getAllByText(who).length).toBeGreaterThan(0);
+    }
   });
 
-  it("shows the proof wall as examples and cites the numbers", () => {
+  it("labels the big numbers as goals, not results", () => {
     renderHome();
-    expect(screen.getByText("Examples of the proof students build on Bridgelyn.")).toBeInTheDocument();
-    expect(screen.getByText("Shipped a URL shortener with Django and Redis")).toBeInTheDocument();
-    expect(screen.getByText(/Sources: India Skills Report 2026/)).toBeInTheDocument();
+    expect(screen.getByText(/Impact goals · projected at scale/)).toBeInTheDocument();
+  });
+
+  it("maps the student's road from campus to career in six numbered stops", () => {
+    renderHome();
+    const heading = screen.getByRole("heading", { name: "Your road from campus to career" });
+    const section = heading.closest("section") as HTMLElement;
+    const stops = within(within(section).getByRole("list")).getAllByRole("heading", { level: 3 });
+    expect(stops.map((h) => h.textContent)).toEqual([
+      "Tell Jo your goal",
+      "Know your strengths",
+      "Build your proof",
+      "Get verified",
+      "Meet a mentor",
+      "Get hired",
+    ]);
+    expect(within(section).getByText("Stop 6")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Start your route/ })).toHaveAttribute("href", "/register/student");
   });
 });

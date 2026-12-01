@@ -875,3 +875,36 @@ Pick the next number, copy this skeleton:
 If a later session needs to reverse course, add a new ADR that says
 "Supersedes ADR-X" and explain what changed. Don't delete or rewrite the
 old entry — that's the whole point of an append-only log.
+
+---
+
+## ADR-028 — Page anatomy: a deep hero with people, never a blank page
+
+**Status:** Accepted (extends ADR-025)
+
+**Decision:** Every signed-in page follows one anatomy, built from maya-kit:
+- **Backdrop** (`AppShell`): a dot grid that fades down the page, faint
+  bridge arcs, and the page's nav section as an eyebrow over the h1.
+- **`HeroPanel`**: a deep band with an eyebrow, a one-line title with one
+  `HeroMark` word in proof gold, 2–4 stats from real data, one main action, and
+  a **`PeopleScene`** aside: 3–5 line-drawn faces standing on a bridge arc with
+  a stamp. Faces fit the persona (a mentor among students, a recruiter among
+  candidates, the admin team) and include the signed-in user's own face where
+  known. On phones the scene becomes a compact row of the same faces.
+- **`SectionCard`** for every block (icon, title, one action), `Stamp` for
+  every status (proof = achieved, verified, high; ai = new, in review, AI;
+  ink = done, urgent; outline = neutral, closed), `InitialTile` for companies
+  and events, and **`EmptyState`** with faces or Jo instead of a bare
+  "nothing here" line.
+- Stats never invent numbers; a count taken from a 20-item page shows "20+".
+- The home page explains the student journey as a cartoon road map
+  (`StudentRoad`): six stops, XP coins, faces and stamps.
+
+**Rationale:** The founder asked for the Evergreen look on every page, "with
+background lines", and line-drawn caricature people inside the student, mentor,
+recruiter and admin pages instead of plain green or white backgrounds. One
+anatomy keeps 30+ pages consistent and makes a new page cheap to build.
+
+**Rejected:** Bespoke illustrations per page (cost, drift); stock photos
+(licensing, ADR-025); decorative placeholder numbers in heroes.
+

@@ -12,6 +12,14 @@ export { EmptyState } from "./components/EmptyState";
 export type { EmptyStateProps } from "./components/EmptyState";
 export { ErrorBoundary } from "./components/ErrorBoundary";
 export { Field } from "./components/Field";
+export { HeroMark, HeroPanel } from "./components/HeroPanel";
+export { InitialTile } from "./components/InitialTile";
+export { PeopleScene } from "./components/PeopleScene";
+export type { PeopleSceneProps } from "./components/PeopleScene";
+export type { InitialTileProps } from "./components/InitialTile";
+export type { HeroPanelProps, HeroStat } from "./components/HeroPanel";
+export { SectionCard } from "./components/SectionCard";
+export type { SectionCardProps } from "./components/SectionCard";
 export { Marquee } from "./components/Marquee";
 export { PassportCard } from "./components/PassportCard";
 export { AvatarStack, PersonAvatar } from "./components/PersonAvatar";
@@ -36,6 +44,7 @@ export { NAV_BY_ROLE, navItemsFor } from "./nav/navConfig";
 export type { NavItem, PersonaRole } from "./nav/navConfig";
 
 export { useMouseGlow } from "./hooks/useMouseGlow";
+export { firstName } from "./utils/names";
 
 export { fade, fadeUp, stagger } from "./motion/variants";
 

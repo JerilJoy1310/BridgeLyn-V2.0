@@ -6,11 +6,9 @@ import { store } from "@bridgelyn/auth";
 import { ThemeProvider } from "@bridgelyn/maya-kit";
 
 // Self-hosted brand fonts (ADR-025): no third-party font CDN, works offline and
-// under a strict CSP. Plus Jakarta Sans sets the UI; Unbounded is the loud
-// marketing display face; JetBrains Mono is for IDs only; Inter is loaded at
-// 800 only — for the wordmark.
+// under a strict CSP. Plus Jakarta Sans sets the UI; JetBrains Mono is for IDs
+// only; Inter is loaded at 800 only — for the wordmark.
 import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/unbounded";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/inter/800.css";
 

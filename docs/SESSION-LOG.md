@@ -1441,6 +1441,50 @@ upgrade the AWS account to the Paid plan before the credits run out (about a
 month); real keys for e-mail, AI and Daily.co; first admin account; CSP
 enforcement; delete the old GCP VM.
 
+## Session 38 — Site-wide design: light home, people on every page, home road map
+
+**Commits:** 92b6ab8 … d96a045 on branch `design/site-wide` (ADR-028)
+
+**Trigger:** Founder, with screenshots of the Evergreen sign-in and dashboard
+pages: "I need this kind of design for my entire website", the light home
+"like my screenshot", "with background lines", and line-drawn caricature people
+inside the student, mentor, recruiter and admin pages ("don't just put blank
+backgrounds"). Then: a cartoon road map on the home page so students get the
+whole journey "in one nutshell".
+
+**Built / Decided / Fixed:**
+- Home: the light passport home is back (Hero, TalentParadoxDark,
+  PillarsBento, IndustryShift, ImpactNumbers, PersonaCards); the dark grainy
+  gate from f7d7013 and the Unbounded font are gone. New `StudentRoad`
+  section (`#how-it-works`, right after the hero): six numbered stops on a
+  winding road (Jo plans the route, strengths, proof, verified, mentor, hired)
+  with XP coins, faces, stamps, a start sign and a finish flag; a vertical road
+  on phones.
+- Logo: through-arch bridge mark and lockups (design artifact "Bridgelyn
+  logo"). The favicon swap waits for the founder's go-ahead.
+- maya-kit: `HeroPanel` (+ `HeroMark`), `SectionCard`, `PeopleScene`,
+  `InitialTile`, `EmptyState` art `faces` / `jo`, `firstName()`, MUI Button
+  variants `proof` and `onDark`; AppShell backdrop (dot grid fading down,
+  bridge arcs, section eyebrow). On phones a hero's people become a compact row.
+- Every app page redesigned on that anatomy: student (Jo, ATS, mentors,
+  showcase, applications, jobs, verification, assessments, feed, events,
+  initiatives, community, leaderboard, newsroom, notifications, support),
+  mentor (home, schedule with a week strip, application pending), recruiter
+  (home with live roles and verified talent, hiring pipeline with an AI fit
+  meter, talent search with goals), admin (home with live queues,
+  verification, support with Waiting / Resolved).
+- Behaviour: mentors can decline a request (cancel transition); "See goals" in
+  talent search records one profile view; recruiter roles show before the form
+  on phones; greetings skip titles ("Dr. Asha Rao" is greeted as Asha).
+- Tests: `maya-kit/tests/page-kit.test.tsx`, MentorSessionsPage,
+  RecruiterDashboard, TalentSearchPage, AdminSupportPage, the home road map.
+  92 frontend tests pass; lint, types and build clean; no page scrolls
+  sideways at 320 px.
+
+**Notes:** Visual QA ran on a local build with `seed_demo` plus a throwaway
+QA seed in the local dev database (not committed). The repo has no Prettier
+config: don't run Prettier over files (it reflows them to 80 columns).
+
 ---
 
 ## How to add a new session entry

@@ -17,6 +17,7 @@ import Typography from "@mui/material/Typography";
 import { alpha, useTheme } from "@mui/material/styles";
 
 import { Brand } from "../components/Brand";
+import { BridgeArcs } from "../components/BridgeArcs";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { brand, layout, radius, semantic } from "../theme/tokens";
 import { type NavItem } from "./navConfig";
@@ -60,6 +61,9 @@ export function AppShell({
   const s = semantic[theme.palette.mode];
   const navBg = s.nav;
   const marker = theme.palette.mode === "light" ? brand.proof : brand.ink;
+  // The page's nav section ("Grow", "Opportunities") becomes its eyebrow.
+  const section = navItems.find((item) => item.path === currentPath)?.section;
+  const lineColor = theme.palette.mode === "dark" ? brand.actionOnDark : brand.action;
 
   const navList = (
     <Box
@@ -226,18 +230,71 @@ export function AppShell({
         {navList}
       </Drawer>
 
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: { md: `calc(100% - ${DRAWER_WIDTH}px)` } }}>
+      <Box
+        component="main"
+        sx={{
+          position: "relative",
+          flexGrow: 1,
+          minWidth: 0,
+          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          overflowX: "clip",
+        }}
+      >
+        {/* Background lines: a dot grid that fades out under the header, and a
+            wide arc at the foot of the page. Decorative, behind everything. */}
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            backgroundImage: `radial-gradient(${alpha(lineColor, 0.22)} 1.1px, transparent 1.5px)`,
+            backgroundSize: "22px 22px",
+            maskImage: "linear-gradient(to bottom, black 0, black 300px, transparent 720px)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 0, black 300px, transparent 720px)",
+          }}
+        />
+        <BridgeArcs size={560} color={lineColor} opacity={0.1} sx={{ left: -180, bottom: 0, zIndex: 0 }} />
         <Toolbar sx={{ minHeight: { xs: layout.appbar, sm: layout.appbar } }} />
-        <Box sx={{ px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 5 }, maxWidth: layout.content, mx: "auto" }}>
-          <Typography variant="h4" component="h1" sx={{ fontSize: { xs: "1.75rem", sm: "2.125rem" } }}>
-            {title}
-          </Typography>
-          {description ? (
-            <Typography color="text.secondary" sx={{ mt: 1 }}>
-              {description}
+        <Box sx={{ position: "relative", zIndex: 1, px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 5 }, maxWidth: layout.content, mx: "auto" }}>
+          <Box sx={{ position: "relative" }}>
+            <BridgeArcs
+              size={360}
+              color={lineColor}
+              opacity={0.16}
+              sx={{ right: { xs: -190, sm: -30 }, top: { xs: -34, sm: -50 } }}
+            />
+            {section ? (
+              <Typography
+                component="p"
+                sx={{
+                  position: "relative",
+                  mb: 1,
+                  fontSize: 12,
+                  fontWeight: 700,
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  color: "primary.main",
+                }}
+              >
+                {section}
+              </Typography>
+            ) : null}
+            <Typography
+              variant="h4"
+              component="h1"
+              sx={{ position: "relative", fontSize: { xs: "1.75rem", sm: "2.25rem" }, fontWeight: 800, letterSpacing: "-0.03em" }}
+            >
+              {title}
             </Typography>
-          ) : null}
-          <Box sx={{ mt: { xs: 3, sm: 4 } }}>{children}</Box>
+            {description ? (
+              <Typography color="text.secondary" sx={{ position: "relative", mt: 1, maxWidth: 680 }}>
+                {description}
+              </Typography>
+            ) : null}
+          </Box>
+          <Box sx={{ position: "relative", mt: { xs: 3, sm: 4 } }}>{children}</Box>
         </Box>
       </Box>
     </Box>

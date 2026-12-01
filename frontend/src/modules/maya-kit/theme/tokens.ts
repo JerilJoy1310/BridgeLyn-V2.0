@@ -37,6 +37,8 @@ export const brand = {
   action50: "#E8F7EF",
   /** Proof — fill only on light grounds; ink text on it is 10.9:1. */
   proof: "#FFC531",
+  /** Proof buttons on hover. */
+  proofHover: "#FFD15C",
   /** Proof-family text on light grounds. 6.0:1 on white. */
   proofText: "#875A00",
   proof50: "#FFF6D9",

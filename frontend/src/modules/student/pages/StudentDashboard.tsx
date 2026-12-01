@@ -7,6 +7,7 @@ import {
   Box,
   Card,
   CardContent,
+  firstName,
   EmptyState,
   Grid,
   MuiButton,
@@ -18,7 +19,6 @@ import {
   Typography,
   brand,
   type PassportStamp,
-  type RouteStation,
 } from "@bridgelyn/maya-kit";
 import { NotificationBell, notificationsApi } from "@bridgelyn/notifications";
 import { gamificationApi, type MyXP } from "@bridgelyn/gamification";
@@ -29,6 +29,8 @@ import { assessmentsApi } from "@bridgelyn/assessments";
 import { atsApi, type ResumeAnalysis } from "@bridgelyn/ats";
 import { verificationApi, type VerificationKind } from "@bridgelyn/verification";
 import { joApi, type CareerRoadmap } from "@bridgelyn/jo-ai";
+
+import { routeFrom } from "../utils/route";
 
 interface DashboardData {
   xp: MyXP | null;
@@ -69,15 +71,6 @@ function value<T>(r: PromiseSettledResult<T>): T | null {
 function passportIdFor(userId: string | undefined): string | undefined {
   if (!userId) return undefined;
   return `BL-${userId.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
-}
-
-function routeFrom(roadmap: CareerRoadmap): RouteStation[] {
-  let week = 1;
-  return roadmap.payload.milestones.map((m, i) => {
-    const station: RouteStation = { label: m.title, caption: `W${week}`, state: i === 0 ? "current" : "next" };
-    week += Math.max(1, Math.round(m.estimated_weeks));
-    return station;
-  });
 }
 
 export function StudentDashboard() {
@@ -163,12 +156,12 @@ export function StudentDashboard() {
       tasks.push({ label: "Check your résumé with ATS", hint: "See how it scores for your target role", to: "/student/ats" });
   }
 
-  const firstName = user?.full_name.trim().split(/\s+/)[0];
+  const name = firstName(user?.full_name);
   const track = d?.roadmap?.target_role ?? d?.latestAts?.target_role ?? null;
 
   return (
     <DashboardShell
-      title={firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+      title={name ? `Welcome back, ${name}` : "Welcome back"}
       description={
         track ? `Working towards ${track}. Here's your proof so far and what's next.` : "Your proof so far, and what's next."
       }
