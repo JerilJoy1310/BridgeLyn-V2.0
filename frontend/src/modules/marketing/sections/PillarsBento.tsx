@@ -13,13 +13,12 @@ import { Link } from "react-router-dom";
 
 import { AvatarStack, fadeUp } from "@bridgelyn/maya-kit";
 
+import { Backdrop } from "./Backdrop";
+
 export function PillarsBento() {
   return (
-    <section
-      id="product"
-      className="relative px-5 py-24 text-white sm:px-6 sm:py-32"
-      style={{ backgroundColor: "#0F2D21" }}
-    >
+    <section id="product" className="relative isolate overflow-hidden bg-bridgedeep px-5 py-24 text-white sm:px-6 sm:py-32">
+      <Backdrop tone="dark" arcs="top-right" echo="bottom-left" />
       <div className="mx-auto max-w-6xl">
         <motion.header
           initial={{ opacity: 0, y: 12 }}

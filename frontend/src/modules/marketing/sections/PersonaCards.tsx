@@ -5,6 +5,8 @@ import type { LucideIcon } from "lucide-react";
 import { AvatarStack } from "@bridgelyn/maya-kit";
 import { Link } from "react-router-dom";
 
+import { Backdrop } from "./Backdrop";
+
 interface PersonaCard {
   icon: LucideIcon;
   /** Illustrated faces (seeds) for this audience. */
@@ -60,7 +62,8 @@ const personas: PersonaCard[] = [
 
 export function PersonaCards() {
   return (
-    <section id="recruiters" className="relative bg-bridgecanvas px-5 py-24 sm:px-6 sm:py-28">
+    <section id="recruiters" className="relative isolate overflow-hidden bg-bridgecanvas px-5 py-24 sm:px-6 sm:py-28">
+      <Backdrop tone="light" arcs="top-right" echo="bottom-left" sparks />
       <div className="mx-auto max-w-6xl">
         <motion.header
           initial={{ opacity: 0, y: 16 }}

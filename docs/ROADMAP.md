@@ -127,6 +127,8 @@ The default dev inner-loop is unchanged: `manage.py runserver` on the host.
   backdrop, deep hero with line-drawn people, section cards, illustrated empty
   states (ADR-028, Session 38)
 - ✅ Home: light passport hero + cartoon road map of the student journey
+- ✅ Home backgrounds: bridge arcs + dot grid behind every section, cartoon bridge
+  of students under the hero, face tallies and a student crowd (Session 39)
 - ✅ Logo: through-arch bridge mark and lockups
 - ⏳ Brand favicon (needs founder approval) and design-system artifact sync
 

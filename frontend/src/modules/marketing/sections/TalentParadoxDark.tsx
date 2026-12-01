@@ -1,14 +1,20 @@
 import { motion } from "framer-motion";
 
+import { PersonAvatar } from "@bridgelyn/maya-kit";
+
+import { Backdrop } from "./Backdrop";
+
+// Each number also drawn as ten students, with its share ringed in the number's colour.
 const stats = [
-  { value: "70%", label: "skill-employable", accent: "text-bridgeaction" },
-  { value: "17%", label: "actually hired", accent: "text-bridgered" },
-  { value: "83%", label: "still without offers", accent: "text-bridgeamber" },
+  { value: "70%", label: "skill-employable", accent: "text-bridgeaction", filled: 7, ring: "ring-bridgeaction", tally: "7 in 10" },
+  { value: "17%", label: "actually hired", accent: "text-bridgered", filled: 2, ring: "ring-bridgered", tally: "about 2 in 10" },
+  { value: "83%", label: "still without offers", accent: "text-bridgeamber", filled: 8, ring: "ring-bridgeamber", tally: "about 8 in 10" },
 ];
 
 export function TalentParadoxDark() {
   return (
-    <section id="paradox" className="relative bg-white px-5 py-24 sm:px-6 sm:py-32">
+    <section id="paradox" className="relative isolate overflow-hidden bg-white px-5 py-24 sm:px-6 sm:py-32">
+      <Backdrop tone="light" arcs="bottom-right" sparks />
       <div className="mx-auto max-w-6xl">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -61,6 +67,8 @@ export function TalentParadoxDark() {
                 {s.value}
               </p>
               <p className="mt-3 text-base text-stone-600 sm:text-lg">{s.label}</p>
+              <FaceTally filled={s.filled} ring={s.ring} seed={s.value} />
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.12em] text-stone-500">{s.tally}</p>
             </motion.div>
           ))}
         </div>
@@ -87,3 +95,22 @@ export function TalentParadoxDark() {
     </section>
   );
 }
+
+/** Ten line-drawn students; the first `filled` are ringed, the rest greyed out. */
+function FaceTally({ filled, ring, seed }: { filled: number; ring: string; seed: string }) {
+  return (
+    <div aria-hidden className="mt-5 flex max-w-[360px] flex-wrap gap-2.5">
+      {Array.from({ length: 10 }, (_, i) => (
+        <span
+          key={i}
+          className={`inline-flex rounded-full ${
+            i < filled ? `ring-2 ring-offset-2 ring-offset-white ${ring}` : "opacity-35 grayscale"
+          }`}
+        >
+          <PersonAvatar seed={`tally-${seed}-${i}`} size={26} />
+        </span>
+      ))}
+    </div>
+  );
+}
+

@@ -71,4 +71,9 @@ describe("MarketingHomePage", () => {
     expect(within(section).getByText("Stop 6")).toBeInTheDocument();
     expect(within(section).getByRole("link", { name: /Start your route/ })).toHaveAttribute("href", "/register/student");
   });
+
+  it("draws students crossing the Bridgelyn bridge in the hero, described for screen readers", () => {
+    renderHome();
+    expect(screen.getByText(/students cross a bridge from campus to career/i)).toHaveClass("sr-only");
+  });
 });

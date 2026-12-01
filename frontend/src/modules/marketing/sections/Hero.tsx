@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 
 import { AvatarStack, Marquee, PersonAvatar, fadeUp, stagger } from "@bridgelyn/maya-kit";
 
+import { Backdrop } from "./Backdrop";
+import { HeroBridge } from "./HeroBridge";
+
 const trustItems = [
   "580M Indians aged 5–24",
   "53,461 colleges",
@@ -16,13 +19,16 @@ const trustItems = [
 ];
 
 /**
- * Home hero (ADR-025): the promise on the canvas, with an example Talent
- * Passport collecting stamps. Roles: action (CTA), proof (stamps, XP), Jo.
+ * Home hero (ADR-025, ADR-028): the promise on the canvas, with an example
+ * Talent Passport collecting stamps, over bridge arcs and a dot grid, and the
+ * cartoon bridge of students crossing from campus to career below.
+ * Roles: action (CTA), proof (stamps, XP), Jo.
  */
 export function Hero() {
   return (
-    <section className="relative overflow-hidden bg-bridgecanvas text-bridgeink">
-      <div className="mx-auto grid w-full max-w-6xl gap-14 px-5 pb-16 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-2 lg:items-center lg:gap-10 lg:pb-24">
+    <section className="relative isolate overflow-hidden bg-bridgecanvas text-bridgeink">
+      <Backdrop tone="light" arcs="top-right" echo="bottom-left" sparks />
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-14 px-5 pb-8 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-2 lg:items-center lg:gap-10 lg:pb-6">
         <motion.div initial="hidden" animate="show" variants={stagger} className="flex flex-col gap-6">
           <motion.span
             variants={fadeUp}
@@ -81,6 +87,10 @@ export function Hero() {
         </motion.div>
 
         <PassportVisual />
+      </div>
+
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
+        <HeroBridge />
       </div>
 
       <div className="border-y border-bridgecanvas-300 bg-white/60 py-4 text-bridgemuted">

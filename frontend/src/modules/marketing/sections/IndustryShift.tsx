@@ -3,6 +3,8 @@ import { Check, X } from "lucide-react";
 
 import { fadeUp } from "@bridgelyn/maya-kit";
 
+import { Backdrop } from "./Backdrop";
+
 const oldPlaybook = [
   "Followers & connections",
   "Viral posts",
@@ -21,7 +23,8 @@ const bridgelynStandard = [
 
 export function IndustryShift() {
   return (
-    <section className="relative overflow-hidden bg-white px-5 py-24 sm:px-6 sm:py-32">
+    <section className="relative isolate overflow-hidden bg-white px-5 py-24 sm:px-6 sm:py-32">
+      <Backdrop tone="light" arcs="top-left" echo="bottom-right" sparks />
       <div className="mx-auto max-w-6xl">
         <motion.header
           initial={{ opacity: 0, y: 14 }}

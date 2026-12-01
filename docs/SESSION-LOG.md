@@ -1485,6 +1485,26 @@ whole journey "in one nutshell".
 QA seed in the local dev database (not committed). The repo has no Prettier
 config: don't run Prettier over files (it reflows them to 80 columns).
 
+## Session 39 — Home page: lines and cartoon people in every section
+
+**Trigger:** After PR #11 went live, the founder pointed at https://bridgelyn.in:
+the home page background still had "no cartooning, no lines".
+
+**Built / Decided / Fixed:**
+- `marketing/sections/Backdrop.tsx`: dot grid that fades out, big bridge arcs
+  in a corner (plus a smaller echo), gold sparks (not on phones). Behind every
+  home section and the footer (`isolate` on the section, backdrop at `-z-10`).
+- `HeroBridge`: a cartoon through-arch bridge under the hero with line-drawn
+  students crossing from a CAMPUS sign to a CAREER flag, picking up Verified,
+  +50 XP, Endorsed and Hired stamps; crops to the middle on phones.
+- Talent paradox: each number drawn as ten students with its share ringed.
+  Impact goals: a drifting crowd of line-drawn students.
+- maya-kit `SvgAvatar`: the same faces drawn inside an SVG so they scale with
+  an illustration.
+- Fixed a live phone bug: the hero grid grew to the passport's width and cut
+  the headline and buttons at 320 px (`grid-cols-1` lets the track shrink).
+- Deep sections use `bg-bridgedeep` instead of a hard-coded hex.
+
 ---
 
 ## How to add a new session entry
