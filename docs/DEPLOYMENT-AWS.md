@@ -108,12 +108,22 @@ take about 15 minutes.
 **5. Check.** `https://bridgelyn.in`, `https://api.bridgelyn.in/readyz` (200:
 db/cache/event bus ok), `https://api.bridgelyn.in/api/schema/swagger-ui/`.
 
-Optional demo data:
+Optional demo logins: add a repository secret `DEMO_PASSWORD` (Settings →
+Secrets and variables → Actions; at least 10 characters, letters, numbers and
+dashes), then Actions → **Demo accounts** → Run workflow. It creates or resets
+`student@demo.test`, `mentor@demo.test` and `recruiter@demo.test` with that
+password, which is never printed (this repo's logs are public). Tick "sample
+data" only if DemoCo's two sample jobs and a sample event should be on the live
+site too. Re-run it to change the password. The command it runs:
 
 ```bash
 cd ~/bridgelyn-mvp/infra/docker
-docker compose --env-file .env.prod -f docker-compose.prod.yml exec core python manage.py seed_demo
+docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T \
+  -e DEMO_PASSWORD='...' core python manage.py seed_demo --accounts-only
 ```
+
+Without `DEMO_PASSWORD`, `seed_demo` refuses to run outside DEBUG: the local
+default password is published in this repo.
 
 ---
 

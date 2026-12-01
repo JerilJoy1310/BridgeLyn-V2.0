@@ -1523,6 +1523,22 @@ page for a while on their own guess. `frontend/nginx.conf` now sends
 `Cache-Control: no-cache` for the SPA shell and the unhashed files (a cheap 304
 when unchanged); hashed `/assets/` keep the one-year immutable cache.
 
+## Session 41 — Demo logins for the live site
+
+**Trigger:** "give 3 demo logins user name and passwords" (and why the deploy
+log shows "Server not configured — skip backend ***": that guard step only runs
+when the server secrets are missing, so it is skipped on every healthy deploy;
+GitHub masks "deploy" because it is the value of the `VM_USER` secret).
+
+**Built:** `seed_demo` takes `DEMO_PASSWORD` (required and checked by the
+password rules outside DEBUG, never printed) and `--accounts-only` (no sample
+jobs or event). New manual workflow `.github/workflows/demo-accounts.yml` runs
+it on the server over SSH. Tests: `mentorship/tests/test_seed_demo.py`.
+Docs: DEPLOYMENT-AWS → optional demo logins.
+
+**Notes:** The demo mentor is verified and bookable, so real students can see
+"Dr. Asha Rao" in Find a mentor; the demo student shows in talent search.
+
 ---
 
 ## How to add a new session entry
