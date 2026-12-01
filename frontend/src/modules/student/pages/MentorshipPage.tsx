@@ -1,19 +1,29 @@
 import { useEffect, useState } from "react";
+import { CalendarClock, CalendarDays, Star, Users } from "lucide-react";
 
 import { DashboardShell } from "@bridgelyn/auth";
 import {
   Alert,
+  AvatarStack,
   Box,
   Button,
   Card,
   CardContent,
   Chip,
+  EmptyState,
   Grid,
+  HeroMark,
+  HeroPanel,
   Link,
   MenuItem,
+  PersonAvatar,
   Rating,
+  SectionCard,
+  Stack,
+  Stamp,
   TextField,
   Typography,
+  type StampTone,
 } from "@bridgelyn/maya-kit";
 import {
   type AvailabilityWindow,
@@ -26,38 +36,44 @@ import {
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (typeof error === "object" && error !== null && "response" in error) {
-    const resp = (error as { response?: { data?: { detail?: string } } }).response;
+    const resp = (error as { response?: { data?: { detail?: string } } })
+      .response;
     if (resp?.data?.detail) return resp.data.detail;
   }
   return fallback;
 }
 
-const STATUS_COLOR: Record<SessionStatus, "warning" | "success" | "default" | "error"> = {
-  requested: "warning",
-  confirmed: "success",
-  completed: "default",
-  cancelled: "error",
-  no_show: "error",
+const STATUS: Record<SessionStatus, { label: string; tone: StampTone }> = {
+  requested: { label: "Requested", tone: "ai" },
+  confirmed: { label: "Confirmed", tone: "proof" },
+  completed: { label: "Completed", tone: "ink" },
+  cancelled: { label: "Cancelled", tone: "outline" },
+  no_show: { label: "Missed", tone: "outline" },
 };
 
 export function MentorshipPage() {
-  const [mentors, setMentors] = useState<MentorCard[]>([]);
+  const [mentors, setMentors] = useState<MentorCard[] | null>(null);
   const [sessions, setSessions] = useState<MentorSession[]>([]);
   const [selected, setSelected] = useState<MentorCard | null>(null);
   const [windows, setWindows] = useState<AvailabilityWindow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const refreshSessions = async () => setSessions(await mentorshipApi.mySessions());
+  const refreshSessions = async () =>
+    setSessions(await mentorshipApi.mySessions());
 
   useEffect(() => {
     void (async () => {
       try {
-        const [m, s] = await Promise.all([mentorshipApi.browseMentors(), mentorshipApi.mySessions()]);
+        const [m, s] = await Promise.all([
+          mentorshipApi.browseMentors(),
+          mentorshipApi.mySessions(),
+        ]);
         setMentors(m);
         setSessions(s);
       } catch {
-        setError("Couldn't load mentors. Is the backend running?");
+        setMentors([]);
+        setError("We couldn't load mentors right now. Refresh to try again.");
       }
     })();
   }, []);
@@ -73,78 +89,160 @@ export function MentorshipPage() {
       title="Find a mentor"
       description="Browse verified mentors, pick a time inside their availability, and book a session."
     >
-      <Grid container spacing={3}>
-        <Grid size={{ xs: 12, lg: 7 }}>
-          <Typography variant="overline" color="text.secondary">
-            Mentors accepting sessions
-          </Typography>
-          {mentors.length === 0 ? (
-            <Typography color="text.secondary" sx={{ mt: 1 }}>
-              No mentors available yet.
-            </Typography>
-          ) : (
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
-              {mentors.map((m) => (
-                <Card key={m.id}>
-                  <CardContent sx={{ display: "flex", justifyContent: "space-between", gap: 2, flexWrap: "wrap" }}>
-                    <Box sx={{ minWidth: 0 }}>
-                      <Typography sx={{ fontWeight: 600 }}>{m.full_name || "Bridgelyn mentor"}</Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        {m.headline || m.primary_domain}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {m.years_of_experience} yrs · ★ {m.average_rating} · {m.sessions_completed} sessions
-                      </Typography>
-                    </Box>
-                    <Box sx={{ alignSelf: "center" }}>
-                      <Button variant="secondary" fullWidth={false} onClick={() => void openMentor(m)}>
-                        View times
-                      </Button>
-                    </Box>
-                  </CardContent>
-                </Card>
-              ))}
-            </Box>
-          )}
-
-          <Typography variant="overline" color="text.secondary" sx={{ display: "block", mt: 3 }}>
-            My sessions
-          </Typography>
-          <SessionList sessions={sessions} onChanged={refreshSessions} />
-        </Grid>
-
-        <Grid size={{ xs: 12, lg: 5 }}>
-          {selected ? (
-            <BookingPanel
-              mentor={selected}
-              windows={windows}
-              busy={busy}
-              error={error}
-              onBook={async (input) => {
-                setBusy(true);
-                setError(null);
-                try {
-                  await mentorshipApi.book(input);
-                  await refreshSessions();
-                  setSelected(null);
-                } catch (err) {
-                  setError(getErrorMessage(err, "Couldn't book that slot."));
-                } finally {
-                  setBusy(false);
-                }
-              }}
+      <Stack spacing={2.5}>
+        <HeroPanel
+          eyebrow="Mentors"
+          title={
+            <>
+              Learn from people who've <HeroMark>done it</HeroMark>
+            </>
+          }
+          description="Book time with a verified mentor for a résumé review, a mock interview, a system design walk-through or a career call."
+          stats={[
+            { label: "Mentors", value: mentors ? mentors.length : null },
+            {
+              label: "Upcoming",
+              value: sessions.filter(
+                (x) => x.status === "requested" || x.status === "confirmed",
+              ).length,
+            },
+            {
+              label: "Completed",
+              value: sessions.filter((x) => x.status === "completed").length,
+            },
+          ]}
+          loading={mentors === null}
+          aside={
+            <AvatarStack
+              seeds={(mentors && mentors.length > 0
+                ? mentors.map((m) => m.full_name || m.id)
+                : ["arjun", "meera", "kabir"]
+              ).slice(0, 4)}
+              size={56}
+              label="Mentors on Bridgelyn"
             />
-          ) : (
-            <Card sx={{ borderStyle: "dashed" }}>
-              <CardContent>
-                <Typography color="text.secondary" align="center">
-                  Pick a mentor to see their availability and book.
-                </Typography>
-              </CardContent>
-            </Card>
-          )}
+          }
+        />
+        <Grid container spacing={2.5}>
+          <Grid size={{ xs: 12, lg: 7 }}>
+            <Stack spacing={2.5}>
+              <SectionCard title="Mentors taking sessions" icon={Users} flush>
+                {mentors !== null && mentors.length === 0 ? (
+                  <EmptyState
+                    dense
+                    art="faces"
+                    faces={["arjun", "meera", "kabir"]}
+                    title="No mentors taking sessions yet"
+                    description="Mentors appear here as soon as they publish their availability."
+                  />
+                ) : (
+                  <Stack component="ul" sx={{ listStyle: "none", m: 0, p: 0 }}>
+                    {(mentors ?? []).map((m, i) => (
+                      <Box
+                        component="li"
+                        key={m.id}
+                        sx={{
+                          px: { xs: 2.5, sm: 3 },
+                          py: 2,
+                          borderTop: i === 0 ? 0 : 1,
+                          borderColor: "divider",
+                          bgcolor:
+                            selected?.id === m.id
+                              ? "action.selected"
+                              : "transparent",
+                          display: "flex",
+                          gap: 2,
+                          alignItems: "center",
+                          flexWrap: "wrap",
+                        }}
+                      >
+                        <PersonAvatar seed={m.full_name || m.id} size={52} />
+                        <Box sx={{ minWidth: 0, flex: 1 }}>
+                          <Typography sx={{ fontWeight: 700 }}>
+                            {m.full_name || "Bridgelyn mentor"}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {m.headline || m.primary_domain}
+                          </Typography>
+                          <Box
+                            sx={{
+                              mt: 0.75,
+                              display: "flex",
+                              gap: 0.75,
+                              flexWrap: "wrap",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Chip
+                              size="small"
+                              icon={<Star size={13} aria-hidden />}
+                              label={`${m.average_rating} rating`}
+                              variant="outlined"
+                            />
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={`${m.years_of_experience} yrs`}
+                            />
+                            <Chip
+                              size="small"
+                              variant="outlined"
+                              label={`${m.sessions_completed} sessions`}
+                            />
+                          </Box>
+                        </Box>
+                        <Button
+                          variant="secondary"
+                          fullWidth={false}
+                          onClick={() => void openMentor(m)}
+                        >
+                          View times
+                        </Button>
+                      </Box>
+                    ))}
+                  </Stack>
+                )}
+              </SectionCard>
+
+              <SectionCard title="My sessions" icon={CalendarDays}>
+                <SessionList sessions={sessions} onChanged={refreshSessions} />
+              </SectionCard>
+            </Stack>
+          </Grid>
+
+          <Grid size={{ xs: 12, lg: 5 }}>
+            {selected ? (
+              <BookingPanel
+                mentor={selected}
+                windows={windows}
+                busy={busy}
+                error={error}
+                onBook={async (input) => {
+                  setBusy(true);
+                  setError(null);
+                  try {
+                    await mentorshipApi.book(input);
+                    await refreshSessions();
+                    setSelected(null);
+                  } catch (err) {
+                    setError(getErrorMessage(err, "Couldn't book that slot."));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            ) : (
+              <Card>
+                <EmptyState
+                  icon={CalendarClock}
+                  title="Pick a mentor"
+                  description="Choose View times next to a mentor to see when they're free and request a session."
+                />
+              </Card>
+            )}
+          </Grid>
         </Grid>
-      </Grid>
+      </Stack>
     </DashboardShell>
   );
 }
@@ -170,7 +268,9 @@ function BookingPanel({
 }) {
   const [when, setWhen] = useState("");
   const [topic, setTopic] = useState("");
-  const [mode, setMode] = useState<"virtual" | "phone" | "in_person">("virtual");
+  const [mode, setMode] = useState<"virtual" | "phone" | "in_person">(
+    "virtual",
+  );
   const [duration, setDuration] = useState(30);
 
   const submit = () => {
@@ -186,23 +286,48 @@ function BookingPanel({
 
   return (
     <Card sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}>
-      <CardContent sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <Typography variant="overline" color="primary">
-          Book with {mentor.full_name || "mentor"}
-        </Typography>
+      <CardContent
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 2,
+          p: { xs: 2.5, sm: 3 },
+        }}
+      >
+        <Box sx={{ display: "flex", gap: 1.5, alignItems: "center" }}>
+          <PersonAvatar seed={mentor.full_name || mentor.id} size={48} />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography variant="overline" color="primary" component="p">
+              Book a session
+            </Typography>
+            <Typography component="h2" sx={{ fontWeight: 700, fontSize: 17 }}>
+              {mentor.full_name || "Bridgelyn mentor"}
+            </Typography>
+          </Box>
+        </Box>
 
         <Box sx={{ bgcolor: "action.hover", borderRadius: 2, p: 1.5 }}>
           <Typography variant="caption" color="text.secondary">
             Available windows
           </Typography>
           {windows.length === 0 ? (
-            <Typography variant="caption" color="text.disabled" sx={{ display: "block" }}>
+            <Typography
+              variant="caption"
+              color="text.disabled"
+              sx={{ display: "block" }}
+            >
               This mentor hasn't published times yet.
             </Typography>
           ) : (
             windows.map((w) => (
-              <Typography key={w.id} variant="caption" color="text.secondary" sx={{ display: "block" }}>
-                {WEEKDAY_LABELS[w.weekday]} {w.start_time.slice(0, 5)}–{w.end_time.slice(0, 5)} ({w.timezone})
+              <Typography
+                key={w.id}
+                variant="caption"
+                color="text.secondary"
+                sx={{ display: "block" }}
+              >
+                {WEEKDAY_LABELS[w.weekday]} {w.start_time.slice(0, 5)}–
+                {w.end_time.slice(0, 5)} ({w.timezone})
               </Typography>
             ))
           )}
@@ -215,14 +340,31 @@ function BookingPanel({
           onChange={(e) => setWhen(e.target.value)}
           slotProps={{ inputLabel: { shrink: true } }}
         />
-        <TextField label="Topic" placeholder="e.g. Resume review" value={topic} onChange={(e) => setTopic(e.target.value)} />
+        <TextField
+          label="Topic"
+          placeholder="e.g. Resume review"
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+        />
         <Box sx={{ display: "flex", gap: 2 }}>
-          <TextField select label="Mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} fullWidth>
+          <TextField
+            select
+            label="Mode"
+            value={mode}
+            onChange={(e) => setMode(e.target.value as typeof mode)}
+            fullWidth
+          >
             <MenuItem value="virtual">Virtual</MenuItem>
             <MenuItem value="phone">Phone</MenuItem>
             <MenuItem value="in_person">In person</MenuItem>
           </TextField>
-          <TextField select label="Minutes" value={duration} onChange={(e) => setDuration(Number(e.target.value))} fullWidth>
+          <TextField
+            select
+            label="Minutes"
+            value={duration}
+            onChange={(e) => setDuration(Number(e.target.value))}
+            fullWidth
+          >
             <MenuItem value={30}>30</MenuItem>
             <MenuItem value={45}>45</MenuItem>
             <MenuItem value={60}>60</MenuItem>
@@ -238,39 +380,51 @@ function BookingPanel({
   );
 }
 
-function SessionList({ sessions, onChanged }: { sessions: MentorSession[]; onChanged: () => Promise<void> }) {
+function SessionList({
+  sessions,
+  onChanged,
+}: {
+  sessions: MentorSession[];
+  onChanged: () => Promise<void>;
+}) {
   if (sessions.length === 0) {
     return (
-      <Card sx={{ borderStyle: "dashed", mt: 1 }}>
-        <CardContent>
-          <Typography color="text.secondary" align="center">
-            No sessions yet — book one above.
-          </Typography>
-        </CardContent>
-      </Card>
+      <Typography variant="body2" color="text.secondary">
+        No sessions yet. Pick a mentor above and request a time.
+      </Typography>
     );
   }
   return (
-    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5, mt: 1 }}>
+    <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
       {sessions.map((s) => (
-        <Card key={s.id}>
+        <Card key={s.id} sx={{ boxShadow: "none" }}>
           <CardContent>
-            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2, flexWrap: "wrap" }}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                gap: 2,
+                flexWrap: "wrap",
+              }}
+            >
               <Box sx={{ minWidth: 0 }}>
                 <Typography sx={{ fontWeight: 600 }}>{s.topic}</Typography>
                 <Typography variant="caption" color="text.secondary">
-                  with {s.mentor_name || "mentor"} · {new Date(s.scheduled_start).toLocaleString()} · {s.mode}
+                  with {s.mentor_name || "mentor"} ·{" "}
+                  {new Date(s.scheduled_start).toLocaleString()} · {s.mode}
                 </Typography>
               </Box>
-              <Chip
-                size="small"
-                label={s.status.replace("_", " ")}
-                color={STATUS_COLOR[s.status]}
-                variant={s.status === "completed" ? "outlined" : "filled"}
-              />
+              <Stamp tone={STATUS[s.status].tone}>
+                {STATUS[s.status].label}
+              </Stamp>
             </Box>
             {s.meeting_url && s.status === "confirmed" ? (
-              <Link href={s.meeting_url} target="_blank" rel="noreferrer" sx={{ mt: 1, display: "inline-block", fontSize: 14 }}>
+              <Link
+                href={s.meeting_url}
+                target="_blank"
+                rel="noreferrer"
+                sx={{ mt: 1, display: "inline-block", fontSize: 14 }}
+              >
                 Join video room →
               </Link>
             ) : null}
@@ -279,13 +433,19 @@ function SessionList({ sessions, onChanged }: { sessions: MentorSession[]; onCha
                 <Button
                   variant="text"
                   fullWidth={false}
-                  onClick={() => void mentorshipApi.transition(s.id, "cancel").then(onChanged)}
+                  onClick={() =>
+                    void mentorshipApi
+                      .transition(s.id, "cancel")
+                      .then(onChanged)
+                  }
                 >
                   Cancel
                 </Button>
               </Box>
             ) : null}
-            {s.status === "completed" ? <ReviewControl sessionId={s.id} /> : null}
+            {s.status === "completed" ? (
+              <ReviewControl sessionId={s.id} />
+            ) : null}
           </CardContent>
         </Card>
       ))}

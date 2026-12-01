@@ -26,6 +26,8 @@ export { default as TextField } from "@mui/material/TextField";
 export { default as InputLabel } from "@mui/material/InputLabel";
 export { default as FormControl } from "@mui/material/FormControl";
 export { default as IconButton } from "@mui/material/IconButton";
+// Unstyled clickable surface: whole-row buttons in lists.
+export { default as ButtonBase } from "@mui/material/ButtonBase";
 // Raw MUI Button: for links (`component={Link}`) and palette colours. Forms keep using `Button`.
 export { default as MuiButton } from "@mui/material/Button";
 export { default as Tooltip } from "@mui/material/Tooltip";
