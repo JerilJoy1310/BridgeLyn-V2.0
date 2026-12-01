@@ -12,9 +12,11 @@ import {
   Grid,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   PersonAvatar,
   SectionCard,
   Stack,
+  Stamp,
   Typography,
   brand,
 } from "@bridgelyn/maya-kit";
@@ -27,7 +29,11 @@ const PLACE = {
   3: { bg: brand.proof50, fg: brand.proofText, label: "3rd" },
 } as const;
 
-const ROLE_LABEL: Record<string, string> = { student: "Student", mentor: "Mentor", recruiter: "Recruiter" };
+const ROLE_LABEL: Record<string, string> = {
+  student: "Student",
+  mentor: "Mentor",
+  recruiter: "Recruiter",
+};
 
 function RankBadge({ rank }: { rank: number }) {
   const place = PLACE[rank as 1 | 2 | 3];
@@ -86,18 +92,30 @@ export function LeaderboardPage() {
           description="XP comes from mentor sessions, reviews, verified skills and shipped projects. Every 500 XP is a new level."
           stats={[
             { label: "On the board", value: rows ? rows.length : null },
-            { label: "Top XP", value: rows && rows[0] ? rows[0].total_xp.toLocaleString() : rows ? 0 : null },
-            { label: "Top level", value: rows && rows[0] ? rows[0].level : rows ? 0 : null },
+            {
+              label: "Top XP",
+              value:
+                rows && rows[0]
+                  ? rows[0].total_xp.toLocaleString()
+                  : rows
+                    ? 0
+                    : null,
+            },
+            {
+              label: "Top level",
+              value: rows && rows[0] ? rows[0].level : rows ? 0 : null,
+            },
           ]}
           loading={rows === null}
           aside={
-            podium.length > 0 ? (
-              <Stack direction="row" spacing={-1.5} aria-hidden>
-                {podium.map((r) => (
-                  <PersonAvatar key={r.rank} seed={r.full_name || String(r.rank)} size={64} ring />
-                ))}
-              </Stack>
-            ) : undefined
+            <PeopleScene
+              seeds={podium.map((r) => r.full_name || String(r.rank)).concat(["ananya", "rahul", "meera"]).slice(0, 3)}
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  Top XP
+                </Stamp>
+              }
+            />
           }
         />
 
@@ -114,15 +132,35 @@ export function LeaderboardPage() {
         ) : null}
 
         {podium.length > 0 ? (
-          <Grid container spacing={2} component="ol" sx={{ listStyle: "none", m: 0, p: 0 }}>
+          <Grid
+            container
+            spacing={2}
+            component="ol"
+            sx={{ listStyle: "none", m: 0, p: 0 }}
+          >
             {podium.map((row) => {
               const place = PLACE[row.rank as 1 | 2 | 3];
               return (
-                <Grid key={`${row.rank}-${row.full_name}`} size={{ xs: 12, sm: 4 }} component="li">
-                  <Card sx={{ height: "100%", borderColor: row.rank === 1 ? brand.proof : undefined, borderWidth: row.rank === 1 ? 2 : 1 }}>
+                <Grid
+                  key={`${row.rank}-${row.full_name}`}
+                  size={{ xs: 12, sm: 4 }}
+                  component="li"
+                >
+                  <Card
+                    sx={{
+                      height: "100%",
+                      borderColor: row.rank === 1 ? brand.proof : undefined,
+                      borderWidth: row.rank === 1 ? 2 : 1,
+                    }}
+                  >
                     <CardContent sx={{ textAlign: "center", p: 3 }}>
-                      <Box sx={{ display: "inline-flex", position: "relative" }}>
-                        <PersonAvatar seed={row.full_name || String(row.rank)} size={72} />
+                      <Box
+                        sx={{ display: "inline-flex", position: "relative" }}
+                      >
+                        <PersonAvatar
+                          seed={row.full_name || String(row.rank)}
+                          size={72}
+                        />
                         <Box
                           sx={{
                             position: "absolute",
@@ -148,13 +186,31 @@ export function LeaderboardPage() {
                       <Typography variant="caption" color="text.secondary">
                         {ROLE_LABEL[row.role] ?? row.role}
                       </Typography>
-                      <Typography sx={{ mt: 1, fontSize: 26, fontWeight: 800, letterSpacing: "-0.03em", fontVariantNumeric: "tabular-nums" }}>
+                      <Typography
+                        sx={{
+                          mt: 1,
+                          fontSize: 26,
+                          fontWeight: 800,
+                          letterSpacing: "-0.03em",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
                         {row.total_xp.toLocaleString()}
-                        <Typography component="span" variant="body2" color="text.secondary" sx={{ ml: 0.5, fontWeight: 600 }}>
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ ml: 0.5, fontWeight: 600 }}
+                        >
                           XP
                         </Typography>
                       </Typography>
-                      <Chip size="small" variant="outlined" label={`Level ${row.level}`} sx={{ mt: 0.5 }} />
+                      <Chip
+                        size="small"
+                        variant="outlined"
+                        label={`Level ${row.level}`}
+                        sx={{ mt: 0.5 }}
+                      />
                     </CardContent>
                   </Card>
                 </Grid>
@@ -165,15 +221,30 @@ export function LeaderboardPage() {
 
         {rest.length > 0 ? (
           <SectionCard title="Everyone else" icon={Trophy} flush>
-            <Stack component="ol" start={4} sx={{ listStyle: "none", m: 0, p: 0 }}>
+            <Stack
+              component="ol"
+              start={4}
+              sx={{ listStyle: "none", m: 0, p: 0 }}
+            >
               {rest.map((row, i) => (
                 <Box
                   component="li"
                   key={`${row.rank}-${row.full_name}`}
-                  sx={{ display: "flex", alignItems: "center", gap: 1.75, px: { xs: 2.5, sm: 3 }, py: 1.5, borderTop: i === 0 ? 0 : 1, borderColor: "divider" }}
+                  sx={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 1.75,
+                    px: { xs: 2.5, sm: 3 },
+                    py: 1.5,
+                    borderTop: i === 0 ? 0 : 1,
+                    borderColor: "divider",
+                  }}
                 >
                   <RankBadge rank={row.rank} />
-                  <PersonAvatar seed={row.full_name || String(row.rank)} size={40} />
+                  <PersonAvatar
+                    seed={row.full_name || String(row.rank)}
+                    size={40}
+                  />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
                     <Typography sx={{ fontWeight: 600 }} noWrap>
                       {row.full_name || "Bridgelyn member"}
@@ -182,7 +253,9 @@ export function LeaderboardPage() {
                       {ROLE_LABEL[row.role] ?? row.role} · Level {row.level}
                     </Typography>
                   </Box>
-                  <Typography sx={{ fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>
+                  <Typography
+                    sx={{ fontWeight: 800, fontVariantNumeric: "tabular-nums" }}
+                  >
                     {row.total_xp.toLocaleString()} XP
                   </Typography>
                 </Box>

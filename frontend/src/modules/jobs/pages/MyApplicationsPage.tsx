@@ -10,6 +10,7 @@ import {
   EmptyState,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   MuiButton,
   Stack,
   Stamp,
@@ -17,9 +18,16 @@ import {
   type StampTone,
 } from "@bridgelyn/maya-kit";
 
-import { jobsApi, type ApplicationStatus, type JobApplication } from "../api/jobs";
+import {
+  jobsApi,
+  type ApplicationStatus,
+  type JobApplication,
+} from "../api/jobs";
 
-const STATUS: Record<ApplicationStatus, { label: string; tone: StampTone; step: number }> = {
+const STATUS: Record<
+  ApplicationStatus,
+  { label: string; tone: StampTone; step: number }
+> = {
   applied: { label: "Applied", tone: "outline", step: 1 },
   screening: { label: "Screening", tone: "ai", step: 2 },
   shortlisted: { label: "Shortlisted", tone: "proof", step: 3 },
@@ -39,10 +47,14 @@ export function MyApplicationsPage() {
       .catch(() => setApps([]));
   }, []);
 
-  const count = (pred: (a: JobApplication) => boolean) => (apps ? apps.filter(pred).length : null);
+  const count = (pred: (a: JobApplication) => boolean) =>
+    apps ? apps.filter(pred).length : null;
 
   return (
-    <DashboardShell title="My applications" description="Track where each application stands.">
+    <DashboardShell
+      title="My applications"
+      description="Track where each application stands."
+    >
       <Stack spacing={2.5}>
         <HeroPanel
           eyebrow="Your pipeline"
@@ -54,7 +66,10 @@ export function MyApplicationsPage() {
           description="See where each role stands, from applied to hired. Shortlists also show up on your dashboard."
           stats={[
             { label: "Active", value: count((a) => a.status !== "rejected") },
-            { label: "Shortlisted", value: count((a) => a.status === "shortlisted") },
+            {
+              label: "Shortlisted",
+              value: count((a) => a.status === "shortlisted"),
+            },
             { label: "Hired", value: count((a) => a.status === "hired") },
           ]}
           loading={apps === null}
@@ -62,6 +77,16 @@ export function MyApplicationsPage() {
             <MuiButton component={Link} to="/jobs" variant="proof">
               Browse open roles
             </MuiButton>
+          }
+          aside={
+            <PeopleScene
+              seeds={["ishaan", "kavya", "dev", "neha-recruiter"]}
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  Shortlisted
+                </Stamp>
+              }
+            />
           }
         />
 
@@ -88,13 +113,29 @@ export function MyApplicationsPage() {
             return (
               <Card key={a.id}>
                 <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-                  <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2, flexWrap: "wrap", alignItems: "flex-start" }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      gap: 2,
+                      flexWrap: "wrap",
+                      alignItems: "flex-start",
+                    }}
+                  >
                     <Box sx={{ minWidth: 0 }}>
-                      <Typography component="h2" sx={{ fontSize: 17, fontWeight: 700 }}>
+                      <Typography
+                        component="h2"
+                        sx={{ fontSize: 17, fontWeight: 700 }}
+                      >
                         {a.job_title}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
-                        Applied {new Date(a.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
+                        Applied{" "}
+                        {new Date(a.created_at).toLocaleDateString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })}
                       </Typography>
                     </Box>
                     <Stamp tone={s.tone}>{s.label}</Stamp>
@@ -103,16 +144,39 @@ export function MyApplicationsPage() {
                     <Box
                       component="ol"
                       aria-label={`Progress: ${s.label}`}
-                      sx={{ listStyle: "none", m: 0, mt: 2, p: 0, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 0.75 }}
+                      sx={{
+                        listStyle: "none",
+                        m: 0,
+                        mt: 2,
+                        p: 0,
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                        gap: 0.75,
+                      }}
                     >
                       {STEPS.map((label, i) => {
                         const reached = s.step >= i + 1;
                         return (
                           <Box component="li" key={label} sx={{ minWidth: 0 }}>
-                            <Box sx={{ height: 6, borderRadius: 3, bgcolor: reached ? "primary.main" : "action.selected" }} />
+                            <Box
+                              sx={{
+                                height: 6,
+                                borderRadius: 3,
+                                bgcolor: reached
+                                  ? "primary.main"
+                                  : "action.selected",
+                              }}
+                            />
                             <Typography
                               variant="caption"
-                              sx={{ display: "block", mt: 0.5, fontWeight: reached ? 700 : 500, color: reached ? "text.primary" : "text.secondary" }}
+                              sx={{
+                                display: "block",
+                                mt: 0.5,
+                                fontWeight: reached ? 700 : 500,
+                                color: reached
+                                  ? "text.primary"
+                                  : "text.secondary",
+                              }}
                               noWrap
                             >
                               {label}

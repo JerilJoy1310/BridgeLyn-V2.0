@@ -12,6 +12,7 @@ import {
   Grid,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   InitialTile,
   MenuItem,
   PersonAvatar,
@@ -118,9 +119,14 @@ export function InitiativesPage() {
           ]}
           loading={items === null}
           aside={
-            <Stamp tone="proof" onDark size="md" tilt={-3}>
-              Looking for collaborators
-            </Stamp>
+            <PeopleScene
+              seeds={["dev", "aditi", "rahul", "zoya"]}
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  Looking for collaborators
+                </Stamp>
+              }
+            />
           }
         />
 

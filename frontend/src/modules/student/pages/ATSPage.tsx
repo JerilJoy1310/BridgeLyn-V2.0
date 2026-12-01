@@ -1,5 +1,11 @@
 import { useEffect, useId, useState } from "react";
-import { CircleAlert, FileSearch, FileText, ListChecks, UploadCloud } from "lucide-react";
+import {
+  CircleAlert,
+  FileSearch,
+  FileText,
+  ListChecks,
+  UploadCloud,
+} from "lucide-react";
 
 import { atsApi, type ResumeAnalysis } from "@bridgelyn/ats";
 import { DashboardShell } from "@bridgelyn/auth";
@@ -12,6 +18,7 @@ import {
   Grid,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   LinearProgress,
   SectionCard,
   Stack,
@@ -58,7 +65,8 @@ export function ATSPage() {
     } catch (err) {
       const detail =
         err && typeof err === "object" && "response" in err
-          ? ((err as { response?: { data?: { detail?: string } } }).response?.data?.detail ??
+          ? ((err as { response?: { data?: { detail?: string } } }).response
+              ?.data?.detail ??
             "We couldn't read that résumé. Upload a PDF or DOCX under 5 MB.")
           : "We couldn't read that résumé. Upload a PDF or DOCX under 5 MB.";
       setError(detail);
@@ -80,28 +88,54 @@ export function ATSPage() {
           title={
             score !== null ? (
               <>
-                Your résumé scores <HeroMark>{score}</HeroMark> with applicant tracking systems
+                Your résumé scores <HeroMark>{score}</HeroMark> with applicant
+                tracking systems
               </>
             ) : (
               <>
-                Get past the <HeroMark>robots</HeroMark> before you meet the recruiter
+                Get past the <HeroMark>robots</HeroMark> before you meet the
+                recruiter
               </>
             )
           }
           description="Most companies filter résumés by software first. See what it reads, what it misses for your target role, and fix it before you apply."
           stats={[
             { label: "ATS score", value: score },
-            { label: "Quality", value: analysis ? Math.round(analysis.quality_score) : null },
-            { label: "Role match", value: analysis ? Math.round(analysis.industry_match) : null },
+            {
+              label: "Quality",
+              value: analysis ? Math.round(analysis.quality_score) : null,
+            },
+            {
+              label: "Role match",
+              value: analysis ? Math.round(analysis.industry_match) : null,
+            },
             { label: "Checks run", value: checks },
           ]}
           loading={checks === null}
-          aside={score !== null ? <ScoreRing value={score} /> : undefined}
+          aside={
+            score !== null ? (
+              <ScoreRing value={score} />
+            ) : (
+              <PeopleScene
+                seeds={["ananya", "rahul", "neha-recruiter"]}
+                badge={
+                  <Stamp tone="outline" onDark tilt={-3}>
+                    ATS-ready
+                  </Stamp>
+                }
+              />
+            )
+          }
         />
 
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, lg: 5 }}>
-            <SectionCard title="Check a résumé" subtitle="PDF or DOCX, up to 5 MB." icon={FileText} sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}>
+            <SectionCard
+              title="Check a résumé"
+              subtitle="PDF or DOCX, up to 5 MB."
+              icon={FileText}
+              sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}
+            >
               <Box component="form" onSubmit={onSubmit}>
                 <Stack spacing={2}>
                   <TextField
@@ -128,25 +162,42 @@ export function ATSPage() {
                       cursor: "pointer",
                       transition: "border-color 150ms",
                       "&:hover": { borderColor: "primary.main" },
-                      "&:focus-within": { outline: "2px solid", outlineColor: "secondary.main", outlineOffset: 2 },
+                      "&:focus-within": {
+                        outline: "2px solid",
+                        outlineColor: "secondary.main",
+                        outlineOffset: 2,
+                      },
                     }}
                   >
-                    <Box sx={{ color: "primary.main", display: "flex" }} aria-hidden>
+                    <Box
+                      sx={{ color: "primary.main", display: "flex" }}
+                      aria-hidden
+                    >
                       <UploadCloud size={26} />
                     </Box>
                     <Typography sx={{ fontWeight: 600, fontSize: 15 }}>
                       {file ? file.name : "Choose your résumé"}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
-                      {file ? "Tap to pick a different file" : "PDF or DOCX · up to 5 MB"}
+                      {file
+                        ? "Tap to pick a different file"
+                        : "PDF or DOCX · up to 5 MB"}
                     </Typography>
                     <Box
                       component="input"
                       id={fileId}
                       type="file"
                       accept={FILE_ACCEPT}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFile(e.target.files?.[0] ?? null)}
-                      sx={{ position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" }}
+                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                        setFile(e.target.files?.[0] ?? null)
+                      }
+                      sx={{
+                        position: "absolute",
+                        width: 1,
+                        height: 1,
+                        opacity: 0,
+                        overflow: "hidden",
+                      }}
                     />
                   </Box>
                   <Button type="submit" loading={busy}>
@@ -190,18 +241,35 @@ function Result({ analysis }: { analysis: ResumeAnalysis }) {
         title="Score breakdown"
         subtitle={`${analysis.filename} · ${analysis.word_count} words · ${analysis.source_format.toUpperCase()}`}
         icon={ListChecks}
-        action={<Stamp tone="outline">ATS {Math.round(analysis.ats_compatibility)}</Stamp>}
+        action={
+          <Stamp tone="outline">
+            ATS {Math.round(analysis.ats_compatibility)}
+          </Stamp>
+        }
       >
         <Stack spacing={2}>
           {rows.map((r) => (
             <Box key={r.label}>
-              <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 2,
+                }}
+              >
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
                   {r.label}
                 </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+                <Typography
+                  variant="body2"
+                  sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+                >
                   {Math.round(r.value)}
-                  <Typography component="span" variant="caption" color="text.secondary">
+                  <Typography
+                    component="span"
+                    variant="caption"
+                    color="text.secondary"
+                  >
                     {" "}
                     / 100
                   </Typography>
@@ -220,15 +288,26 @@ function Result({ analysis }: { analysis: ResumeAnalysis }) {
 
       <Grid container spacing={2.5}>
         <Grid size={{ xs: 12, md: 6 }}>
-          <SectionCard title="Sections found" icon={ListChecks} headingLevel="h3">
+          <SectionCard
+            title="Sections found"
+            icon={ListChecks}
+            headingLevel="h3"
+          >
             {analysis.sections_found.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
-                No standard sections found. Use clear headings like Experience, Education and Skills.
+                No standard sections found. Use clear headings like Experience,
+                Education and Skills.
               </Typography>
             ) : (
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
                 {analysis.sections_found.map((s) => (
-                  <Chip key={s} size="small" color="success" variant="outlined" label={s} />
+                  <Chip
+                    key={s}
+                    size="small"
+                    color="success"
+                    variant="outlined"
+                    label={s}
+                  />
                 ))}
               </Box>
             )}
@@ -247,7 +326,13 @@ function Result({ analysis }: { analysis: ResumeAnalysis }) {
             ) : (
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.75 }}>
                 {analysis.missing_skills.map((s) => (
-                  <Chip key={s} size="small" color="error" variant="outlined" label={s} />
+                  <Chip
+                    key={s}
+                    size="small"
+                    color="error"
+                    variant="outlined"
+                    label={s}
+                  />
                 ))}
               </Box>
             )}
@@ -264,9 +349,27 @@ function ScoreRing({ value }: { value: number }) {
   const c = 2 * Math.PI * r;
   const pct = Math.max(0, Math.min(100, value)) / 100;
   return (
-    <Box sx={{ position: "relative", width: 140, height: 140 }} role="img" aria-label={`ATS score ${value} out of 100`}>
-      <Box component="svg" viewBox="0 0 140 140" width={140} height={140} aria-hidden sx={{ display: "block" }}>
-        <circle cx="70" cy="70" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="12" />
+    <Box
+      sx={{ position: "relative", width: 140, height: 140 }}
+      role="img"
+      aria-label={`ATS score ${value} out of 100`}
+    >
+      <Box
+        component="svg"
+        viewBox="0 0 140 140"
+        width={140}
+        height={140}
+        aria-hidden
+        sx={{ display: "block" }}
+      >
+        <circle
+          cx="70"
+          cy="70"
+          r={r}
+          fill="none"
+          stroke="rgba(255,255,255,0.12)"
+          strokeWidth="12"
+        />
         <circle
           cx="70"
           cy="70"
@@ -279,9 +382,39 @@ function ScoreRing({ value }: { value: number }) {
           transform="rotate(-90 70 70)"
         />
       </Box>
-      <Box sx={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }} aria-hidden>
-        <Typography sx={{ fontSize: 36, fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1, color: brand.white }}>{value}</Typography>
-        <Typography sx={{ mt: 0.5, fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: brand.mutedOnDark }}>ATS / 100</Typography>
+      <Box
+        sx={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+        aria-hidden
+      >
+        <Typography
+          sx={{
+            fontSize: 36,
+            fontWeight: 800,
+            letterSpacing: "-0.03em",
+            lineHeight: 1,
+            color: brand.white,
+          }}
+        >
+          {value}
+        </Typography>
+        <Typography
+          sx={{
+            mt: 0.5,
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: "0.12em",
+            color: brand.mutedOnDark,
+          }}
+        >
+          ATS / 100
+        </Typography>
       </Box>
     </Box>
   );

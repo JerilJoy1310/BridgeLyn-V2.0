@@ -13,6 +13,7 @@ import {
   EmptyState,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   MenuItem,
   MuiButton,
   SectionCard,
@@ -185,6 +186,16 @@ export function EventsPage() {
             },
           ]}
           loading={events === null}
+          aside={
+            <PeopleScene
+              seeds={["sana", "rohan", "priya", "kabir", "meera"]}
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  See you there
+                </Stamp>
+              }
+            />
+          }
           actions={
             <MuiButton variant="proof" onClick={() => setShowForm((s) => !s)}>
               {showForm ? "Close the form" : "Host an event"}

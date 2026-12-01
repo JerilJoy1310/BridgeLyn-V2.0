@@ -24,7 +24,11 @@ import {
   Tooltip,
   Typography,
 } from "@bridgelyn/maya-kit";
-import { joApi, type CareerRoadmap, type SkillGapReport } from "@bridgelyn/jo-ai";
+import {
+  joApi,
+  type CareerRoadmap,
+  type SkillGapReport,
+} from "@bridgelyn/jo-ai";
 
 import { roadmapWeeks, routeFrom } from "../utils/route";
 
@@ -51,7 +55,11 @@ export function JoPage() {
     formState: { errors },
   } = useForm<Input>({
     resolver: zodResolver(schema),
-    defaultValues: { target_role: "", current_skills: "python, react", goals: "" },
+    defaultValues: {
+      target_role: "",
+      current_skills: "python, react",
+      goals: "",
+    },
   });
 
   useEffect(() => {
@@ -60,7 +68,11 @@ export function JoPage() {
       .then((latest) => {
         if (latest) {
           setRoadmap((current) => current ?? latest);
-          reset({ target_role: latest.target_role, current_skills: getValues("current_skills"), goals: "" });
+          reset({
+            target_role: latest.target_role,
+            current_skills: getValues("current_skills"),
+            goals: "",
+          });
         }
       })
       .catch(() => undefined)
@@ -109,7 +121,9 @@ export function JoPage() {
       });
       setGap(result);
     } catch {
-      setError("Jo couldn't check your skill gap right now. Try again in a minute.");
+      setError(
+        "Jo couldn't check your skill gap right now. Try again in a minute.",
+      );
     } finally {
       setBusy("none");
     }
@@ -131,10 +145,26 @@ export function JoPage() {
           }
           description="A week-by-week plan from the skills you have to the role you want, and an honest read on what's still missing."
           stats={[
-            { label: "Target role", value: roadmap ? roadmap.target_role : loaded ? "Not set" : null },
-            { label: "Milestones", value: roadmap ? roadmap.payload.milestones.length : loaded ? 0 : null },
-            { label: "Weeks", value: roadmap ? roadmapWeeks(roadmap) : loaded ? 0 : null },
-            { label: "Readiness", value: gap ? `${gap.payload.overall_readiness}%` : "—" },
+            {
+              label: "Target role",
+              value: roadmap ? roadmap.target_role : loaded ? "Not set" : null,
+            },
+            {
+              label: "Milestones",
+              value: roadmap
+                ? roadmap.payload.milestones.length
+                : loaded
+                  ? 0
+                  : null,
+            },
+            {
+              label: "Weeks",
+              value: roadmap ? roadmapWeeks(roadmap) : loaded ? 0 : null,
+            },
+            {
+              label: "Readiness",
+              value: gap ? `${gap.payload.overall_readiness}%` : "—",
+            },
           ]}
           loading={!loaded}
           aside={<JoMascot size={104} />}
@@ -142,7 +172,11 @@ export function JoPage() {
 
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, lg: 4 }}>
-            <SectionCard title="Plan with Jo" icon={Sparkles} sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}>
+            <SectionCard
+              title="Plan with Jo"
+              icon={Sparkles}
+              sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}
+            >
               <Box component="form" onSubmit={onRoadmap}>
                 <Stack spacing={2}>
                   <Field
@@ -173,7 +207,12 @@ export function JoPage() {
                   <Button type="submit" loading={busy === "roadmap"}>
                     {roadmap ? "Re-plan my route" : "Plan my route"}
                   </Button>
-                  <Button type="button" variant="secondary" loading={busy === "gap"} onClick={onGap}>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={busy === "gap"}
+                    onClick={onGap}
+                  >
                     Check my skill gap
                   </Button>
                   {error ? <Alert severity="error">{error}</Alert> : null}
@@ -223,8 +262,19 @@ function RoadmapView({ roadmap }: { roadmap: CareerRoadmap }) {
         {payload.milestones.map((m, idx) => {
           const last = idx === payload.milestones.length - 1;
           return (
-            <Box key={`${m.title}-${idx}`} component="li" sx={{ display: "flex", gap: 2 }}>
-              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
+            <Box
+              key={`${m.title}-${idx}`}
+              component="li"
+              sx={{ display: "flex", gap: 2 }}
+            >
+              <Box
+                sx={{
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  flexShrink: 0,
+                }}
+              >
                 <Box
                   aria-hidden
                   sx={{
@@ -237,23 +287,58 @@ function RoadmapView({ roadmap }: { roadmap: CareerRoadmap }) {
                     fontSize: 13,
                     fontWeight: 800,
                     bgcolor: idx === 0 ? "secondary.main" : "action.selected",
-                    color: idx === 0 ? "secondary.contrastText" : "primary.main",
+                    color:
+                      idx === 0 ? "secondary.contrastText" : "primary.main",
                   }}
                 >
                   {idx + 1}
                 </Box>
-                {!last ? <Box sx={{ width: 2, flex: 1, minHeight: 16, my: 0.5, bgcolor: "divider" }} /> : null}
+                {!last ? (
+                  <Box
+                    sx={{
+                      width: 2,
+                      flex: 1,
+                      minHeight: 16,
+                      my: 0.5,
+                      bgcolor: "divider",
+                    }}
+                  />
+                ) : null}
               </Box>
               <Box sx={{ minWidth: 0, flex: 1, pb: last ? 0 : 2.5 }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1, flexWrap: "wrap", pt: 0.5 }}>
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 1,
+                    flexWrap: "wrap",
+                    pt: 0.5,
+                  }}
+                >
                   <Typography sx={{ fontWeight: 700 }}>{m.title}</Typography>
-                  <Chip size="small" color="primary" variant="outlined" label={`${m.estimated_weeks} wk`} />
+                  <Chip
+                    size="small"
+                    color="primary"
+                    variant="outlined"
+                    label={`${m.estimated_weeks} wk`}
+                  />
                 </Box>
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.75 }}>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ mt: 0.75 }}
+                >
                   {m.description}
                 </Typography>
                 {m.skills_built.length > 0 ? (
-                  <Box sx={{ mt: 1.25, display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                  <Box
+                    sx={{
+                      mt: 1.25,
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: 0.75,
+                    }}
+                  >
                     {m.skills_built.map((s) => (
                       <Chip key={s} size="small" variant="outlined" label={s} />
                     ))}
@@ -266,7 +351,17 @@ function RoadmapView({ roadmap }: { roadmap: CareerRoadmap }) {
       </Stack>
 
       {payload.closing_advice ? (
-        <Box sx={{ mt: 2.5, p: 2, borderRadius: "12px", bgcolor: "action.hover", display: "flex", gap: 1.5, alignItems: "flex-start" }}>
+        <Box
+          sx={{
+            mt: 2.5,
+            p: 2,
+            borderRadius: "12px",
+            bgcolor: "action.hover",
+            display: "flex",
+            gap: 1.5,
+            alignItems: "flex-start",
+          }}
+        >
           <JoMascot size={32} />
           <Typography variant="body2" sx={{ pt: 0.5 }}>
             {payload.closing_advice}
@@ -299,8 +394,23 @@ function GapView({ gap }: { gap: SkillGapReport }) {
           </Typography>
           <Stack spacing={1.25} sx={{ mt: 1 }}>
             {payload.gaps.map((g) => (
-              <Box key={g.skill} sx={{ border: 1, borderColor: "divider", borderRadius: "12px", p: 1.75 }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1, flexWrap: "wrap" }}>
+              <Box
+                key={g.skill}
+                sx={{
+                  border: 1,
+                  borderColor: "divider",
+                  borderRadius: "12px",
+                  p: 1.75,
+                }}
+              >
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    gap: 1,
+                    flexWrap: "wrap",
+                  }}
+                >
                   <Typography sx={{ fontWeight: 600 }}>{g.skill}</Typography>
                   <Typography variant="caption" color="text.secondary">
                     {g.current_level} → {g.required_level}
@@ -309,7 +419,12 @@ function GapView({ gap }: { gap: SkillGapReport }) {
                 {g.learning_path.length > 0 ? (
                   <Box component="ul" sx={{ mt: 0.75, mb: 0, pl: 2.5 }}>
                     {g.learning_path.map((step) => (
-                      <Typography key={step} component="li" variant="body2" color="text.secondary">
+                      <Typography
+                        key={step}
+                        component="li"
+                        variant="body2"
+                        color="text.secondary"
+                      >
                         {step}
                       </Typography>
                     ))}
@@ -325,7 +440,13 @@ function GapView({ gap }: { gap: SkillGapReport }) {
           </Typography>
           <Stack spacing={1} sx={{ mt: 1 }}>
             {payload.strengths.map((s) => (
-              <Alert key={s} severity="success" variant="outlined" icon={false} sx={{ py: 0.5 }}>
+              <Alert
+                key={s}
+                severity="success"
+                variant="outlined"
+                icon={false}
+                sx={{ py: 0.5 }}
+              >
                 {s}
               </Alert>
             ))}
@@ -345,7 +466,13 @@ function SampleBadge() {
           : "Jo's AI isn't switched on yet, so this is a sample plan."
       }
     >
-      <Chip size="small" color="warning" variant="outlined" label="Sample" tabIndex={0} />
+      <Chip
+        size="small"
+        color="warning"
+        variant="outlined"
+        label="Sample"
+        tabIndex={0}
+      />
     </Tooltip>
   );
 }

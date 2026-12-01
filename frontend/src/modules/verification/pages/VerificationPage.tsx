@@ -10,6 +10,7 @@ import {
   Grid,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   MenuItem,
   SectionCard,
   Stack,
@@ -33,7 +34,9 @@ const KINDS: { value: VerificationKind; label: string }[] = [
   { value: "project", label: "Project" },
 ];
 
-const KIND_LABEL = Object.fromEntries(KINDS.map((k) => [k.value, k.label])) as Record<VerificationKind, string>;
+const KIND_LABEL = Object.fromEntries(
+  KINDS.map((k) => [k.value, k.label]),
+) as Record<VerificationKind, string>;
 
 const STATUS: Record<VerificationStatus, { label: string; tone: StampTone }> = {
   pending: { label: "In review", tone: "ai" },
@@ -55,8 +58,14 @@ export function VerificationPage() {
 
   const refresh = () =>
     Promise.all([
-      verificationApi.myRequests().then(setRequests).catch(() => setRequests([])),
-      verificationApi.badges().then(setBadges).catch(() => setBadges([])),
+      verificationApi
+        .myRequests()
+        .then(setRequests)
+        .catch(() => setRequests([])),
+      verificationApi
+        .badges()
+        .then(setBadges)
+        .catch(() => setBadges([])),
     ]);
 
   useEffect(() => {
@@ -68,12 +77,18 @@ export function VerificationPage() {
     setError(null);
     try {
       await verificationApi.request(form);
-      setForm({ kind: "professional", subject: "", evidence_url: "", note: "" });
+      setForm({
+        kind: "professional",
+        subject: "",
+        evidence_url: "",
+        note: "",
+      });
       await refresh();
     } catch (err) {
       const detail =
         err && typeof err === "object" && "response" in err
-          ? ((err as { response?: { data?: { detail?: string } } }).response?.data?.detail ??
+          ? ((err as { response?: { data?: { detail?: string } } }).response
+              ?.data?.detail ??
             "We couldn't send your request. Check the link and try again.")
           : "We couldn't send your request. Check the link and try again.";
       setError(detail);
@@ -82,7 +97,9 @@ export function VerificationPage() {
     }
   };
 
-  const pending = requests ? requests.filter((r) => r.status === "pending").length : null;
+  const pending = requests
+    ? requests.filter((r) => r.status === "pending").length
+    : null;
 
   return (
     <DashboardShell
@@ -101,35 +118,58 @@ export function VerificationPage() {
           stats={[
             { label: "Stamps earned", value: badges ? badges.length : null },
             { label: "In review", value: pending },
-            { label: "Requests sent", value: requests ? requests.length : null },
+            {
+              label: "Requests sent",
+              value: requests ? requests.length : null,
+            },
           ]}
           loading={badges === null || requests === null}
           aside={
             badges && badges.length > 0 ? (
               <Stack spacing={1} sx={{ alignItems: "flex-end" }}>
                 {badges.map((b, i) => (
-                  <Stamp key={b} tone="proof" onDark size="md" tilt={i % 2 ? 2 : -3}>
+                  <Stamp
+                    key={b}
+                    tone="proof"
+                    onDark
+                    size="md"
+                    tilt={i % 2 ? 2 : -3}
+                  >
                     Verified · {KIND_LABEL[b] ?? b}
                   </Stamp>
                 ))}
               </Stack>
             ) : (
-              <Stamp tone="outline" onDark size="md" tilt={-3}>
-                Your first stamp
-              </Stamp>
+              <PeopleScene
+                seeds={["ananya", "arjun-mentor", "meera"]}
+                badge={
+                  <Stamp tone="outline" onDark tilt={-3}>
+                    Your first stamp
+                  </Stamp>
+                }
+              />
             )
           }
         />
 
         <Grid container spacing={2.5}>
           <Grid size={{ xs: 12, lg: 5 }}>
-            <SectionCard title="Request verification" icon={ShieldCheck} sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}>
+            <SectionCard
+              title="Request verification"
+              icon={ShieldCheck}
+              sx={{ position: { lg: "sticky" }, top: { lg: 88 } }}
+            >
               <Stack spacing={2}>
                 <TextField
                   select
                   label="What to verify"
                   value={form.kind}
-                  onChange={(e) => setForm((f) => ({ ...f, kind: e.target.value as VerificationKind }))}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      kind: e.target.value as VerificationKind,
+                    }))
+                  }
                 >
                   {KINDS.map((k) => (
                     <MenuItem key={k.value} value={k.value}>
@@ -140,17 +180,23 @@ export function VerificationPage() {
                 <TextField
                   label="Subject (e.g. skill or project name)"
                   value={form.subject}
-                  onChange={(e) => setForm((f) => ({ ...f, subject: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, subject: e.target.value }))
+                  }
                 />
                 <TextField
                   label="Evidence URL (LinkedIn, certificate, repo…)"
                   value={form.evidence_url}
-                  onChange={(e) => setForm((f) => ({ ...f, evidence_url: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, evidence_url: e.target.value }))
+                  }
                 />
                 <TextField
                   label="Note (optional)"
                   value={form.note}
-                  onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, note: e.target.value }))
+                  }
                   multiline
                   rows={2}
                 />
@@ -177,24 +223,47 @@ export function VerificationPage() {
                     <Box
                       component="li"
                       key={r.id}
-                      sx={{ px: { xs: 2.5, sm: 3 }, py: 2, borderTop: i === 0 ? 0 : 1, borderColor: "divider" }}
+                      sx={{
+                        px: { xs: 2.5, sm: 3 },
+                        py: 2,
+                        borderTop: i === 0 ? 0 : 1,
+                        borderColor: "divider",
+                      }}
                     >
-                      <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1.5, flexWrap: "wrap", alignItems: "flex-start" }}>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          gap: 1.5,
+                          flexWrap: "wrap",
+                          alignItems: "flex-start",
+                        }}
+                      >
                         <Box sx={{ minWidth: 0 }}>
                           <Typography sx={{ fontWeight: 700 }}>
                             {KIND_LABEL[r.kind] ?? r.kind}
                             {r.subject ? ` · ${r.subject}` : ""}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            Sent {new Date(r.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short" })}
+                            Sent{" "}
+                            {new Date(r.created_at).toLocaleDateString(
+                              undefined,
+                              { day: "numeric", month: "short" },
+                            )}
                           </Typography>
                           {r.decision_note ? (
-                            <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{ mt: 0.5 }}
+                            >
                               {r.decision_note}
                             </Typography>
                           ) : null}
                         </Box>
-                        <Stamp tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Stamp>
+                        <Stamp tone={STATUS[r.status].tone}>
+                          {STATUS[r.status].label}
+                        </Stamp>
                       </Box>
                     </Box>
                   ))}

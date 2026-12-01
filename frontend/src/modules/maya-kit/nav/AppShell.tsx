@@ -63,6 +63,7 @@ export function AppShell({
   const marker = theme.palette.mode === "light" ? brand.proof : brand.ink;
   // The page's nav section ("Grow", "Opportunities") becomes its eyebrow.
   const section = navItems.find((item) => item.path === currentPath)?.section;
+  const lineColor = theme.palette.mode === "dark" ? brand.actionOnDark : brand.action;
 
   const navList = (
     <Box
@@ -231,14 +232,36 @@ export function AppShell({
 
       <Box
         component="main"
-        sx={{ flexGrow: 1, minWidth: 0, width: { md: `calc(100% - ${DRAWER_WIDTH}px)` }, overflowX: "clip" }}
+        sx={{
+          position: "relative",
+          flexGrow: 1,
+          minWidth: 0,
+          width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
+          overflowX: "clip",
+        }}
       >
+        {/* Background lines: a dot grid that fades out under the header, and a
+            wide arc at the foot of the page. Decorative, behind everything. */}
+        <Box
+          aria-hidden
+          sx={{
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            backgroundImage: `radial-gradient(${alpha(lineColor, 0.22)} 1.1px, transparent 1.5px)`,
+            backgroundSize: "22px 22px",
+            maskImage: "linear-gradient(to bottom, black 0, black 300px, transparent 720px)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 0, black 300px, transparent 720px)",
+          }}
+        />
+        <BridgeArcs size={560} color={lineColor} opacity={0.1} sx={{ left: -180, bottom: 0, zIndex: 0 }} />
         <Toolbar sx={{ minHeight: { xs: layout.appbar, sm: layout.appbar } }} />
-        <Box sx={{ px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 5 }, maxWidth: layout.content, mx: "auto" }}>
+        <Box sx={{ position: "relative", zIndex: 1, px: { xs: 2, sm: 4 }, py: { xs: 3, sm: 5 }, maxWidth: layout.content, mx: "auto" }}>
           <Box sx={{ position: "relative" }}>
             <BridgeArcs
               size={360}
-              color={theme.palette.mode === "dark" ? brand.actionOnDark : brand.action}
+              color={lineColor}
               opacity={0.16}
               sx={{ right: { xs: -190, sm: -30 }, top: { xs: -34, sm: -50 } }}
             />

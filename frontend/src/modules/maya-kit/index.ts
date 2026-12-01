@@ -14,6 +14,8 @@ export { ErrorBoundary } from "./components/ErrorBoundary";
 export { Field } from "./components/Field";
 export { HeroMark, HeroPanel } from "./components/HeroPanel";
 export { InitialTile } from "./components/InitialTile";
+export { PeopleScene } from "./components/PeopleScene";
+export type { PeopleSceneProps } from "./components/PeopleScene";
 export type { InitialTileProps } from "./components/InitialTile";
 export type { HeroPanelProps, HeroStat } from "./components/HeroPanel";
 export { SectionCard } from "./components/SectionCard";

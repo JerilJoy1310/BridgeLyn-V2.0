@@ -4,13 +4,13 @@ import { Brain, ListChecks } from "lucide-react";
 import { DashboardShell } from "@bridgelyn/auth";
 import {
   Alert,
-  AvatarStack,
   Box,
   Button,
   Card,
   CardContent,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   LinearProgress,
   MuiButton,
   SectionCard,
@@ -31,15 +31,24 @@ import {
 function ResultView({ result }: { result: AssessmentResult }) {
   const scores = result.scores!;
   return (
-    <SectionCard title="Your Big Five profile" subtitle="Scores from 0 to 100 on each trait." icon={Brain}>
+    <SectionCard
+      title="Your Big Five profile"
+      subtitle="Scores from 0 to 100 on each trait."
+      icon={Brain}
+    >
       <Stack spacing={2.25}>
         {(Object.keys(scores) as (keyof typeof scores)[]).map((k) => (
           <Box key={k}>
-            <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+            <Box
+              sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+            >
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {result.labels[k] ?? k}
               </Typography>
-              <Typography variant="body2" sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
+              <Typography
+                variant="body2"
+                sx={{ fontWeight: 700, fontVariantNumeric: "tabular-nums" }}
+              >
                 {scores[k]}
               </Typography>
             </Box>
@@ -124,7 +133,10 @@ export function AssessmentPage() {
             stats={[
               { label: "Questions", value: 20 },
               { label: "Minutes", value: "~3" },
-              { label: "Status", value: result === null ? null : done ? "Done" : "Not taken" },
+              {
+                label: "Status",
+                value: result === null ? null : done ? "Done" : "Not taken",
+              },
             ]}
             loading={result === null}
             actions={
@@ -133,13 +145,16 @@ export function AssessmentPage() {
               </MuiButton>
             }
             aside={
-              done ? (
-                <Stamp tone="ai" onDark size="md" tilt={-4}>
-                  Assessed · Big Five
-                </Stamp>
-              ) : (
-                <AvatarStack seeds={["meera", "arjun", "zoya"]} size={56} />
-              )
+              <PeopleScene
+                seeds={["meera", "arjun", "zoya", "kabir"]}
+                badge={
+                  done ? (
+                    <Stamp tone="ai" onDark tilt={-4}>
+                      Assessed · Big Five
+                    </Stamp>
+                  ) : undefined
+                }
+              />
             }
           />
         ) : null}
@@ -149,7 +164,12 @@ export function AssessmentPage() {
         {taking ? (
           <>
             <Card sx={{ position: "sticky", top: 72, zIndex: 1 }}>
-              <CardContent sx={{ p: { xs: 2, sm: 2.5 }, "&:last-child": { pb: { xs: 2, sm: 2.5 } } }}>
+              <CardContent
+                sx={{
+                  p: { xs: 2, sm: 2.5 },
+                  "&:last-child": { pb: { xs: 2, sm: 2.5 } },
+                }}
+              >
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
                   <ListChecks size={18} aria-hidden />
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -167,7 +187,14 @@ export function AssessmentPage() {
             {items.map((item, idx) => (
               <Card key={item.id}>
                 <CardContent sx={{ p: { xs: 2.5, sm: 3 } }}>
-                  <Box sx={{ display: "flex", gap: 1.5, alignItems: "flex-start", mb: 1.75 }}>
+                  <Box
+                    sx={{
+                      display: "flex",
+                      gap: 1.5,
+                      alignItems: "flex-start",
+                      mb: 1.75,
+                    }}
+                  >
                     <Box
                       aria-hidden
                       sx={{
@@ -180,24 +207,46 @@ export function AssessmentPage() {
                         justifyContent: "center",
                         fontSize: 13,
                         fontWeight: 800,
-                        bgcolor: answers[item.id] ? "primary.main" : "action.selected",
-                        color: answers[item.id] ? "primary.contrastText" : "primary.main",
+                        bgcolor: answers[item.id]
+                          ? "primary.main"
+                          : "action.selected",
+                        color: answers[item.id]
+                          ? "primary.contrastText"
+                          : "primary.main",
                       }}
                     >
                       {idx + 1}
                     </Box>
-                    <Typography sx={{ fontWeight: 500, pt: 0.25 }}>{item.text}</Typography>
+                    <Typography sx={{ fontWeight: 500, pt: 0.25 }}>
+                      {item.text}
+                    </Typography>
                   </Box>
                   <ToggleButtonGroup
                     exclusive
                     size="small"
                     value={answers[item.id] ?? null}
-                    onChange={(_e, v) => v && setAnswers((a) => ({ ...a, [item.id]: v }))}
+                    onChange={(_e, v) =>
+                      v && setAnswers((a) => ({ ...a, [item.id]: v }))
+                    }
                     aria-label={`Answer to statement ${idx + 1}`}
-                    sx={{ flexWrap: "wrap", gap: 0.75, "& .MuiToggleButtonGroup-grouped": { borderRadius: "999px !important", border: 1, borderColor: "divider", minHeight: 40, px: 1.75 } }}
+                    sx={{
+                      flexWrap: "wrap",
+                      gap: 0.75,
+                      "& .MuiToggleButtonGroup-grouped": {
+                        borderRadius: "999px !important",
+                        border: 1,
+                        borderColor: "divider",
+                        minHeight: 40,
+                        px: 1.75,
+                      },
+                    }}
                   >
                     {LIKERT.map((l) => (
-                      <ToggleButton key={l.value} value={l.value} sx={{ textTransform: "none" }}>
+                      <ToggleButton
+                        key={l.value}
+                        value={l.value}
+                        sx={{ textTransform: "none" }}
+                      >
                         {l.label}
                       </ToggleButton>
                     ))}
@@ -207,10 +256,18 @@ export function AssessmentPage() {
             ))}
             {error ? <Alert severity="error">{error}</Alert> : null}
             <Box sx={{ display: "flex", gap: 1.25, flexWrap: "wrap" }}>
-              <Button fullWidth={false} loading={busy} onClick={() => void submit()}>
+              <Button
+                fullWidth={false}
+                loading={busy}
+                onClick={() => void submit()}
+              >
                 See my results
               </Button>
-              <Button variant="secondary" fullWidth={false} onClick={() => setTaking(false)}>
+              <Button
+                variant="secondary"
+                fullWidth={false}
+                onClick={() => setTaking(false)}
+              >
                 Cancel
               </Button>
             </Box>

@@ -12,6 +12,7 @@ import {
   EmptyState,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   InitialTile,
   MuiButton,
   Stack,
@@ -29,7 +30,11 @@ const TYPE_LABEL: Record<string, string> = {
   contract: "Contract",
 };
 
-const MODE_LABEL: Record<string, string> = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
+const MODE_LABEL: Record<string, string> = {
+  remote: "Remote",
+  hybrid: "Hybrid",
+  onsite: "On-site",
+};
 
 export function JobsBoardPage() {
   const [jobs, setJobs] = useState<Job[] | null>(null);
@@ -67,17 +72,23 @@ export function JobsBoardPage() {
     } catch (err) {
       const detail =
         err && typeof err === "object" && "response" in err
-          ? ((err as { response?: { data?: { detail?: string } } }).response?.data?.detail ??
+          ? ((err as { response?: { data?: { detail?: string } } }).response
+              ?.data?.detail ??
             "We couldn't send your application. Try again in a moment.")
           : "We couldn't send your application. Try again in a moment.";
       setError(detail);
     }
   };
 
-  const shortlisted = mine?.filter((a) => a.status === "shortlisted" || a.status === "hired").length ?? null;
+  const shortlisted =
+    mine?.filter((a) => a.status === "shortlisted" || a.status === "hired")
+      .length ?? null;
 
   return (
-    <DashboardShell title="Jobs board" description="Browse open roles and apply with one click.">
+    <DashboardShell
+      title="Jobs board"
+      description="Browse open roles and apply with one click."
+    >
       <Stack spacing={2.5}>
         <HeroPanel
           eyebrow="Open roles"
@@ -94,14 +105,14 @@ export function JobsBoardPage() {
           ]}
           loading={jobs === null || mine === null}
           aside={
-            <Stack spacing={1} sx={{ alignItems: "flex-end" }}>
-              <Stamp tone="proof" onDark size="md" tilt={-3}>
-                Verified skills
-              </Stamp>
-              <Stamp tone="outline" onDark size="md" tilt={2}>
-                ATS-ready résumé
-              </Stamp>
-            </Stack>
+            <PeopleScene
+              seeds={["vikram-recruiter", "ananya", "rahul", "neha"]}
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  Verified skills
+                </Stamp>
+              }
+            />
           }
         />
 
@@ -112,7 +123,13 @@ export function JobsBoardPage() {
               e.preventDefault();
               void load(skill.trim());
             }}
-            sx={{ display: "flex", gap: 1.25, alignItems: "center", p: { xs: 2, sm: 2.5 }, "&:last-child": { pb: { xs: 2, sm: 2.5 } } }}
+            sx={{
+              display: "flex",
+              gap: 1.25,
+              alignItems: "center",
+              p: { xs: 2, sm: 2.5 },
+              "&:last-child": { pb: { xs: 2, sm: 2.5 } },
+            }}
           >
             <TextField
               label="Filter by skill"
@@ -122,7 +139,12 @@ export function JobsBoardPage() {
               fullWidth
               size="small"
             />
-            <MuiButton type="submit" variant="contained" startIcon={<Search size={16} aria-hidden />} sx={{ flexShrink: 0 }}>
+            <MuiButton
+              type="submit"
+              variant="contained"
+              startIcon={<Search size={16} aria-hidden />}
+              sx={{ flexShrink: 0 }}
+            >
               Filter
             </MuiButton>
           </CardContent>
@@ -137,35 +159,100 @@ export function JobsBoardPage() {
                 <Box sx={{ display: "flex", gap: 2, alignItems: "flex-start" }}>
                   <InitialTile name={job.company_name} size={48} />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1.5, flexWrap: "wrap" }}>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: 1.5,
+                        flexWrap: "wrap",
+                      }}
+                    >
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography component="h2" sx={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.01em" }}>
+                        <Typography
+                          component="h2"
+                          sx={{
+                            fontSize: 18,
+                            fontWeight: 700,
+                            letterSpacing: "-0.01em",
+                          }}
+                        >
                           {job.title}
                         </Typography>
-                        <Typography variant="body2" color="text.secondary" sx={{ display: "flex", flexWrap: "wrap", gap: 1, alignItems: "center", mt: 0.25 }}>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 1,
+                            alignItems: "center",
+                            mt: 0.25,
+                          }}
+                        >
                           <span>{job.company_name}</span>
                           {job.location ? (
-                            <Box component="span" sx={{ display: "inline-flex", alignItems: "center", gap: 0.4 }}>
+                            <Box
+                              component="span"
+                              sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: 0.4,
+                              }}
+                            >
                               <MapPin size={13} aria-hidden /> {job.location}
                             </Box>
                           ) : null}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: "flex", gap: 0.75, flexWrap: "wrap", alignItems: "flex-start" }}>
-                        <Chip size="small" color="primary" label={TYPE_LABEL[job.employment_type] ?? job.employment_type} />
-                        <Chip size="small" variant="outlined" label={MODE_LABEL[job.work_mode] ?? job.work_mode} />
+                      <Box
+                        sx={{
+                          display: "flex",
+                          gap: 0.75,
+                          flexWrap: "wrap",
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        <Chip
+                          size="small"
+                          color="primary"
+                          label={
+                            TYPE_LABEL[job.employment_type] ??
+                            job.employment_type
+                          }
+                        />
+                        <Chip
+                          size="small"
+                          variant="outlined"
+                          label={MODE_LABEL[job.work_mode] ?? job.work_mode}
+                        />
                       </Box>
                     </Box>
 
                     {job.description ? (
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 1.25 }}>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: 1.25 }}
+                      >
                         {job.description}
                       </Typography>
                     ) : null}
                     {job.skills.length > 0 ? (
-                      <Box sx={{ mt: 1.5, display: "flex", flexWrap: "wrap", gap: 0.75 }}>
+                      <Box
+                        sx={{
+                          mt: 1.5,
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 0.75,
+                        }}
+                      >
                         {job.skills.map((s) => (
-                          <Chip key={s} size="small" variant="outlined" label={s} />
+                          <Chip
+                            key={s}
+                            size="small"
+                            variant="outlined"
+                            label={s}
+                          />
                         ))}
                       </Box>
                     ) : null}
@@ -182,11 +269,20 @@ export function JobsBoardPage() {
                             multiline
                             rows={2}
                           />
-                          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-                            <Button fullWidth={false} onClick={() => void apply(job.id)}>
+                          <Box
+                            sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}
+                          >
+                            <Button
+                              fullWidth={false}
+                              onClick={() => void apply(job.id)}
+                            >
                               Send application
                             </Button>
-                            <Button variant="text" fullWidth={false} onClick={() => setOpenApply(null)}>
+                            <Button
+                              variant="text"
+                              fullWidth={false}
+                              onClick={() => setOpenApply(null)}
+                            >
                               Cancel
                             </Button>
                           </Box>
@@ -213,7 +309,11 @@ export function JobsBoardPage() {
             <Card>
               <EmptyState
                 icon={Briefcase}
-                title={skill.trim() ? "No roles match that skill" : "No open roles right now"}
+                title={
+                  skill.trim()
+                    ? "No roles match that skill"
+                    : "No open roles right now"
+                }
                 description={
                   skill.trim()
                     ? "Try a broader skill, or clear the filter to see every open role."

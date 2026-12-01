@@ -11,6 +11,7 @@ import {
   EmptyState,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   MenuItem,
   MuiButton,
   SectionCard,
@@ -122,6 +123,16 @@ export function SupportPage() {
             },
           ]}
           loading={tickets === null}
+          aside={
+            <PeopleScene
+              seeds={["asha-support", "ananya", "ravi-support"]}
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  A person replies
+                </Stamp>
+              }
+            />
+          }
           actions={
             <MuiButton variant="proof" onClick={() => setShowForm((s) => !s)}>
               {showForm ? "Close the form" : "New request"}

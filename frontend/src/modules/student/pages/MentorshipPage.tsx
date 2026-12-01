@@ -4,7 +4,6 @@ import { CalendarClock, CalendarDays, Star, Users } from "lucide-react";
 import { DashboardShell } from "@bridgelyn/auth";
 import {
   Alert,
-  AvatarStack,
   Box,
   Button,
   Card,
@@ -14,6 +13,7 @@ import {
   Grid,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   Link,
   MenuItem,
   PersonAvatar,
@@ -113,13 +113,16 @@ export function MentorshipPage() {
           ]}
           loading={mentors === null}
           aside={
-            <AvatarStack
-              seeds={(mentors && mentors.length > 0
-                ? mentors.map((m) => m.full_name || m.id)
-                : ["arjun", "meera", "kabir"]
-              ).slice(0, 4)}
-              size={56}
-              label="Mentors on Bridgelyn"
+            <PeopleScene
+              seeds={(mentors && mentors.length > 0 ? mentors.map((m) => m.full_name || m.id) : ["arjun", "meera", "kabir"])
+                .slice(0, 3)
+                .concat(["ananya", "rahul"])}
+              label="Mentors and students on Bridgelyn"
+              badge={
+                <Stamp tone="proof" onDark tilt={-3}>
+                  Verified mentors
+                </Stamp>
+              }
             />
           }
         />

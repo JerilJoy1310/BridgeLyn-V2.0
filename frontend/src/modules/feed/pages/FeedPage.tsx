@@ -3,7 +3,6 @@ import { Heart, MessagesSquare, Repeat2 } from "lucide-react";
 
 import { DashboardShell, useAppSelector } from "@bridgelyn/auth";
 import {
-  AvatarStack,
   Box,
   Button,
   Card,
@@ -11,6 +10,7 @@ import {
   EmptyState,
   HeroMark,
   HeroPanel,
+  PeopleScene,
   IconButton,
   PersonAvatar,
   Stack,
@@ -91,18 +91,10 @@ export function FeedPage() {
           }
           description="Wins, questions and shout-outs from students, mentors and recruiters. Posting and helping others earns XP."
           aside={
-            <AvatarStack
-              seeds={Array.from(
-                new Set(
-                  (posts ?? []).map((p) => p.author_name).filter(Boolean),
-                ),
-              )
-                .slice(0, 4)
-                .concat(
-                  posts && posts.length > 0 ? [] : ["ananya", "kabir", "meera"],
-                )
-                .slice(0, 4)}
-              size={56}
+            <PeopleScene
+              seeds={Array.from(new Set((posts ?? []).map((p) => p.author_name).filter(Boolean)))
+                .concat(["ananya", "kabir", "meera", "arjun", "zoya"])
+                .slice(0, 5)}
               label="People posting on Bridgelyn"
             />
           }
