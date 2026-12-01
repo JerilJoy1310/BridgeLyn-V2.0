@@ -119,11 +119,15 @@ docker compose --env-file ../../.env --profile gateway up -d --build
 
 The default dev inner-loop is unchanged: `manage.py runserver` on the host.
 
-## Design language (ADR-025) — in progress on `design/proof`
+## Design language (ADR-025, ADR-028)
 
 - ✅ Role-named tokens + Evergreen palette, Plus Jakarta Sans, self-hosted fonts
 - ✅ Talent Passport components + illustrated faces; student dashboard on real data
-- ⏳ Roll the passport/faces through mentor, recruiter and admin dashboards
+- ✅ One page anatomy on every student, mentor, recruiter and admin page: arc-lined
+  backdrop, deep hero with line-drawn people, section cards, illustrated empty
+  states (ADR-028, Session 38)
+- ✅ Home: light passport hero + cartoon road map of the student journey
+- ✅ Logo: through-arch bridge mark and lockups
 - ⏳ Brand favicon (needs founder approval) and design-system artifact sync
 
 ## Open items / tech debt
