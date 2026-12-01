@@ -899,6 +899,9 @@ old entry — that's the whole point of an append-only log.
 - Stats never invent numbers; a count taken from a 20-item page shows "20+".
 - The home page explains the student journey as a cartoon road map
   (`StudentRoad`): six stops, XP coins, faces and stamps.
+- Marketing sections carry the same lines: `Backdrop` (dot grid, bridge arcs,
+  sparks) behind every home section and the footer, and line-drawn people in
+  the art (the hero's cartoon bridge, face tallies, a crowd).
 
 **Rationale:** The founder asked for the Evergreen look on every page, "with
 background lines", and line-drawn caricature people inside the student, mentor,

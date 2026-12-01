@@ -1,6 +1,12 @@
 import { animate, motion, useInView, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useRef } from "react";
 
+import { PersonAvatar } from "@bridgelyn/maya-kit";
+
+import { Backdrop } from "./Backdrop";
+
+const CROWD = Array.from({ length: 18 }, (_, i) => `crowd-${i + 1}`);
+
 const goals = [
   { value: 50_000, label: "students building their future", accent: "text-bridgeproof" },
   { value: 5_000, label: "organisations hiring top talent", accent: "text-bridgeaction-300" },
@@ -10,10 +16,8 @@ const goals = [
 
 export function ImpactNumbers() {
   return (
-    <section
-      className="relative overflow-hidden px-5 py-24 text-white sm:px-6 sm:py-32"
-      style={{ backgroundColor: "#0F2D21" }}
-    >
+    <section className="relative isolate overflow-hidden bg-bridgedeep px-5 py-24 text-white sm:px-6 sm:py-32">
+      <Backdrop tone="dark" arcs="bottom-right" sparks />
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(94,227,155,0.14),transparent_55%)]"
@@ -31,6 +35,18 @@ export function ImpactNumbers() {
           {goals.map((g) => (
             <Stat key={g.label} value={g.value} label={g.label} accent={g.accent} />
           ))}
+        </div>
+
+        {/* The crowd it's built for: line-drawn students drifting past. */}
+        <div
+          aria-hidden
+          className="mt-16 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
+        >
+          <div className="flex w-max gap-3 motion-safe:animate-marquee">
+            {[...CROWD, ...CROWD].map((seed, i) => (
+              <PersonAvatar key={`${seed}-${i}`} seed={seed} size={56} ring />
+            ))}
+          </div>
         </div>
       </div>
     </section>

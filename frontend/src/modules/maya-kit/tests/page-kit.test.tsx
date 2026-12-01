@@ -9,6 +9,7 @@ import { Inbox } from "lucide-react";
 
 import {
   EmptyState,
+  SvgAvatar,
   firstName,
   HeroMark,
   HeroPanel,
@@ -142,3 +143,17 @@ describe("firstName", () => {
     expect(firstName(null)).toBeUndefined();
   });
 });
+
+describe("SvgAvatar", () => {
+  it("draws a ringed face inside an SVG, clipped to its circle", async () => {
+    const { container } = render(
+      <svg viewBox="0 0 100 100">
+        <SvgAvatar seed="bl-20" cx={50} cy={50} r={20} tone="proof" />
+      </svg>,
+    );
+    const clip = container.querySelector("clipPath");
+    expect(clip?.id).toMatch(/^avatar-/);
+    await waitFor(() => expect(container.querySelector("image")).toHaveAttribute("clip-path", `url(#${clip?.id})`));
+  });
+});
+

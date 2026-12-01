@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 
 import Box from "@mui/material/Box";
 
@@ -129,3 +129,47 @@ export function AvatarStack({ seeds, size = 36, label }: AvatarStackProps) {
     </Box>
   );
 }
+
+export interface SvgAvatarProps {
+  seed: string;
+  /** Centre and radius in the parent SVG's own units, so the face scales with the drawing. */
+  cx: number;
+  cy: number;
+  r: number;
+  tone?: AvatarTone;
+  /** Outline colour; defaults to ink. */
+  ring?: string;
+  ringWidth?: number;
+}
+
+/**
+ * The same illustrated face as `PersonAvatar`, drawn inside an SVG (a bridge
+ * scene, a road) so it scales with the illustration around it. Decorative.
+ */
+export function SvgAvatar({ seed, cx, cy, r, tone = "auto", ring = brand.ink, ringWidth = 3 }: SvgAvatarProps) {
+  const bg = tone === "auto" ? Object.values(TONES)[hash(seed) % 4] : TONES[tone];
+  const [uri, setUri] = useState<string | null>(null);
+  const clip = `avatar-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+  useEffect(() => {
+    let live = true;
+    void loadDrawer().then((draw) => {
+      if (live) setUri(draw(seed, bg));
+    });
+    return () => {
+      live = false;
+    };
+  }, [seed, bg]);
+
+  return (
+    <g aria-hidden>
+      <clipPath id={clip}>
+        <circle cx={cx} cy={cy} r={r} />
+      </clipPath>
+      <circle cx={cx} cy={cy} r={r} fill={bg} />
+      {uri ? <image href={uri} x={cx - r} y={cy - r} width={r * 2} height={r * 2} clipPath={`url(#${clip})`} /> : null}
+      <circle cx={cx} cy={cy} r={r} fill="none" stroke={ring} strokeWidth={ringWidth} />
+    </g>
+  );
+}
+
