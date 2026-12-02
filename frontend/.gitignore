@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Practice lab runtimes, copied from node_modules by scripts/copy-lab-runtimes.mjs
+public/lab/pyodide/
+public/lab/sqljs/

@@ -87,6 +87,10 @@ export function resourceKind(t: TFunction, kind: Resource["kind"]): string {
       return t("Paper");
     case "tool":
       return t("Tool");
+    case "interactive":
+      return t("Interactive");
+    case "tutorial":
+      return t("Tutorial");
     case "bridgelyn":
       return t("Practice on Bridgelyn");
     default:

@@ -4,7 +4,7 @@ PATH = {
     "slug": "backend-engineer",
     "title": "Backend Engineer",
     "track": "Backend Engineer",
-    "role_keywords": ["backend", "back-end", "software engineer", "software developer", "full stack", "full-stack", "sde", "developer", "python", "java"],
+    "role_keywords": ["backend", "back-end", "software engineer", "software developer", "full stack", "full-stack", "fullstack", "sde", "developer", "python", "java"],
     "level": "beginner",
     "hours": 24,
     "summary": "Build the server side of real products: speak HTTP, design clean APIs, store data safely, and ship code with tests and containers.",

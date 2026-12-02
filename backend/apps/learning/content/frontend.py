@@ -4,7 +4,7 @@ PATH = {
     "slug": "frontend-developer",
     "title": "Frontend Developer",
     "track": "Frontend Developer",
-    "role_keywords": ["frontend", "front-end", "front end", "ui", "web developer", "react", "full stack", "full-stack", "javascript"],
+    "role_keywords": ["frontend", "front-end", "front end", "ui", "web developer", "react", "full stack", "full-stack", "fullstack", "javascript"],
     "level": "beginner",
     "hours": 24,
     "summary": "Build interfaces people can actually use: semantic HTML, responsive layouts, modern JavaScript and React — accessible from the first line.",

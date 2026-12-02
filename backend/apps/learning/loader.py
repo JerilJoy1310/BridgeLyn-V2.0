@@ -14,6 +14,21 @@ from django.db import connection, transaction
 logger = logging.getLogger(__name__)
 
 
+def _placed(options: list[str], answer: int, key: str) -> tuple[list[str], int]:
+    """Move the right answer to a stable, evenly spread position.
+
+    Authors tend to write the right answer second, and a learner shouldn't be
+    able to pass a check by always picking the same option. The position comes
+    from a hash of the question's key, so it never changes between reloads (and
+    cached translations, keyed on the lesson text, stay valid).
+    """
+    import hashlib
+
+    target = int(hashlib.sha256(key.encode()).hexdigest(), 16) % len(options)
+    rest = [option for i, option in enumerate(options) if i != answer]
+    return [*rest[:target], options[answer], *rest[target:]], target
+
+
 def _unique(items):
     seen: dict[str, str] = {}
     for item in items:
@@ -82,14 +97,17 @@ def load_library(paths: list[dict] | None = None) -> dict[str, int]:
                 )
                 counts["concepts"] += 1
                 for q_order, qspec in enumerate(cspec["questions"], start=1):
+                    options, answer = _placed(
+                        qspec["options"], qspec["answer"], f"{cspec['slug']}:{q_order}"
+                    )
                     QuizQuestion.objects.update_or_create(
                         concept=concept,
                         order=q_order,
                         defaults={
                             "level": qspec["level"],
                             "prompt": qspec["prompt"],
-                            "options": qspec["options"],
-                            "answer": qspec["answer"],
+                            "options": options,
+                            "answer": answer,
                             "explanation": qspec["explanation"],
                         },
                     )

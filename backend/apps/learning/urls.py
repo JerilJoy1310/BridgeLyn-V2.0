@@ -23,4 +23,12 @@ urlpatterns = [
         views.ProjectReviewView.as_view(),
         name="project-review",
     ),
+    path("lab/", views.LabView.as_view(), name="lab"),
+    path("lab/<slug:slug>/complete/", views.LabCompleteView.as_view(), name="lab-complete"),
+    path("certificates/", views.CertificateListView.as_view(), name="certificates"),
+    path(
+        "certificates/<str:code>/",
+        views.CertificateVerifyView.as_view(),
+        name="certificate",
+    ),
 ]

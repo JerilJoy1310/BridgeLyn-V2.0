@@ -1,6 +1,17 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, BookOpenCheck, CalendarCheck, Compass, Layers, PlayCircle, Repeat2, Route as RouteIcon } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  Award,
+  BookOpenCheck,
+  CalendarCheck,
+  Compass,
+  Layers,
+  PlayCircle,
+  Repeat2,
+  Route as RouteIcon,
+  SquareTerminal,
+} from "lucide-react";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 
 import { DashboardShell } from "@bridgelyn/auth";
 import {
@@ -12,6 +23,7 @@ import {
   Grid,
   HeroMark,
   HeroPanel,
+  Link,
   MuiButton,
   PeopleScene,
   SectionCard,
@@ -238,6 +250,42 @@ export function LearnPage() {
           <Grid size={{ xs: 12, lg: 4 }}>
             <Stack spacing={2.5}>
               {home ? <ReadinessCard readiness={home.readiness} /> : <Skeleton variant="rounded" height={240} />}
+
+              <SectionCard title={t("Practice lab")} icon={SquareTerminal}>
+                <Stack spacing={1.5}>
+                  <Typography variant="body2" color="text.secondary">
+                    {t("Python and SQL exercises that run right here, with instant checks.")}
+                  </Typography>
+                  <MuiButton
+                    variant="outlined"
+                    color="inherit"
+                    component={RouterLink}
+                    to="/learn/lab"
+                    endIcon={<ArrowRight size={16} />}
+                    sx={{ minHeight: 44, alignSelf: "flex-start" }}
+                  >
+                    {t("Open the lab")}
+                  </MuiButton>
+                </Stack>
+              </SectionCard>
+
+              {home && home.certificates.length ? (
+                <SectionCard title={t("Your certificates")} icon={Award}>
+                  <Box component="ul" sx={{ m: 0, p: 0, listStyle: "none", display: "grid", gap: 0.5 }}>
+                    {home.certificates.map((certificate) => (
+                      <li key={certificate.code}>
+                        <Link
+                          component={RouterLink}
+                          to={`/certificates/${certificate.code}`}
+                          sx={{ display: "inline-flex", alignItems: "center", gap: 0.75, minHeight: 44, fontWeight: 700 }}
+                        >
+                          <Award size={16} aria-hidden /> {certificate.path.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </Box>
+                </SectionCard>
+              ) : null}
 
               <SectionCard
                 title={t("This week")}

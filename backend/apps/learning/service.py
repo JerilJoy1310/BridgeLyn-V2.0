@@ -14,17 +14,19 @@ import re
 from dataclasses import dataclass, field
 from datetime import timedelta
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import F, Sum
 from django.utils import timezone
 
 from .models import (
     Audience,
+    Certificate,
     Challenge,
     ChallengeSubmission,
     Concept,
     ConceptProgress,
     Enrollment,
+    LabCompletion,
     LearningPath,
     QuizAttempt,
     QuizQuestion,
@@ -37,6 +39,7 @@ PASS_MARK = 70
 XP_CONCEPT = 20
 XP_CHALLENGE = 50
 XP_PATH = 100
+XP_LAB = 10
 
 EVIDENCE_WEIGHTS = {"verified": 100, "assessed": 85, "document": 70, "self": 40}
 EVIDENCE_LABELS = {
@@ -71,13 +74,24 @@ def target_roles(user) -> list[str]:
     return [r for r in (profile.target_roles if profile else []) if isinstance(r, str) and r.strip()]
 
 
+def _mentions(role: str, keyword: str) -> bool:
+    """Whether a role names a keyword as a whole word, plurals and -er forms allowed.
+
+    'java' matches 'Java developer' but not 'JavaScript developer'; 'ai' matches
+    'AI engineer' but not 'maintenance'; 'ethical hack' matches 'ethical hacker'.
+    """
+    return bool(
+        re.search(rf"(?<![a-z0-9]){re.escape(keyword)}(?:s|es|er|ers|ing)?(?![a-z0-9])", role)
+    )
+
+
 def path_matches_roles(path: LearningPath, roles: list[str]) -> list[str]:
     """The roles (as the learner wrote them) that this path prepares for."""
     matched = []
     track = path.track.lower()
     for role in roles:
-        r = role.lower()
-        if track in r or r in track or any(k and k in r for k in path.role_keywords):
+        r = role.lower().strip()
+        if _mentions(r, track) or _mentions(track, r) or any(k and _mentions(r, k) for k in path.role_keywords):
             matched.append(role)
     return matched
 
@@ -358,6 +372,7 @@ def _check_path_complete(user, path: LearningPath) -> int:
         updated = Enrollment.objects.filter(
             user=user, path=path, completed_at__isnull=True
         ).update(completed_at=timezone.now())
+        issue_certificate(user, path)
         if updated:
             _, created = award_xp(
                 user_id=user.id,
@@ -829,3 +844,133 @@ def review_submission(reviewer, submission_id, *, approve: bool, feedback: str) 
         event_id=event,
     )
     return submission
+
+
+# ----- Practice lab (ADR-031) ---------------------------------------------------------
+
+
+def lab_payload(user) -> dict:
+    """The exercises, the SQL seed and which exercises this learner has solved."""
+    from .content.lab import EXERCISES, SEED_SQL, public_exercise
+
+    slugs = {exercise["slug"] for exercise in EXERCISES}
+    concept_titles = dict(
+        _concepts_for(user)
+        .filter(slug__in=[exercise["concept"] for exercise in EXERCISES])
+        .values_list("slug", "title")
+    )
+    done = LabCompletion.objects.filter(user=user, exercise__in=slugs).values_list("exercise", flat=True)
+    return {
+        "seed": SEED_SQL,
+        "exercises": [public_exercise(exercise, concept_titles) for exercise in EXERCISES],
+        "completed": sorted(done),
+    }
+
+
+def _concepts_for(user):
+    return Concept.objects.filter(module__path__in=visible_paths(user))
+
+
+@transaction.atomic
+def complete_lab_exercise(user, slug: str) -> int:
+    """Record a solved exercise once; returns the XP awarded (0 on repeats)."""
+    from apps.gamification.service import award_xp
+
+    from .content.lab import BY_SLUG
+
+    exercise = BY_SLUG.get(slug)
+    if exercise is None:
+        raise LearningError("That exercise doesn't exist.")
+    _, created = LabCompletion.objects.get_or_create(user=user, exercise=slug)
+    if not created:
+        return 0
+    _touch_study_day(user, minutes=5)
+    _, awarded = award_xp(
+        user_id=user.id,
+        points=XP_LAB,
+        reason=f"Lab: {exercise['title']}"[:64],
+        event_id=f"learn:lab:{slug}",
+    )
+    return XP_LAB if awarded else 0
+
+
+# ----- Certificates (ADR-031) -----------------------------------------------------------
+
+CERTIFICATE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O or 1/I to misread
+
+
+def _certificate_code() -> str:
+    import secrets
+
+    return "".join(secrets.choice(CERTIFICATE_ALPHABET) for _ in range(10))
+
+
+def issue_certificate(user, path: LearningPath) -> Certificate | None:
+    """The learner's certificate for a path, issued once every lesson check is passed.
+
+    Returns None until then. Safe to call repeatedly: a certificate issued before
+    the learner added their name picks the name up later.
+    """
+    from apps.notifications.service import create_notification
+
+    existing = Certificate.objects.filter(user=user, path=path).first()
+    name = (getattr(user, "full_name", "") or "").strip()[:150]
+    if existing is not None:
+        if not existing.holder_name and name:
+            existing.holder_name = name
+            existing.save(update_fields=["holder_name"])
+        return existing
+
+    summary = path_progress(user, path)
+    if not summary["total"] or summary["completed"] < summary["total"]:
+        return None
+
+    certificate = None
+    for _ in range(5):
+        try:
+            with transaction.atomic():
+                certificate = Certificate.objects.create(
+                    user=user,
+                    path=path,
+                    code=_certificate_code(),
+                    holder_name=name,
+                    path_title=path.title[:200],
+                    skills=list(path.skills)[:24],
+                )
+            break
+        except IntegrityError:
+            # Another request issued it first, or (very rarely) the code clashed.
+            existing = Certificate.objects.filter(user=user, path=path).first()
+            if existing is not None:
+                return existing
+    if certificate is None:
+        return None
+    create_notification(
+        recipient_id=user.id,
+        kind="learn.certificate_issued",
+        title=f"You earned a certificate: {path.title}"[:200],
+        data={"code": certificate.code, "path": path.slug},
+        event_id=f"learn:certificate:{path.id}",
+    )
+    return certificate
+
+
+def certificate_payload(certificate: Certificate) -> dict:
+    """What a certificate shows, to its holder or to anyone verifying it."""
+    challenges = Challenge.objects.filter(module__path_id=certificate.path_id)
+    approved = ChallengeSubmission.objects.filter(
+        user_id=certificate.user_id, challenge__in=challenges, status=ReviewStatus.APPROVED
+    ).count()
+    return {
+        "code": certificate.code,
+        "holder_name": certificate.holder_name,
+        "path": {
+            "slug": certificate.path.slug,
+            "title": certificate.path_title,
+            "hours": certificate.path.hours,
+            "level": certificate.path.level,
+        },
+        "skills": certificate.skills,
+        "projects": {"approved": approved, "total": challenges.count()},
+        "issued_at": certificate.issued_at,
+    }

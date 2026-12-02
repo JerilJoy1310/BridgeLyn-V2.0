@@ -48,6 +48,23 @@ SCALER_PY = src("Python developer salary in India 2026 (Scaler, AmbitionBox data
 JOBRISE = src("Salary benchmarks for tech jobs in India 2026 (JobRise, February 2026)", "https://jobrise.io/en/blog/salary-benchmarks-india-2026/")
 LEVELS_SA = src("Solution architect salary in India (Levels.fyi, March 2026)", "https://www.levels.fyi/t/solution-architect/locations/india")
 FUTURENSE_SEC = src("Cybersecurity analyst salary in India 2026 (Futurense, August 2026)", "https://futurense.com/blog/cybersecurity-analyst-salary-in-india")
+SCALER_JAVA = src("Java developer salary in India 2026 (Scaler)", "https://www.scaler.com/topics/java-developer-salary-in-india/")
+SECONDTALENT_NODE = src("Node.js developer rate card, India (Second Talent, September 2026)", "https://www.secondtalent.com/developer-rate-card/nodejs-developer-india/")
+FLEXIPLE_NODE = src("Node.js developer salaries in India (Flexiple, August 2026)", "https://flexiple.com/salary/nodejs")
+GLASSDOOR_SQL = src("SQL database developer salaries (Glassdoor India, 2026)", "https://www.glassdoor.co.in/Salaries/india-sql-database-developer-salary-SRCH_IL.0,5_KO6,28_IP2.htm")
+GLASSDOOR_DBA = src("Database administrator salaries (Glassdoor India, July 2026)", "https://www.glassdoor.co.in/Salaries/sql-server-database-administrator-salary-SRCH_KO0,33.htm")
+JOBRISE_AWS = src("AWS cloud engineer salary in India (JobRise, 2026)", "https://jobrise.io/hi/blog/aws-cloud-engineer-india-salary/")
+INSTAHYRE_CLOUD = src("Cloud engineer salary in India 2026 (Instahyre)", "https://resources.instahyre.com/blog/cloud-engineer-salary-in-india/")
+INSTAHYRE_MOBILE = src("Mobile developer salary in India 2026 (Instahyre)", "https://resources.instahyre.com/blog/mobile-developer-salary-in-india/")
+FLEXIPLE_FLUTTER = src("Flutter developer salaries in India (Flexiple)", "https://flexiple.com/salary/flutter")
+INSTAHYRE_QA = src("QA and SDET engineer salary in India 2026 (Instahyre)", "https://resources.instahyre.com/blog/qa-sdet-engineer-salary-in-india/")
+DEV_QA = src("QA and SDET salary report, India 2026 (DEV Community)", "https://dev.to/rishab_paul_e7ec5513fb5c9/qa-sdet-salary-report-india-2026-verified-sourced-reconciled-1fm5")
+SALARYINHAND_UX = src("UI/UX designer salary in India (SalaryInHand, June 2026)", "https://salaryinhand.in/salaries/ui-ux-designer")
+INSTAHYRE_UX = src("UI/UX designer salary in India 2026 (Instahyre)", "https://resources.instahyre.com/blog/ui-ux-designer-salary-in-india/")
+SIMPLIAXIS_DE = src("Data engineer salary in India (Simpliaxis, AmbitionBox data, October 2026)", "https://www.simpliaxis.com/resources/data-engineer-salary-in-india")
+PAYSCALE_LINUX = src("Linux system administrator salary in India (PayScale)", "https://www.payscale.com/research/IN/Job=Linux_System_Administrator/Salary")
+PAYSCALE_EMBEDDED = src("Embedded systems engineer salary in India (PayScale)", "https://www.payscale.com/research/IN/Job=Embedded_Systems_Engineer/Salary")
+INTERNSHALA_EMBEDDED = src("Embedded systems careers in India (Internshala blog)", "https://internshala.com/blog/?p=30777")
 
 # ----- Free labs ----------------------------------------------------------------
 
@@ -86,6 +103,32 @@ ATS_CHECK = lab("ATS résumé check", "/student/ats", "Bridgelyn", "bridgelyn", 
 SHOWCASE = lab("Your showcase", "/student/showcase", "Bridgelyn", "bridgelyn", "Publish your projects as proof recruiters can see.")
 PROJECT_REVIEWS = lab("Project reviews", "/mentor/reviews", "Bridgelyn", "bridgelyn", "Students' projects waiting for a mentor.")
 MENTOR_SESSIONS = lab("Your sessions", "/mentor/sessions", "Bridgelyn", "bridgelyn", "Your mentoring schedule.")
+PYTHON_LAB = lab("Bridgelyn Python lab", "/learn/lab?tab=python", "Bridgelyn", "bridgelyn", "Run Python exercises in your browser and check them instantly.")
+SQL_LAB = lab("Bridgelyn SQL lab", "/learn/lab?tab=sql", "Bridgelyn", "bridgelyn", "Query a sample placement database in your browser.")
+JAVA_PLAYGROUND = lab("Java Playground", "https://dev.java/playground", "Oracle (dev.java)", "browser", "Run Java snippets in the browser with nothing to install.")
+JAVA_TUTOR = lab("Java Tutor", "https://pythontutor.com/java.html", "Python Tutor", "browser", "Step through Java code and watch objects and references.")
+SPRING_INITIALIZR = lab("Spring Initializr", "https://start.spring.io/", "Spring (Apache 2.0)", "browser", "Generate a ready-to-run Spring Boot project.")
+PG_EXERCISES = lab("PostgreSQL Exercises", "https://pgexercises.com/", "pgexercises.com", "browser", "Practise SQL against a sample PostgreSQL database.")
+SQLBOLT = lab("SQLBolt", "https://sqlbolt.com/", "SQLBolt", "browser", "Short interactive SQL lessons with exercises.")
+AWS_SKILL_BUILDER = lab("AWS Skill Builder", "https://skillbuilder.aws/", "Amazon Web Services", "browser", "Free AWS courses; some hands-on labs need a subscription.")
+MS_LEARN = lab("Microsoft Learn", "https://learn.microsoft.com/en-us/training/", "Microsoft", "browser", "Free Azure training; many modules include a free sandbox.")
+GOOGLE_SKILLS = lab("Google Skills", "https://www.skills.google/", "Google Cloud", "browser", "Google Cloud courses and hands-on labs; some are free, others use credits.")
+DARTPAD = lab("DartPad", "https://dartpad.dev/", "Dart (BSD)", "browser", "Write and run Dart and Flutter code in the browser.")
+EXPO_SNACK = lab("Expo Snack", "https://snack.expo.dev/", "Expo", "browser", "Try React Native apps in the browser or on your phone.")
+ANDROID_STUDIO = lab("Android Studio", "https://developer.android.com/studio", "Google", "local", "The free, official Android IDE, with emulators.")
+PLAYWRIGHT = lab("Playwright", "https://playwright.dev/", "Microsoft (Apache 2.0)", "local", "Free, open-source browser automation and testing.")
+THE_INTERNET = lab("The Internet", "https://the-internet.herokuapp.com/", "Dave Haeffner", "browser", "Awkward web pages made for practising test automation.")
+SAUCE_DEMO = lab("Sauce Demo", "https://www.saucedemo.com/", "Sauce Labs", "browser", "A practice shop for UI test automation.")
+PENPOT = lab("Penpot", "https://penpot.app/", "Penpot (MPL 2.0)", "browser", "Free, open-source design and prototyping.")
+FIGMA = lab("Figma", "https://www.figma.com/", "Figma", "browser", "Design and prototyping; a free plan is available.")
+CONTRAST_CHECKER = lab("WebAIM contrast checker", "https://webaim.org/resources/contrastchecker/", "WebAIM", "browser", "Check text and background colours against WCAG.")
+DUCKDB_SHELL = lab("DuckDB shell", "https://shell.duckdb.org/", "DuckDB (MIT)", "browser", "Query CSV and Parquet files with SQL in your browser.")
+EXPLAINSHELL = lab("explainshell", "https://explainshell.com/", "explainshell (GPL)", "browser", "Paste a command and see what every part does.")
+SHELLCHECK = lab("ShellCheck", "https://www.shellcheck.net/", "ShellCheck (GPL)", "browser", "Find bugs in shell scripts before they run.")
+WOKWI = lab("Wokwi", "https://wokwi.com/", "Wokwi", "browser", "Simulate Arduino, ESP32 and Pico projects in the browser.")
+TINKERCAD = lab("Tinkercad Circuits", "https://www.tinkercad.com/circuits", "Autodesk", "browser", "Build and simulate simple circuits with an Arduino.")
+MOSQUITTO_TEST = lab("Mosquitto test broker", "https://test.mosquitto.org/", "Eclipse Mosquitto", "browser", "A public MQTT broker for experiments; never send private data to it.")
+ARDUINO_IDE = lab("Arduino IDE", "https://www.arduino.cc/en/software", "Arduino (AGPL)", "local", "The free editor for Arduino and many other boards.")
 
 # ----- Per path -----------------------------------------------------------------
 
@@ -104,7 +147,7 @@ CAREERS: dict[str, dict] = {
         "fresher_roles": ["Junior backend developer", "Associate software engineer", "Software developer trainee", "API developer"],
         "experienced_roles": ["Senior backend engineer", "Full-stack engineer", "Tech lead", "Engineering manager"],
         "salary": SOFTWARE_DEV_PAY,
-        "labs": [CODESPACES, PLAY_DOCKER, DB_FIDDLE, HOPPSCOTCH],
+        "labs": [SQL_LAB, CODESPACES, PLAY_DOCKER, DB_FIDDLE, HOPPSCOTCH],
     },
     "frontend-developer": {
         "art": "frontend",
@@ -133,7 +176,7 @@ CAREERS: dict[str, dict] = {
             "trend_note": "Entry pay is steady; data engineering and data science roles pay more.",
             "sources": [PLACEPREP_DA, INDEED_DA],
         },
-        "labs": [COLAB, KAGGLE, JUPYTERLITE, DB_FIDDLE],
+        "labs": [SQL_LAB, PYTHON_LAB, COLAB, KAGGLE, JUPYTERLITE],
     },
     "ai-ml-engineer": {
         "art": "ai",
@@ -147,7 +190,7 @@ CAREERS: dict[str, dict] = {
             "trend_note": "AI salaries rose 12% in a year, and AI-skilled freshers earn about double standard IT roles.",
             "sources": [AIM, TEAMLEASE_CXO, FOUNDIT],
         },
-        "labs": [COLAB, KAGGLE, HF_SPACES],
+        "labs": [PYTHON_LAB, COLAB, KAGGLE, HF_SPACES],
     },
     "cloud-devops": {
         "art": "devops",
@@ -216,7 +259,7 @@ CAREERS: dict[str, dict] = {
             "trend_note": "Python is the main language of AI and data work, where pay is rising fastest.",
             "sources": [SCALER_PY, FOUNDIT],
         },
-        "labs": [PYTHON_TUTOR, JUPYTERLITE, COLAB, CODESPACES],
+        "labs": [PYTHON_LAB, PYTHON_TUTOR, JUPYTERLITE, COLAB, CODESPACES],
     },
     "data-structures-algorithms": {
         "art": "dsa",
@@ -235,7 +278,7 @@ CAREERS: dict[str, dict] = {
             "trend_note": "IT services fresher pay is flat, while product companies pay several times more for strong problem solvers.",
             "sources": [JOBRISE, FOUNDIT],
         },
-        "labs": [VISUALGO, PYTHON_TUTOR, CSES, CODEFORCES],
+        "labs": [PYTHON_LAB, VISUALGO, PYTHON_TUTOR, CSES, CODEFORCES],
     },
     "system-design": {
         "art": "system",
@@ -282,6 +325,170 @@ CAREERS: dict[str, dict] = {
             "sources": [FUTURENSE_SEC, FOUNDIT, TEAMLEASE_YS],
         },
         "labs": [JUICE_SHOP, WEB_SECURITY_ACADEMY, BANDIT, PICOCTF],
+    },
+    "java-programming": {
+        "art": "java",
+        "skills_required": ["Core Java and OOP", "Collections and generics", "Exceptions and I/O", "JUnit", "Maven or Gradle", "Spring Boot", "SQL and JPA", "Git"],
+        "fresher_roles": ["Java developer (fresher)", "Associate software engineer", "Junior Spring Boot developer", "Graduate engineer trainee"],
+        "experienced_roles": ["Senior Java developer", "Java backend engineer", "Tech lead", "Solutions architect"],
+        "salary": {
+            "role": "Java developer",
+            "bands": [band("fresher", 3.5, 10, "0–2"), band("mid", 6, 25, "3–7"), band("senior", 12, 50, "8–12"), band("lead", 18, 70, "12+")],
+            "note": "Lower end: IT services firms; upper end: product companies.",
+            "trend": "steady",
+            "trend_note": "Java remains a core language of banking and enterprise systems, and product companies pay several times what services firms do.",
+            "sources": [SCALER_JAVA, FOUNDIT],
+        },
+        "labs": [JAVA_PLAYGROUND, JAVA_TUTOR, SPRING_INITIALIZR, CODESPACES],
+    },
+    "javascript-node": {
+        "art": "javascript",
+        "skills_required": ["Modern JavaScript", "Asynchronous programming", "Node.js", "Express", "REST APIs", "npm", "Testing", "SQL or MongoDB"],
+        "fresher_roles": ["Junior full-stack developer", "Node.js developer (fresher)", "MERN stack developer", "Web developer"],
+        "experienced_roles": ["Senior full-stack engineer", "Senior Node.js engineer", "Tech lead", "Engineering manager"],
+        "salary": {
+            "role": "Node.js developer",
+            "bands": [band("junior", 4.5, 10), band("mid", 11, 22), band("senior", 22, 50), band("lead", 45, 75)],
+            "note": "Median about ₹7.2 LPA across reports, and about ₹4.8 LPA at 0–2 years.",
+            "trend": "steady",
+            "trend_note": "Pay spreads widely: services firms sit at the low end, product companies at the high end.",
+            "sources": [SECONDTALENT_NODE, FLEXIPLE_NODE],
+        },
+        "labs": [STACKBLITZ, MDN_PLAY, HOPPSCOTCH, CODESPACES],
+    },
+    "sql-databases": {
+        "art": "sql",
+        "skills_required": ["SQL", "Joins and aggregates", "Schema design and normalisation", "Indexes and query plans", "Transactions", "Window functions", "Backups and security"],
+        "fresher_roles": ["SQL developer", "Junior database administrator", "Data analyst trainee", "MIS executive"],
+        "experienced_roles": ["Database administrator", "Database engineer", "Data engineer", "Database architect"],
+        "salary": {
+            "role": "SQL developer and database administrator",
+            "bands": [
+                band("fresher", 4, 8, note="SQL developer"),
+                band("junior", 5, 12, note="Database administrator"),
+                band("mid", 7, 13, note="Senior SQL developer"),
+                band("mid", 9, 18, note="Senior DBA"),
+                band("lead", 27, 55, note="Principal DBA"),
+            ],
+            "note": "Both SQL developers and DBAs average about ₹7 LPA.",
+            "trend": "steady",
+            "trend_note": "Most backend, data and analyst roles ask for SQL, so it pays off well beyond database jobs.",
+            "sources": [GLASSDOOR_SQL, GLASSDOOR_DBA],
+        },
+        "labs": [SQL_LAB, PG_EXERCISES, SQLBOLT, DB_FIDDLE],
+    },
+    "cloud-computing": {
+        "art": "cloud",
+        "skills_required": ["Cloud concepts", "IAM", "Compute, storage and databases", "Networking (VPC)", "Terraform", "Linux", "Cost management", "AWS, Azure or Google Cloud"],
+        "fresher_roles": ["Cloud support associate", "Junior cloud engineer", "Cloud operations engineer", "Cloud trainee (AWS or Azure)"],
+        "experienced_roles": ["Cloud engineer", "Cloud solutions architect", "Site reliability engineer", "Cloud security engineer"],
+        "salary": {
+            "role": "AWS cloud engineer",
+            "bands": [band("fresher", 3.5, 7, "0–1"), band("junior", 6, 12, "1–3"), band("mid", 12, 24, "3–6"), band("senior", 22, 40, "6–10"), band("lead", 35, 70, "10+")],
+            "note": "An AWS Solutions Architect – Associate certificate adds about 25–35% to offers.",
+            "trend": "rising",
+            "trend_note": "Cloud has India's widest tech talent gap, at 55–60%.",
+            "sources": [JOBRISE_AWS, INSTAHYRE_CLOUD, TEAMLEASE_YS],
+        },
+        "labs": [AWS_SKILL_BUILDER, MS_LEARN, GOOGLE_SKILLS, KILLERCODA],
+    },
+    "mobile-development": {
+        "art": "mobile",
+        "skills_required": ["Kotlin or Swift", "Flutter or React Native", "UI layouts", "State and navigation", "REST APIs", "Local storage", "Testing", "App publishing"],
+        "fresher_roles": ["Junior Android developer", "Junior iOS developer", "Flutter developer (fresher)", "React Native developer (trainee)"],
+        "experienced_roles": ["Senior mobile engineer", "Mobile architect", "Mobile tech lead", "Full-stack engineer"],
+        "salary": {
+            "role": "Mobile developer",
+            "bands": [
+                band("fresher", 4, 10, "0–1", "Android, iOS and cross-platform"),
+                band("junior", 10, 26, "2–4"),
+                band("lead", 25.9, 25.9, "12+", "Flutter, typical"),
+            ],
+            "note": "IT services firms often start Android freshers at ₹3.5–5 LPA. The median Flutter developer earns about ₹8 LPA.",
+            "trend": "steady",
+            "trend_note": "Cross-platform skills (Flutter or React Native) earn about 20–40% more than single-platform ones.",
+            "sources": [INSTAHYRE_MOBILE, FLEXIPLE_FLUTTER],
+        },
+        "labs": [DARTPAD, EXPO_SNACK, ANDROID_STUDIO],
+    },
+    "software-testing": {
+        "art": "testing",
+        "skills_required": ["Test design", "Bug reporting", "Playwright or Selenium", "API testing", "SQL basics", "CI pipelines", "Performance testing", "Accessibility testing"],
+        "fresher_roles": ["QA engineer trainee", "Manual tester", "Test automation engineer (fresher)", "SDET (graduate)"],
+        "experienced_roles": ["Senior QA engineer", "SDET", "Test automation architect", "QA manager"],
+        "salary": {
+            "role": "QA and test automation engineer",
+            "bands": [
+                band("fresher", 2.5, 4.5, "0–1", "Manual testing"),
+                band("fresher_skilled", 4, 9, "0–1", "Automation and SDET"),
+                band("junior", 6, 11, "2–5"),
+                band("mid", 11, 20, "5–8"),
+                band("senior", 20, None, "8+"),
+            ],
+            "trend": "mixed",
+            "trend_note": "Manual-only roles pay least; automation and SDET skills lift fresher offers to about ₹4–9 LPA.",
+            "sources": [INSTAHYRE_QA, DEV_QA],
+        },
+        "labs": [PLAYWRIGHT, THE_INTERNET, SAUCE_DEMO, HOPPSCOTCH],
+    },
+    "ui-ux-design": {
+        "art": "design",
+        "skills_required": ["User research", "Personas and journey maps", "Information architecture", "Visual design", "Accessibility", "Design systems", "Prototyping in Figma or Penpot", "Usability testing"],
+        "fresher_roles": ["UI/UX designer (fresher)", "Junior product designer", "Visual designer", "UX research intern"],
+        "experienced_roles": ["Senior product designer", "UX researcher", "Design lead", "Design-system lead"],
+        "salary": {
+            "role": "UI/UX designer",
+            "bands": [band("fresher", 3, 6, "0–1"), band("junior", 5, 10, "1–3"), band("mid", 9, 18, "3–5"), band("senior", 16, 32, "5–8"), band("lead", 28, 55, "8–12")],
+            "trend": "steady",
+            "trend_note": "A portfolio of real case studies raises offers by about 20–35%.",
+            "sources": [SALARYINHAND_UX, INSTAHYRE_UX],
+        },
+        "labs": [PENPOT, FIGMA, CONTRAST_CHECKER, EXCALIDRAW],
+    },
+    "data-engineering": {
+        "art": "dataeng",
+        "skills_required": ["SQL", "Python", "Data modelling", "Apache Spark", "Kafka", "Airflow", "Parquet and data lakes", "Cloud data warehouses"],
+        "fresher_roles": ["Junior data engineer", "ETL developer", "Big data engineer (trainee)", "Analytics engineer (associate)"],
+        "experienced_roles": ["Senior data engineer", "Data platform engineer", "Data architect", "Analytics engineering lead"],
+        "salary": {
+            "role": "Data engineer",
+            "bands": [band("junior", 8, 8, "1–3", "Average"), band("senior", 18.4, 18.4, "6–9", "Average")],
+            "note": "The overall average is about ₹12.2 LPA (AmbitionBox data).",
+            "trend": "rising",
+            "trend_note": "AI-adjacent data engineering roles average ₹9.1 LPA at entry and ₹29.6 LPA with experience.",
+            "sources": [SIMPLIAXIS_DE, TEAMLEASE_YS],
+        },
+        "labs": [SQL_LAB, DUCKDB_SHELL, COLAB, CODESPACES],
+    },
+    "linux-administration": {
+        "art": "linux",
+        "skills_required": ["Linux command line", "Users and permissions", "systemd and processes", "Package management", "Networking and SSH", "Bash scripting", "Logs and troubleshooting", "Backups"],
+        "fresher_roles": ["Linux administrator (L1)", "System administrator trainee", "NOC engineer", "Technical support engineer"],
+        "experienced_roles": ["Senior Linux administrator", "Site reliability engineer", "DevOps engineer", "Infrastructure architect"],
+        "salary": {
+            "role": "Linux system administrator",
+            "bands": [band("fresher", 2.5, 2.5, "0–1", "Average"), band("junior", 4.9, 4.9, "1–4", "Average"), band("mid", 7, 7, "5–9", "Average")],
+            "note": "The overall average is about ₹5.2 LPA.",
+            "trend": "steady",
+            "trend_note": "Adding cloud and DevOps skills is the usual route to higher pay: DevOps engineers earn about ₹12–20 LPA mid-career.",
+            "sources": [PAYSCALE_LINUX, CODEGNAN_DEVOPS],
+        },
+        "labs": [KILLERCODA, BANDIT, EXPLAINSHELL, SHELLCHECK],
+    },
+    "embedded-iot": {
+        "art": "embedded",
+        "skills_required": ["Embedded C", "Microcontrollers", "GPIO, ADC and PWM", "Interrupts and timers", "UART, I2C and SPI", "RTOS", "Debugging tools", "MQTT and IoT security"],
+        "fresher_roles": ["Embedded software engineer (trainee)", "Firmware engineer (graduate)", "IoT developer", "Hardware validation engineer"],
+        "experienced_roles": ["Senior embedded engineer", "Embedded Linux engineer", "IoT solutions architect", "Automotive software engineer"],
+        "salary": {
+            "role": "Embedded systems engineer",
+            "bands": [band("fresher", 3.5, 3.5, "0–1", "Average"), band("junior", 4.4, 4.4, "1–4", "Average"), band("mid", 12.5, 12.5, "5–9", "Average")],
+            "note": "The overall average is about ₹5.3 LPA.",
+            "trend": "steady",
+            "trend_note": "India's embedded systems market is projected at about US$5.4 billion in 2026.",
+            "sources": [PAYSCALE_EMBEDDED, INTERNSHALA_EMBEDDED],
+        },
+        "labs": [WOKWI, TINKERCAD, MOSQUITTO_TEST, ARDUINO_IDE],
     },
     "mentoring-skills": {
         "art": "mentor",

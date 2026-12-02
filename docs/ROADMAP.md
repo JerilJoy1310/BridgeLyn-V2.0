@@ -29,7 +29,13 @@ mail. Real keys for SMTP, AI and Daily.co in
 `.env.prod`, the first admin account, CSP enforcement (django-csp). Delete the
 old GCP VM (ADR-023) if it still runs.
 
-## Learn, Research & languages — ✅ built (ADR-029, ADR-030)
+## Learn, Research & languages — ✅ built (ADR-029, ADR-030, ADR-031)
+
+- ✅ 24 paths incl. Java, JavaScript/Node, SQL, Cloud, Mobile, QA, UI/UX, data
+  engineering, Linux, Embedded/IoT; in-browser Python/SQL lab; certificates
+- Next: video lessons on every course; recruiter/mentor skill highlighting;
+  BBA/MBA, fintech, banking, B.Tech branch and non-tech courses
+
 
 14 learning paths (126 lessons, 42 projects) on open-licence sources, each with
 a careers panel (roles, skills, India salary bands with sources), free labs and

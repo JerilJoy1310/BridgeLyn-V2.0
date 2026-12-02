@@ -969,3 +969,30 @@ pay?" and wanted hands-on practice; mentors had no courses or task list.
 **Consequences:** salary bands go stale; `CHECKED` and the sources must be
 updated together, at least every quarter.
 
+
+## ADR-031 — Practice lab in the browser, certificates, fairer checks
+
+**Context:** learners needed somewhere to write real code without installing
+anything, a credential they can share, and checks that can't be passed by
+always picking the same option (78% of answers were option B).
+
+**Decision:**
+- **Lab:** Python runs in Pyodide and SQL in sql.js, each in a web worker
+  served from our own origin (`public/lab/`, copied from npm by
+  `scripts/copy-lab-runtimes.mjs`). A run that takes too long terminates its
+  worker. Learners' code never runs on our servers. Checks run in the browser,
+  so a solved exercise earns 10 XP once and **never** counts as skill evidence.
+  SQL answers are compared with a reference solution's result, computed on the
+  server with Python's SQLite against the same seed data.
+- **Certificates:** issued once every lesson check in a path is passed; a
+  10-character code from an unambiguous alphabet; public verification page
+  `/certificates/<code>` showing name, path, skills and mentor-approved
+  projects (live count), never the email. The holder's name is snapshotted;
+  if it was blank it is filled when they add it.
+- **Fair checks:** the loader moves each right answer to a position derived
+  from a hash of `slug:question`, so positions are spread and stable.
+- **Role matching:** whole-word keyword matching (with plural/-er forms), so
+  "java" no longer matches "JavaScript" nor "ml" "HTML".
+
+**Consequences:** the lab adds ~14 MB of static runtime files (revalidated,
+not re-downloaded); browsers without module workers can't use the Python lab.

@@ -4,7 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/copy-lab-runtimes.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/copy-lab-runtimes.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -38,12 +40,14 @@
     "framer-motion": "^12.40.0",
     "i18next": "^27.2.10",
     "lucide-react": "^1.17.0",
+    "pyodide": "^314.0.8",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hook-form": "^7.77.0",
     "react-i18next": "^18.0.3",
     "react-redux": "^9.3.0",
     "react-router-dom": "^7.17.0",
+    "sql.js": "^1.17.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {

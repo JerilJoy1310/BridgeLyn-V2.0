@@ -1599,3 +1599,17 @@ At the end of every working session, append:
 
 Keep it terse — one screen per session if possible. Link to commits and
 ADRs rather than re-explaining.
+
+## Session 44 — Ten tech courses, practice lab, certificates
+
+- 10 new paths (Java, JavaScript & Node.js, SQL & databases, Cloud, Mobile,
+  Testing/QA, UI/UX, Data engineering, Linux, Embedded & IoT): 90 lessons,
+  270 questions, 30 projects, with careers, India salary bands (sources,
+  checked 2026-12), free labs and a cartoon each. Library: 24 paths.
+- Practice lab `/learn/lab`: 7 Python + 7 SQL exercises in the browser
+  (Pyodide, sql.js), instant checks, drafts, 10 XP once (ADR-031).
+- Certificates on passing a path; public `/certificates/<code>` with print to
+  PDF, Add to LinkedIn and copy link.
+- Fixes: right answers spread across positions; whole-word role matching.
+- 60 new UI strings in 11 languages.
+

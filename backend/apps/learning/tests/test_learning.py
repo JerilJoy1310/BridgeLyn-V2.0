@@ -69,7 +69,7 @@ def _expected_counts() -> dict[str, int]:
 
 def test_library_loads_every_path_and_reload_is_idempotent(library):
     assert library == _expected_counts()
-    assert library["paths"] == 14 and library["concepts"] == 14 * 9
+    assert library["paths"] == 24 and library["concepts"] == 24 * 9
     load_library()
     assert Concept.objects.count() == library["concepts"]
     for concept in Concept.objects.all():
