@@ -151,10 +151,77 @@ jobs:
             fi
             export REGISTRY="ghcr.io/$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')/bridgelyn"
             export IMAGE_TAG=${{ github.sha }}
-            docker compose --env-file .env.prod -f docker-compose.prod.yml pull
-            docker compose --env-file .env.prod -f docker-compose.prod.yml up -d
+
+            # Retry transient registry/network failures before touching running containers.
+            compose() {
+              docker compose --env-file .env.prod -f docker-compose.prod.yml "$@"
+            }
+            pull_with_retry() {
+              max_attempts=5
+              attempt=1
+              delay=5
+              while true; do
+                echo "Pulling production images (attempt ${attempt}/${max_attempts})..."
+                if compose pull; then
+                  echo "All production images pulled successfully."
+                  return 0
+                fi
+                if [ "$attempt" -ge "$max_attempts" ]; then
+                  echo "::error::Docker image pull failed after ${max_attempts} attempts. Running containers were not recreated."
+                  return 1
+                fi
+                echo "::warning::Image pull failed; retrying in ${delay}s."
+                sleep "$delay"
+                attempt=$((attempt + 1))
+                delay=$((delay * 2))
+              done
+            }
+            pull_with_retry
+
+            # Do not start the new release unless every required image is available.
+            compose up -d
+
+            # Wait for app services to report healthy before reloading the edge proxy.
+            wait_for_app_health() {
+              services="frontend core ai realtime"
+              max_attempts=36
+              attempt=1
+              while [ "$attempt" -le "$max_attempts" ]; do
+                all_healthy=1
+                for service in $services; do
+                  container_id="$(compose ps -q "$service")"
+                  if [ -z "$container_id" ]; then
+                    echo "Waiting for $service container to appear..."
+                    all_healthy=0
+                    continue
+                  fi
+                  health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$container_id")"
+                  if [ "$health_status" != "healthy" ]; then
+                    echo "$service health status: $health_status (check ${attempt}/${max_attempts})"
+                    all_healthy=0
+                    if [ "$health_status" = "unhealthy" ] || [ "$health_status" = "exited" ] || [ "$health_status" = "dead" ]; then
+                      echo "::error::$service failed its health check."
+                      compose ps
+                      compose logs --tail=80 "$service"
+                      return 1
+                    fi
+                  fi
+                done
+                if [ "$all_healthy" -eq 1 ]; then
+                  echo "Frontend, core API, AI and realtime are healthy."
+                  return 0
+                fi
+                if [ "$attempt" -lt "$max_attempts" ]; then sleep 5; fi
+                attempt=$((attempt + 1))
+              done
+              echo "::error::App services did not become healthy within 180 seconds."
+              compose ps
+              compose logs --tail=80 frontend core ai realtime
+              return 1
+            }
+            wait_for_app_health
+
             # Apply a changed site lock without dropping connections.
-            docker compose --env-file .env.prod -f docker-compose.prod.yml exec -T caddy \
-              caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile \
-              || docker compose --env-file .env.prod -f docker-compose.prod.yml restart caddy
+            compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile \
+              || compose restart caddy
             docker image prune -f
