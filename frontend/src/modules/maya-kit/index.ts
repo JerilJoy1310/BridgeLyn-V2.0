@@ -43,6 +43,24 @@ export { AppShell } from "./nav/AppShell";
 export { NAV_BY_ROLE, navItemsFor } from "./nav/navConfig";
 export type { NavItem, PersonaRole } from "./nav/navConfig";
 
+// Languages (ADR-029): English + eleven Indian languages. Modules translate with
+// `useTranslation` / `Trans` from here and register their own locale files.
+export { Trans, useTranslation } from "react-i18next";
+export type { TFunction } from "i18next";
+export {
+  currentLanguage,
+  hasStoredLanguage,
+  i18n,
+  i18nReady,
+  LANGUAGE_STORAGE_KEY,
+  registerTranslations,
+  setLanguage,
+} from "./i18n/i18n";
+export { isLanguageCode, LANGUAGE_CODES, LANGUAGES, languageFor } from "./i18n/languages";
+export type { Language, LanguageCode } from "./i18n/languages";
+export { LanguageSwitcher } from "./i18n/LanguageSwitcher";
+export type { LanguageSwitcherProps } from "./i18n/LanguageSwitcher";
+
 export { useMouseGlow } from "./hooks/useMouseGlow";
 export { firstName } from "./utils/names";
 

@@ -1,4 +1,4 @@
-import { SvgAvatar, type AvatarTone } from "@bridgelyn/maya-kit";
+import { SvgAvatar, useTranslation, type AvatarTone } from "@bridgelyn/maya-kit";
 
 // A 1200 x 240 drawing: a through-arch bridge with a deck at y = 168.
 const DECK = 168;
@@ -61,11 +61,11 @@ const WALKERS: Walker[] = [
  * Scales with the page; on phones it crops to the middle of the bridge.
  */
 export function HeroBridge() {
+  const { t } = useTranslation("marketing");
   return (
     <div className="relative">
       <p className="sr-only">
-        Illustration: students cross a bridge from campus to career, collecting Verified, XP, Endorsed and Hired
-        stamps on the way.
+        {t("Illustration: students cross a bridge from campus to career, collecting Verified, XP, Endorsed and Hired stamps on the way.")}
       </p>
       <svg
         aria-hidden

@@ -10,6 +10,7 @@ export { api, tokenStorage } from "./api/client";
 export { authApi, oauthApi } from "./api/auth";
 
 export { DashboardShell } from "./components/DashboardShell";
+export { useProfileLanguage } from "./hooks/useProfileLanguage";
 export { GoogleButton } from "./components/GoogleButton";
 export { LinkedInButton } from "./components/LinkedInButton";
 export { OAuthDivider } from "./components/OAuthDivider";

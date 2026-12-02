@@ -9,8 +9,8 @@ from core.ai import complete_structured, complete_text
 
 from .models import CareerRoadmap, SkillGapReport
 from .prompts import (
-    JO_SYSTEM,
     MOCK_RESUME_ADVICE,
+    jo_system,
     mock_roadmap,
     mock_skill_gap,
     resume_advice_user_prompt,
@@ -29,10 +29,11 @@ def generate_career_roadmap(
     current_skills: list[str],
     goals: str = "",
     experience_summary: str = "",
+    language: str = "en",
 ) -> CareerRoadmap:
     payload, response = complete_structured(
         schema=CareerRoadmapPayload,
-        system=JO_SYSTEM,
+        system=jo_system(language),
         user=roadmap_user_prompt(
             target_role=target_role,
             current_skills=current_skills,
@@ -56,10 +57,11 @@ def generate_skill_gap_report(
     target_role: str,
     current_skills: list[str],
     jd_excerpt: str = "",
+    language: str = "en",
 ) -> SkillGapReport:
     payload, response = complete_structured(
         schema=SkillGapPayload,
-        system=JO_SYSTEM,
+        system=jo_system(language),
         user=skill_gap_user_prompt(
             target_role=target_role,
             current_skills=current_skills,
@@ -81,9 +83,10 @@ def generate_resume_advice(
     *,
     resume_text: str,
     target_role: str = "",
+    language: str = "en",
 ) -> dict:
     response = complete_text(
-        system=JO_SYSTEM.replace("Always respond with valid JSON", "Respond as plain text"),
+        system=jo_system(language, plain_text=True),
         user=resume_advice_user_prompt(
             resume_text=resume_text,
             target_role=target_role,

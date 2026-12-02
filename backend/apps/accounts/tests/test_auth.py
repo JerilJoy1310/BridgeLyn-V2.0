@@ -162,3 +162,31 @@ def test_me_returns_current_user(api_client, auth_client):
 def test_role_factories_produce_correct_roles(db, factory, expected_role):
     user = factory()
     assert user.role == expected_role
+
+
+# ----- Language preference (ADR-029) -----------------------------------------
+
+
+@pytest.mark.django_db
+def test_me_patch_sets_language_but_not_email(api_client):
+    from django.contrib.auth import get_user_model
+
+    user = get_user_model().objects.create_user(
+        email="lang@example.com", password="verylongpwd123", role="student"
+    )
+    api_client.force_authenticate(user=user)
+    resp = api_client.patch("/api/auth/me/", {"language": "ml", "email": "new@example.com"}, format="json")
+    assert resp.status_code == 200
+    assert resp.json()["language"] == "ml"
+    user.refresh_from_db()
+    assert user.email == "lang@example.com"
+    bad = api_client.patch("/api/auth/me/", {"language": "xx"}, format="json")
+    assert bad.status_code == 400
+
+
+def test_jo_answers_in_the_learners_language():
+    from apps.jo_ai.prompts import jo_system
+
+    assert "Hindi" in jo_system("hi")
+    assert "Respond as plain text" in jo_system("ta", plain_text=True)
+    assert "Write every human-readable sentence" not in jo_system("en")

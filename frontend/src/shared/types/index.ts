@@ -17,6 +17,8 @@ export interface User {
   role: UserRole;
   email_verified: boolean;
   date_joined: string;
+  /** Interface and Jo language, an ISO 639-1 code ("en", "hi", "ta"…). ADR-029. */
+  language?: string;
 }
 
 export interface LoginResponse {

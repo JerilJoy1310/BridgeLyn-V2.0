@@ -21,6 +21,22 @@ JO_SYSTEM = (
 )
 
 
+def jo_system(language: str | None = None, *, plain_text: bool = False) -> str:
+    """Jo's system prompt, answering in the learner's language (ADR-029)."""
+    from apps.accounts.languages import language_name
+
+    system = JO_SYSTEM
+    if plain_text:
+        system = system.replace("Always respond with valid JSON", "Respond as plain text")
+    name = language_name(language)
+    if name != "English":
+        system += (
+            f" Write every human-readable sentence in {name}. Keep JSON keys, "
+            "enum values, and the names of skills, tools and technologies in English."
+        )
+    return system
+
+
 def roadmap_user_prompt(
     *, target_role: str, current_skills: list[str], goals: str, experience_summary: str
 ) -> str:

@@ -14,6 +14,8 @@
  * drops below WCAG AA. Ratios in the comments.
  */
 
+import { INDIC_FONT_STACK } from "../i18n/fonts";
+
 /** Raw brand colours by role. Use the semantic palettes below in UI code. */
 export const brand = {
   /** Body text and the darkest neutral. 16.2:1 on canvas. */
@@ -144,9 +146,13 @@ export const semantic: Record<"light" | "dark", SemanticPalette> = {
   },
 };
 
+/**
+ * Type stacks. Indian scripts fall through to self-hosted Noto Sans (ADR-029),
+ * listed after the brand faces so Latin text keeps the brand design.
+ */
 export const fonts = {
-  sans: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
-  display: '"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif',
+  sans: `"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", ${INDIC_FONT_STACK}, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`,
+  display: `"Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", ${INDIC_FONT_STACK}, system-ui, -apple-system, sans-serif`,
   /** Passport IDs and the machine-readable strip only. Numbers use `sans` with tabular figures. */
   mono: '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   /** The Bridgelyn wordmark. Fixed: the logo keeps its original face and proportions. */

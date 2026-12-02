@@ -911,3 +911,61 @@ anatomy keeps 30+ pages consistent and makes a new page cheap to build.
 **Rejected:** Bespoke illustrations per page (cost, drift); stock photos
 (licensing, ADR-025); decorative placeholder numbers in heroes.
 
+---
+
+## ADR-029 — Learn, Research and 12 languages
+
+**Context:** a gap review against a competing launch (AhamX) showed Bridgelyn
+had proof and placement tools but no structured learning, no research support
+and English only — while most students learn best in their own language.
+
+**Decision:**
+- **Learn** (`apps/learning`, `@bridgelyn/learn`): paths of short lessons built
+  on open-licence sources (every resource names its licence), a three-level check
+  after each lesson (recall, understand, apply; pass mark 70%), SM-2 spaced
+  review, module projects, and readiness for a target role weighted by evidence
+  (verified 100, assessed 85, backed by work 70, self-declared 40). Content lives
+  in code (`apps/learning/content/`) and loads on every `migrate`, so a deploy
+  ships the library. Ask Jo answers grounded in the lesson; lessons translate on
+  demand through the AI layer and are cached for 30 days.
+- **Research** (`@bridgelyn/research`): research profile, works and reading
+  lists, and research collaborations as an initiative kind.
+- **Languages:** i18next with English text as the key; English plus Hindi,
+  Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia, Punjabi
+  and Assamese, with Western digits everywhere and Noto Sans fonts loaded per
+  script. The choice is stored on the device and on the profile.
+
+**Consequences:** machine-made translations need review by native speakers;
+lesson translation and grounded answers need an AI key (mock mode otherwise).
+
+---
+
+## ADR-030 — Careers, free labs, cartoons, mentor courses and project reviews
+
+**Context:** students asked "which jobs does this lead to, and what do they
+pay?" and wanted hands-on practice; mentors had no courses or task list.
+
+**Decision:**
+- Every path carries a **careers panel**: skills employers ask for, fresher and
+  experienced roles, and India salary bands (lakh a year) with trend, the month
+  they were checked and links to the published sources. Data lives in
+  `apps/learning/content/careers.py`, separate from lessons, so it can be
+  re-checked each quarter; tests require sources for every band.
+- **Free labs** per path: browser sandboxes, free open-source apps and
+  Bridgelyn's own practice pages.
+- A **cartoon** per path (`PathArt`): a line-drawn learner on a dark stage
+  with that path's tools, drawn from brand tokens.
+- Paths have an **audience**: mentor courses ("Mentoring that works") are
+  listed only for mentors and admins and 404 for students.
+- **Project reviews:** module projects wait for a verified mentor, who approves
+  them or requests changes (feedback required). Approval turns the project's
+  skills into *assessed* evidence; the student is notified and the reviewer
+  earns XP. Reworked or moved projects return to the queue. Mentors never
+  review their own work.
+
+**Rejected:** salary figures without sources, or a single "average salary"
+(misleading across services and product companies); auto-approving projects.
+
+**Consequences:** salary bands go stale; `CHECKED` and the sources must be
+updated together, at least every quarter.
+

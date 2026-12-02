@@ -29,6 +29,21 @@ mail. Real keys for SMTP, AI and Daily.co in
 `.env.prod`, the first admin account, CSP enforcement (django-csp). Delete the
 old GCP VM (ADR-023) if it still runs.
 
+## Learn, Research & languages — ✅ built (ADR-029, ADR-030)
+
+14 learning paths (126 lessons, 42 projects) on open-licence sources, each with
+a careers panel (roles, skills, India salary bands with sources), free labs and
+a cartoon; mentor-only courses and mentor project reviews; a Research page; the
+app in English and 11 Indian languages.
+
+**Still missing compared with AhamX (next phase):** a creator studio for
+mentors and colleges to author paths (and AI-made video lessons); organisation,
+programme and batch admin for colleges; "people to connect with" suggestions; a
+weekly AI progress summary; sharing achievements to LinkedIn; importing a
+résumé or LinkedIn profile; India-hosted enterprise plans; sign-in with mobile
+number. **Upkeep:** native-speaker review of translations; re-check salary
+bands every quarter.
+
 ## Target & architecture (read before planning new work)
 
 **Scale target:** ~10,000 students, high daily-active usage (~100–200 req/s

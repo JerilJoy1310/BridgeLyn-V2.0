@@ -5,14 +5,17 @@ import {
   Briefcase,
   CalendarClock,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   FileText,
   FolderGit2,
+  GraduationCap,
   LayoutDashboard,
   LifeBuoy,
   Link2,
   type LucideIcon,
   MessagesSquare,
+  Microscope,
   Newspaper,
   Rocket,
   Search,
@@ -43,8 +46,10 @@ export const NAV_BY_ROLE: Record<PersonaRole, NavItem[]> = {
     { section: "Overview", label: "Dashboard", path: "/student/dashboard", icon: LayoutDashboard },
 
     { section: "Grow", label: "Jo · AI", path: "/student/jo", icon: Brain },
+    { section: "Grow", label: "Learn", path: "/learn", icon: GraduationCap },
     { section: "Grow", label: "ATS résumé", path: "/student/ats", icon: FileText },
     { section: "Grow", label: "Assessment", path: "/assessments", icon: Sparkles },
+    { section: "Grow", label: "Research", path: "/research", icon: Microscope },
 
     { section: "Opportunities", label: "Jobs board", path: "/jobs", icon: Briefcase },
     { section: "Opportunities", label: "My applications", path: "/student/applications", icon: ClipboardList },
@@ -66,6 +71,10 @@ export const NAV_BY_ROLE: Record<PersonaRole, NavItem[]> = {
     { section: "Overview", label: "Dashboard", path: "/mentor/dashboard", icon: LayoutDashboard },
 
     { section: "Mentoring", label: "My schedule", path: "/mentor/sessions", icon: CalendarClock },
+    { section: "Mentoring", label: "Project reviews", path: "/mentor/reviews", icon: ClipboardCheck },
+
+    { section: "Grow", label: "Research", path: "/research", icon: Microscope },
+    { section: "Grow", label: "Learn", path: "/learn", icon: GraduationCap },
 
     { section: "Connect", label: "Community feed", path: "/feed", icon: MessagesSquare },
     { section: "Connect", label: "Events", path: "/events", icon: CalendarDays },
@@ -94,6 +103,7 @@ export const NAV_BY_ROLE: Record<PersonaRole, NavItem[]> = {
 
     { section: "Operations", label: "Verification queue", path: "/admin/verification", icon: ShieldCheck },
     { section: "Operations", label: "Support queue", path: "/admin/support", icon: LifeBuoy },
+    { section: "Operations", label: "Project reviews", path: "/mentor/reviews", icon: ClipboardCheck },
 
     { section: "More", label: "Notifications", path: "/notifications", icon: Bell },
     { section: "More", label: "Newsroom", path: "/newsroom", icon: Newspaper },

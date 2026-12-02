@@ -41,6 +41,8 @@ const ELEMENTS = {
   conferences:      { pattern: "src/modules/conferences/**" },
   support:          { pattern: "src/modules/support/**" },
   community:        { pattern: "src/modules/community/**" },
+  learn:            { pattern: "src/modules/learn/**" },
+  research:         { pattern: "src/modules/research/**" },
   // persona apps
   marketing:        { pattern: "src/modules/marketing/**" },
   student:          { pattern: "src/modules/student/**" },
@@ -73,6 +75,8 @@ const RULES = [
   { from: "conferences", allow: ["shared-types", "maya-kit", "auth"] },
   { from: "support", allow: ["shared-types", "maya-kit", "auth"] },
   { from: "community", allow: ["shared-types", "maya-kit", "auth"] },
+  { from: "learn", allow: ["shared-types", "maya-kit", "auth"] },
+  { from: "research", allow: ["shared-types", "maya-kit", "auth"] },
   // persona apps consume foundation + auth + feature modules
   // but NEVER each other (persona isolation)
   {
@@ -85,14 +89,14 @@ const RULES = [
       "shared-types", "maya-kit", "auth",
       "jo-ai", "ats", "mentorship", "gamification", "notifications", "feed", "showcase", "jobs",
       "verification", "initiatives", "discovery", "assessments", "newsroom", "conferences",
-      "support", "community",
+      "support", "community", "learn", "research",
     ],
   },
   {
     from: "mentor",
     allow: [
       "shared-types", "maya-kit", "auth",
-      "mentorship", "gamification", "notifications", "feed",
+      "mentorship", "gamification", "notifications", "feed", "learn", "research",
     ],
   },
   {

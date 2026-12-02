@@ -1,8 +1,18 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BadgeCheck, Flag, Rocket, Trophy, type LucideIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { JoMascot, PersonAvatar, fadeUp, stagger, type AvatarTone } from "@bridgelyn/maya-kit";
+import {
+  JoMascot,
+  PersonAvatar,
+  Trans,
+  fadeUp,
+  stagger,
+  useTranslation,
+  type AvatarTone,
+  type TFunction,
+} from "@bridgelyn/maya-kit";
 
 type Art =
   | { kind: "jo" }
@@ -19,46 +29,46 @@ interface Stop {
 
 // "You" are the same student as the passport in the hero (seed bl-20), and the
 // mentor is the one who endorsed her there (bl-11).
-const STOPS: Stop[] = [
+const stops = (t: TFunction): Stop[] => [
   {
-    title: "Tell Jo your goal",
-    body: "Pick the role you want. Jo, your AI guide, maps a week-by-week route to it.",
-    sticker: "Route planned",
+    title: t("Tell Jo your goal"),
+    body: t("Pick the role you want. Jo, your AI guide, maps a week-by-week route to it."),
+    sticker: t("Route planned"),
     stickerClass: "bg-bridgejo-50 text-bridgejo-700",
     art: { kind: "jo" },
   },
   {
-    title: "Know your strengths",
-    body: "A short personality assessment shows how you work best and where you'll shine.",
-    sticker: "Strengths mapped",
+    title: t("Know your strengths"),
+    body: t("A short personality assessment shows how you work best and where you'll shine."),
+    sticker: t("Strengths mapped"),
     stickerClass: "bg-bridgeaction-50 text-bridgeink",
     art: { kind: "face", seed: "bl-20", tone: "proof" },
   },
   {
-    title: "Build your proof",
-    body: "Showcase real projects and get your resume scored by the ATS checker.",
+    title: t("Build your proof"),
+    body: t("Showcase real projects and get your resume scored by the ATS checker."),
     sticker: "ATS 92",
     stickerClass: "bg-white text-bridgeink",
     art: { kind: "icon", icon: Rocket, className: "bg-bridgeaction-50 text-bridgeaction" },
   },
   {
-    title: "Get verified",
-    body: "Our team checks your skills, projects and ID. Every check becomes a stamp.",
-    sticker: "Verified",
+    title: t("Get verified"),
+    body: t("Our team checks your skills, projects and ID. Every check becomes a stamp."),
+    sticker: t("Verified"),
     stickerClass: "bg-bridgeproof text-bridgeink",
     art: { kind: "icon", icon: BadgeCheck, className: "bg-bridgeproof text-bridgeink" },
   },
   {
-    title: "Meet a mentor",
-    body: "Book verified mentors for resume reviews and mock interviews. Earn endorsements.",
-    sticker: "Endorsed",
+    title: t("Meet a mentor"),
+    body: t("Book verified mentors for resume reviews and mock interviews. Earn endorsements."),
+    sticker: t("Endorsed"),
     stickerClass: "bg-bridgejo-50 text-bridgejo-700",
     art: { kind: "face", seed: "bl-11", tone: "jo" },
   },
   {
-    title: "Get hired",
-    body: "Recruiters search verified talent, find you and shortlist you. One profile, every job.",
-    sticker: "Hired",
+    title: t("Get hired"),
+    body: t("Recruiters search verified talent, find you and shortlist you. One profile, every job."),
+    sticker: t("Hired"),
     stickerClass: "bg-bridgeproof text-bridgeink",
     art: { kind: "face", seed: "bl-30", tone: "action" },
   },
@@ -108,8 +118,45 @@ const hardShadow = "shadow-[3px_3px_0_theme(colors.bridgeink.DEFAULT)]";
  * a cartoon map. Six numbered stops on a winding road with XP coins, line-drawn
  * people and stamps. A winding road from `lg`, a vertical road on phones.
  */
+// Cards hang 58 px from stops 260 px (high) and 340 px (low) down a 600 px road,
+// so a card taller than this would spill past the road's box.
+const CARD_ROOM = 202;
+
+/**
+ * Extra space above and below the desktop road when a card runs taller than
+ * the room it has — longer languages (ADR-029). English fits, so it adds none.
+ */
+function useRoadSpill(list: React.RefObject<HTMLOListElement | null>): number {
+  const [spill, setSpill] = useState(0);
+  useEffect(() => {
+    const el = list.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const measure = () => {
+      if (!wide.matches) return setSpill(0);
+      const tallest = Math.max(
+        0,
+        ...Array.from(el.querySelectorAll<HTMLElement>("[data-road-card]")).map((card) => card.offsetHeight),
+      );
+      setSpill(Math.max(0, tallest - CARD_ROOM + 12));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    el.querySelectorAll("[data-road-card]").forEach((card) => observer.observe(card));
+    wide.addEventListener("change", measure);
+    return () => {
+      observer.disconnect();
+      wide.removeEventListener("change", measure);
+    };
+  }, [list]);
+  return spill;
+}
+
 export function StudentRoad() {
+  const { t } = useTranslation("marketing");
   const reduce = useReducedMotion();
+  const list = useRef<HTMLOListElement>(null);
+  const spill = useRoadSpill(list);
   return (
     <section
       id="how-it-works"
@@ -123,17 +170,23 @@ export function StudentRoad() {
           transition={{ duration: 0.5 }}
           className="max-w-3xl"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">How it works</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">{t("How it works")}</p>
           <h2 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] text-bridgeink sm:text-5xl">
-            Your road from campus to <span className="mark-proof">career</span>
+            <Trans
+              t={t}
+              i18nKey="Your road from campus to <mark>career</mark>"
+              components={{ mark: <span className="mark-proof" /> }}
+            />
           </h2>
           <p className="mt-4 text-lg leading-relaxed text-bridgemuted">
-            Six stops, one profile. Jo plans the route, you collect proof, mentors vouch for you and recruiters come
-            to you.
+            {t("Six stops, one profile. Jo plans the route, you collect proof, mentors vouch for you and recruiters come to you.")}
           </p>
         </motion.header>
 
-        <div className="relative mt-12 lg:mt-6 lg:h-[600px]">
+        <div
+          className="relative mt-12 lg:mb-[var(--road-spill)] lg:mt-[calc(1.5rem+var(--road-spill))] lg:h-[600px]"
+          style={{ "--road-spill": `${spill}px` } as React.CSSProperties}
+        >
           {/* Desktop: the winding road, under a faint bridge arch. */}
           <svg
             aria-hidden
@@ -199,7 +252,7 @@ export function StudentRoad() {
               className={`inline-flex -rotate-3 items-center gap-2 rounded-xl border-2 border-bridgeink bg-white py-1.5 pl-1.5 pr-3 ${hardShadow}`}
             >
               <PersonAvatar seed="bl-20" size={30} tone="proof" />
-              <span className="text-sm font-extrabold uppercase tracking-[0.08em] text-bridgeink">Start: campus</span>
+              <span className="text-sm font-extrabold uppercase tracking-[0.08em] text-bridgeink">{t("Start: campus")}</span>
             </span>
             <span className="ml-6 hidden h-6 w-1 rounded-full bg-bridgeink lg:block" />
           </div>
@@ -217,14 +270,15 @@ export function StudentRoad() {
           ))}
 
           <motion.ol
+            ref={list}
             initial="hidden"
             whileInView="show"
             viewport={{ once: true, margin: "-80px" }}
             variants={stagger}
             className="relative flex flex-col gap-7 lg:static lg:block"
           >
-            {STOPS.map((s, i) => (
-              <RoadStop key={s.title} stop={s} index={i} />
+            {stops(t).map((s, i) => (
+              <RoadStop key={i} stop={s} index={i} />
             ))}
           </motion.ol>
 
@@ -243,7 +297,7 @@ export function StudentRoad() {
               className={`inline-flex rotate-3 items-center gap-2 rounded-xl border-2 border-bridgeink bg-bridgeproof px-3 py-1.5 ${hardShadow}`}
             >
               <Trophy className="hidden h-4 w-4 text-bridgeink lg:block" strokeWidth={2.6} />
-              <span className="text-sm font-extrabold uppercase tracking-[0.08em] text-bridgeink">Career</span>
+              <span className="text-sm font-extrabold uppercase tracking-[0.08em] text-bridgeink">{t("Career")}</span>
             </span>
           </div>
         </div>
@@ -259,14 +313,18 @@ export function StudentRoad() {
             to="/register/student"
             className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-bridgeaction px-7 text-base font-semibold text-white transition hover:bg-bridgeaction-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridgejo"
           >
-            Start your route<span className="hidden sm:inline"> — it's free</span>
+            <Trans
+              t={t}
+              i18nKey="Start your route<more> — it's free</more>"
+              components={{ more: <span className="hidden sm:inline" /> }}
+            />
             <ArrowRight className="h-4 w-4 text-bridgeproof transition group-hover:translate-x-0.5" aria-hidden />
           </Link>
           <Link
             to="/product"
             className="inline-flex min-h-[44px] items-center text-base font-semibold text-bridgeaction underline-offset-4 hover:underline"
           >
-            See every feature
+            {t("See every feature")}
           </Link>
         </motion.div>
       </div>
@@ -275,6 +333,7 @@ export function StudentRoad() {
 }
 
 function RoadStop({ stop, index }: { stop: Stop; index: number }) {
+  const { t } = useTranslation("marketing");
   const below = index % 2 === 0;
   return (
     <motion.li
@@ -301,11 +360,14 @@ function RoadStop({ stop, index }: { stop: Stop; index: number }) {
       />
 
       <div
+        data-road-card
         className={`relative min-w-0 flex-1 rounded-2xl border-2 border-bridgeink bg-white p-4 shadow-[4px_4px_0_theme(colors.bridgeink.DEFAULT)] lg:absolute lg:left-0 lg:w-[224px] ${
           below ? "lg:top-[58px]" : "lg:bottom-[58px]"
         } ${ANCHOR[index]}`}
       >
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-bridgeaction">Stop {index + 1}</p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-bridgeaction">
+          {t("Stop {{n}}", { n: index + 1 })}
+        </p>
         <h3 className="mt-1 text-lg font-extrabold leading-tight tracking-[-0.01em] text-bridgeink">{stop.title}</h3>
         <p className="mt-1.5 text-sm leading-snug text-bridgemuted">{stop.body}</p>
         <span

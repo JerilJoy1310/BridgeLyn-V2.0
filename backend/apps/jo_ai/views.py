@@ -45,6 +45,7 @@ class CareerRoadmapView(_JoBaseView):
         serializer.is_valid(raise_exception=True)
         roadmap = generate_career_roadmap(
             student=request.user,
+            language=request.user.language,
             **serializer.validated_data,
         )
         return Response(
@@ -88,6 +89,7 @@ class SkillGapView(_JoBaseView):
         serializer.is_valid(raise_exception=True)
         report = generate_skill_gap_report(
             student=request.user,
+            language=request.user.language,
             **serializer.validated_data,
         )
         return Response(
@@ -102,5 +104,7 @@ class ResumeAdviceView(_JoBaseView):
     def post(self, request, *args, **kwargs):
         serializer = ResumeAdviceRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        result = generate_resume_advice(**serializer.validated_data)
+        result = generate_resume_advice(
+            language=request.user.language, **serializer.validated_data
+        )
         return Response(result, status=status.HTTP_200_OK)

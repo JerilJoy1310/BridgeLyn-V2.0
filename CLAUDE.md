@@ -71,6 +71,8 @@ frontend/src/
     ├── conferences/         # @bridgelyn/conferences    (feature module)
     ├── support/             # @bridgelyn/support        (feature module)
     ├── community/           # @bridgelyn/community      (feature module)
+    ├── learn/               # @bridgelyn/learn          (feature module — ADR-029/030)
+    ├── research/            # @bridgelyn/research       (feature module — ADR-029)
     ├── marketing/           # @bridgelyn/marketing      (persona app)
     ├── student/             # @bridgelyn/student        (persona app — uses jo-ai, ats, mentorship, gamification, notifications, feed, showcase)
     ├── mentor/              # @bridgelyn/mentor         (persona app)
@@ -85,10 +87,10 @@ frontend/src/
 | `shared-types` | nothing |
 | `maya-kit` | `shared-types` only |
 | `auth` | `shared-types`, `maya-kit` |
-| feature modules (`jo-ai` / `ats` / `mentorship` / `gamification` / `notifications` / `feed` / `showcase` / `jobs` / `verification` / `initiatives` / `discovery` / `assessments` / `newsroom` / `conferences` / `support` / `community`) | `shared-types`, `maya-kit`, `auth` |
+| feature modules (`jo-ai` / `ats` / `mentorship` / `gamification` / `notifications` / `feed` / `showcase` / `jobs` / `verification` / `initiatives` / `discovery` / `assessments` / `newsroom` / `conferences` / `support` / `community` / `learn` / `research`) | `shared-types`, `maya-kit`, `auth` |
 | `marketing` | `shared-types`, `maya-kit`, `auth` |
 | `student` | foundation + `auth` + all feature modules |
-| `mentor` | foundation + `auth` + `mentorship` + `gamification` + `notifications` + `feed` |
+| `mentor` | foundation + `auth` + `mentorship` + `gamification` + `notifications` + `feed` + `learn` + `research` |
 | `recruiter` | foundation + `auth` + `notifications` + `jobs` + `discovery` |
 | `admin` | foundation + `auth` + `notifications` + `verification` + `support` + `community` |
 | `app` (shell) | any module |
@@ -180,6 +182,9 @@ cd frontend && npm test               # module smoke tests
 - Buttons / inputs: `min-h-[44px]`, `text-base` mobile / `text-sm` ≥sm
 - Mobile-first responsive — every page must work at 320px width
 - No emoji in code/UI unless the user explicitly asks
+- Every UI string goes through `t()` (i18next, ADR-029). English text is the
+  key; each module's `locales/<lang>.json` holds the 11 Indian languages, and
+  `src/app/tests/translations.test.ts` fails on any missing or stale key
 - Brand tokens are role-named (ADR-025): bridgeaction (buttons, links),
   bridgeproof (XP, stamps; a fill, never text on light), bridgejo (the AI),
   bridgeink / bridgedeep / bridgecanvas / bridgemuted. Never hard-code hex in
