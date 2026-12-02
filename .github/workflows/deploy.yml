@@ -219,7 +219,7 @@ except Exception as exc:
                   if [ "$service" = "core" ]; then core_container_id="$container_id"; fi
                   health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$container_id")"
                   if [ "$health_status" != "healthy" ]; then
-                    echo "$service liveness status: $health_status (check \${attempt}/\${max_attempts})"
+                    echo "$service liveness status: $health_status (check ${attempt}/${max_attempts})"
                     all_healthy=0
                     if [ "$health_status" = "unhealthy" ] || [ "$health_status" = "exited" ] || [ "$health_status" = "dead" ]; then
                       echo "::error::$service failed its liveness health check."
@@ -247,7 +247,7 @@ except Exception as exc:
                   else
                     all_healthy=0
                     if [ "$attempt" -eq 1 ] || [ "$((attempt % 6))" -eq 0 ]; then
-                      echo "Core API is alive but not ready yet (check \${attempt}/\${max_attempts}):"
+                      echo "Core API is alive but not ready yet (check ${attempt}/${max_attempts}):"
                       printf '%s\n' "$last_core_readiness"
                     fi
                   fi
