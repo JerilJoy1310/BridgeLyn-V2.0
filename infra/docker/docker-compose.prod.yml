@@ -28,9 +28,12 @@ services:
       - caddy_data:/data                 # persisted Let's Encrypt certs
       - caddy_config:/config
     depends_on:
-      - frontend
-      - core
-      - realtime
+      frontend:
+        condition: service_healthy
+      core:
+        condition: service_healthy
+      realtime:
+        condition: service_healthy
 
   # ---- frontend SPA (nginx serving the Vite build) -------------------------
   frontend:
@@ -38,6 +41,12 @@ services:
     restart: unless-stopped
     expose:
       - "80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   # ---- one-shot: migrate + collectstatic (gates the app services) ----------
   migrate:
@@ -121,6 +130,7 @@ services:
     env_file: [.env.prod]
     expose:
       - "8100"
+    # The image defines its own /healthz HEALTHCHECK (services/ai/Dockerfile).
 
   # ---- realtime gateway (FastAPI ASGI websockets) --------------------------
   # In-memory connection hub → EXACTLY ONE instance. Do not scale to >1 until a
@@ -131,6 +141,12 @@ services:
     env_file: [.env.prod]
     expose:
       - "8200"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8200/healthz', timeout=3).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     depends_on:
       redis:
         condition: service_healthy
@@ -148,7 +164,7 @@ services:
       timeout: 5s
       retries: 10
 
-  # ---- Redis (remove + repoint *_URL to migrate to managed) ----------------
+  # ---- Redis (remove + repoint *_URL to managed) ---------------------------
   # noeviction: never drop the Celery broker / event-bus stream under memory
   # pressure. appendonly: broker durability across restarts.
   redis:
