@@ -82,6 +82,7 @@ export interface Readiness {
 
 export interface LearnHome {
   stats: StudyStats;
+  certificates: CertificateCard[];
   next_up: { concept: ConceptSummary; completed: number; total: number }[];
   recommended: Recommendation[];
   enrolled: PathSummary[];
@@ -174,6 +175,71 @@ export interface PathDetail extends PathSummary {
   modules: PathModule[];
   careers: Careers | null;
   labs: Lab[];
+  /** Issued once every lesson check in the path is passed (ADR-031). */
+  certificate: CertificateCard | null;
+}
+
+/** The learner's own view of a certificate. */
+export interface CertificateCard {
+  code: string;
+  path: { slug: string; title: string };
+  issued_at: string;
+  /** False until the learner adds their name; the certificate shows it once they do. */
+  has_name: boolean;
+}
+
+/** What anyone with the link sees when verifying a certificate. */
+export interface Certificate {
+  code: string;
+  /** Empty when the learner hasn't added a name yet. */
+  holder_name: string;
+  path: { slug: string; title: string; hours: number; level: PathLevel };
+  skills: string[];
+  projects: { approved: number; total: number };
+  issued_at: string;
+}
+
+export type LabExerciseKind = "python" | "sql";
+
+interface LabExerciseBase {
+  slug: string;
+  kind: LabExerciseKind;
+  title: string;
+  level: PathLevel;
+  prompt: string;
+  hint: string;
+  starter: string;
+  /** The lesson that teaches this, when the learner can open it. */
+  concept: { slug: string; title: string } | null;
+}
+
+export type LabValue = string | number | boolean | null | LabValue[] | { [key: string]: LabValue };
+
+export interface PythonExercise extends LabExerciseBase {
+  kind: "python";
+  /** The function the learner writes. */
+  function: string;
+  /** Visible test cases: call function(...args) and expect `expect`. */
+  cases: { args: LabValue[]; expect: LabValue }[];
+}
+
+export type SqlCell = string | number | null;
+
+export interface SqlExercise extends LabExerciseBase {
+  kind: "sql";
+  /** Whether the row order matters ("highest first"). */
+  ordered: boolean;
+  expected: { columns: string[]; rows: SqlCell[][] };
+}
+
+export type LabExercise = PythonExercise | SqlExercise;
+
+export interface LabData {
+  /** SQL that builds the sample placement database. */
+  seed: string;
+  exercises: LabExercise[];
+  /** Slugs of exercises this learner has solved. */
+  completed: string[];
 }
 
 export interface Resource {
@@ -306,4 +372,13 @@ export const learnApi = {
     (await api.get<ProjectReview[]>("/learn/projects/reviews/")).data,
   reviewProject: async (id: string, verdict: ReviewVerdict, feedback = ""): Promise<ChallengeReview & { id: string }> =>
     (await api.post<ChallengeReview & { id: string }>(`/learn/projects/reviews/${id}/`, { verdict, feedback })).data,
+  /** Practice lab (ADR-031): exercises that run in the browser. */
+  lab: async (): Promise<LabData> => (await api.get<LabData>("/learn/lab/")).data,
+  completeLab: async (slug: string): Promise<{ completed: boolean; xp_awarded: number }> =>
+    (await api.post<{ completed: boolean; xp_awarded: number }>(`/learn/lab/${slug}/complete/`)).data,
+  certificates: async (): Promise<CertificateCard[]> =>
+    (await api.get<CertificateCard[]>("/learn/certificates/")).data,
+  /** Public: anyone with the code can verify a certificate. */
+  certificate: async (code: string): Promise<Certificate> =>
+    (await api.get<Certificate>(`/learn/certificates/${encodeURIComponent(code)}/`)).data,
 };

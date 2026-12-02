@@ -36,6 +36,7 @@ export const HOME: LearnHome = {
     { ...BACKEND, reasons: [{ code: "goal", text: "Matches your goal: Backend Engineer", value: "Backend Engineer" }] },
   ],
   enrolled: [],
+  certificates: [],
   readiness: {
     role: "Backend Engineer",
     readiness: 61,
@@ -76,6 +77,7 @@ export const LESSON: Lesson = {
 
 export const PATH: PathDetail = {
   ...BACKEND,
+  certificate: null,
   enrolled: true,
   progress: { completed: 1, total: 9, percent: 11, mastery: 40 },
   modules: [

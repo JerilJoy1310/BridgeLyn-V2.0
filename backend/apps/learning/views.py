@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers, status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -12,7 +12,15 @@ from apps.accounts.languages import LANGUAGE_CHOICES
 from core.ai import LLMError, is_mock_mode
 
 from . import service
-from .models import Audience, Challenge, ChallengeSubmission, Concept, Enrollment, LearningPath
+from .models import (
+    Audience,
+    Certificate,
+    Challenge,
+    ChallengeSubmission,
+    Concept,
+    Enrollment,
+    LearningPath,
+)
 
 
 # ----- Payload builders ---------------------------------------------------------
@@ -106,11 +114,22 @@ def path_detail(user, path: LearningPath) -> dict:
             }
         )
     enrolled = Enrollment.objects.filter(user=user, path=path).exists()
+    certificate = service.issue_certificate(user, path) if enrolled else None
     return {
         **path_card(path, summary, enrolled=enrolled),
         "modules": modules,
         "careers": path.careers or None,
         "labs": path.labs,
+        "certificate": _certificate_card(certificate) if certificate else None,
+    }
+
+
+def _certificate_card(certificate: Certificate) -> dict:
+    return {
+        "code": certificate.code,
+        "path": {"slug": certificate.path.slug, "title": certificate.path_title},
+        "issued_at": certificate.issued_at,
+        "has_name": bool(certificate.holder_name),
     }
 
 
@@ -196,6 +215,10 @@ class LearnHomeView(_LearnView):
                 ],
                 "enrolled": enrolled,
                 "readiness": _readiness_payload(service.readiness(user)),
+                "certificates": [
+                    _certificate_card(c)
+                    for c in Certificate.objects.filter(user=user).select_related("path")
+                ],
             }
         )
 
@@ -404,3 +427,52 @@ class ReadinessView(_LearnView):
     def get(self, request):
         role = (request.query_params.get("role") or "").strip()[:80] or None
         return Response(_readiness_payload(service.readiness(request.user, role)))
+
+
+# ----- Practice lab and certificates (ADR-031) ---------------------------------------------
+
+
+class LabView(_LearnView):
+    """GET /api/learn/lab/ — Python and SQL exercises that run in the browser."""
+
+    def get(self, request):
+        return Response(service.lab_payload(request.user))
+
+
+class LabCompleteView(_LearnView):
+    """POST /api/learn/lab/<slug>/complete/ — the browser's checks passed."""
+
+    def post(self, request, slug):
+        try:
+            xp = service.complete_lab_exercise(request.user, slug)
+        except service.LearningError:
+            return Response({"detail": "Not found."}, status=status.HTTP_404_NOT_FOUND)
+        return Response({"completed": True, "xp_awarded": xp})
+
+
+class CertificateListView(_LearnView):
+    """GET /api/learn/certificates/ — the signed-in learner's certificates."""
+
+    def get(self, request):
+        return Response(
+            [
+                _certificate_card(c)
+                for c in Certificate.objects.filter(user=request.user).select_related("path")
+            ]
+        )
+
+
+class CertificateVerifyView(APIView):
+    """GET /api/learn/certificates/<code>/ — public, so anyone with the link can verify.
+
+    Shows the holder's name, never their email or other details.
+    """
+
+    permission_classes = (AllowAny,)
+    authentication_classes: list = []
+
+    def get(self, request, code):
+        certificate = get_object_or_404(
+            Certificate.objects.select_related("path"), code=code.strip().upper()
+        )
+        return Response(service.certificate_payload(certificate))

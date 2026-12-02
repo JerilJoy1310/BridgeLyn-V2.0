@@ -271,3 +271,48 @@ class StudyDay(models.Model):
         db_table = "learning_study_day"
         ordering = ("-day",)
         constraints = [models.UniqueConstraint(fields=["user", "day"], name="unique_study_day")]
+
+
+class LabCompletion(models.Model):
+    """A practice-lab exercise the learner solved (ADR-031). Practice, not proof:
+    checks run in the browser, so completions never count as skill evidence."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="lab_completions"
+    )
+    exercise = models.CharField(max_length=64)
+    completed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "learning_lab_completion"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "exercise"], name="unique_lab_completion")
+        ]
+
+
+class Certificate(models.Model):
+    """Issued once a learner passes every lesson check in a path (ADR-031).
+
+    Anyone with the code can verify it; the page shows the holder's name, the
+    path and its skills, and how many of its projects a mentor has approved.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="learning_certificates"
+    )
+    path = models.ForeignKey(LearningPath, on_delete=models.CASCADE, related_name="certificates")
+    code = models.CharField(max_length=16, unique=True)
+    # Snapshots, so the certificate reads as it was issued.
+    holder_name = models.CharField(max_length=150, blank=True, default="")
+    path_title = models.CharField(max_length=200)
+    skills = models.JSONField(default=list, blank=True)
+    issued_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "learning_certificate"
+        ordering = ("-issued_at",)
+        constraints = [
+            models.UniqueConstraint(fields=["user", "path"], name="unique_certificate")
+        ]

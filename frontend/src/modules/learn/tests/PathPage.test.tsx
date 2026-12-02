@@ -70,4 +70,20 @@ describe("PathPage", () => {
     await waitFor(() => expect(api.submitChallenge).toHaveBeenCalledWith("design-a-jobs-api", "https://github.com/me/jobs-v2", ""));
     expect(await screen.findByText("Waiting for a mentor")).toBeInTheDocument();
   });
+
+  it("invites the learner to earn a certificate, then links to it", async () => {
+    renderPage();
+    expect(await screen.findByText("Pass every lesson check to earn a certificate.")).toBeInTheDocument();
+  });
+
+  it("shows an earned certificate and asks for a name when it's missing", async () => {
+    api.path.mockResolvedValue({
+      ...PATH,
+      certificate: { code: "K7QW2M9XRT", path: { slug: PATH.slug, title: PATH.title }, issued_at: "2026-12-02T10:00:00Z", has_name: false },
+    });
+    renderPage();
+    expect(await screen.findByText("You've earned a certificate")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View and share" })).toHaveAttribute("href", "/certificates/K7QW2M9XRT");
+    expect(screen.getByText("Add your name in your profile so it appears on your certificate.")).toBeInTheDocument();
+  });
 });

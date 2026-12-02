@@ -3,7 +3,11 @@ import type { ReactNode } from "react";
 import { Box, brand, SvgAvatar } from "@bridgelyn/maya-kit";
 
 export interface PathArtProps {
-  /** Which scene to draw: git, python, dsa, system, genai, security, mentor, backend, frontend, data, ai, devops, research, career. */
+  /**
+   * Which scene to draw: git, python, dsa, system, genai, security, mentor, backend,
+   * frontend, data, ai, devops, research, career, java, javascript, sql, cloud, mobile,
+   * testing, design, dataeng, linux or embedded. Unknown names fall back to career.
+   */
   art: string;
   /** Seeds the learner's face, so each path has its own character. */
   seed: string;
@@ -208,6 +212,173 @@ const SCENES: Record<string, ReactNode> = {
       <path d="M170 52 V45 a4 4 0 0 1 4 -4 h10 a4 4 0 0 1 4 4 V52" fill="none" stroke={GOLD} strokeWidth={4} />
       <rect x={156} y={64} width={46} height={4} fill={DARK} fillOpacity={0.35} />
       <Spark x={234} y={34} size={7} color={JO} />
+    </g>
+  ),
+  java: (
+    <g>
+      <rect x={180} y={26} width={72} height={46} rx={6} fill={PANEL} stroke={GO} strokeWidth={2.5} />
+      <rect x={180} y={26} width={72} height={14} rx={6} fill={GO} />
+      <Lines x={188} y={48} widths={[44, 56]} colors={[WHITE, SOFT]} />
+      <path d="M177 96 V86 H255 V96 M216 86 V82" fill="none" stroke={SOFT} strokeWidth={2.5} />
+      <path d="M216 72 L224 82 H208 Z" fill={DARK} stroke={SOFT} strokeWidth={2.5} strokeLinejoin="round" />
+      {[146, 224].map((x) => (
+        <g key={x}>
+          <rect x={x} y={96} width={62} height={34} rx={6} fill={PANEL} stroke={JO} strokeWidth={2.5} />
+          <Lines x={x + 8} y={106} widths={[40, 30]} colors={[WHITE, SOFT]} />
+        </g>
+      ))}
+      <path d="M296 30 q-8 0 -8 8 v8 q0 6 -6 6 q6 0 6 6 v8 q0 8 8 8" fill="none" stroke={GOLD} strokeWidth={4} strokeLinecap="round" />
+    </g>
+  ),
+  javascript: (
+    <g>
+      <circle cx={200} cy={76} r={36} fill="none" stroke={GO} strokeWidth={6} />
+      {[
+        [200, 40],
+        [236, 76],
+        [200, 112],
+      ].map(([cx, cy]) => (
+        <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={7} fill={JO} />
+      ))}
+      <path d="M184 68 h14 M184 84 h14 M204 62 l14 14 l-14 14" fill="none" stroke={GOLD} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect x={254} y={36 + i * 26} width={42} height={18} rx={5} fill={i === 0 ? JO : PANEL} stroke={EDGE} strokeWidth={2} />
+          <rect x={262} y={42 + i * 26} width={24} height={6} rx={3} fill={i === 0 ? DARK : SOFT} />
+        </g>
+      ))}
+    </g>
+  ),
+  sql: (
+    <g>
+      <rect x={146} y={30} width={104} height={92} rx={8} fill={PANEL} stroke={EDGE} strokeWidth={2} />
+      <rect x={146} y={30} width={104} height={18} rx={8} fill={GO} />
+      {[180, 214].map((x) => (
+        <line key={x} x1={x} y1={48} x2={x} y2={122} stroke={EDGE} strokeWidth={2} />
+      ))}
+      {[66, 84, 104].map((y) => (
+        <line key={y} x1={146} y1={y} x2={250} y2={y} stroke={EDGE} strokeWidth={2} />
+      ))}
+      <rect x={150} y={70} width={96} height={11} rx={3} fill={GOLD} />
+      <circle cx={270} cy={62} r={20} fill={JO} fillOpacity={0.85} />
+      <circle cx={288} cy={86} r={20} fill={GO} fillOpacity={0.85} />
+    </g>
+  ),
+  cloud: (
+    <g>
+      <path d="M178 88 a20 20 0 0 1 6 -38 a26 26 0 0 1 48 -10 a22 22 0 0 1 40 14 a18 18 0 0 1 -2 34 Z" fill={WHITE} fillOpacity={0.9} />
+      <path d="M224 82 V54 M212 66 l12 -12 l12 12" fill="none" stroke={DARK} strokeWidth={6} strokeLinecap="round" strokeLinejoin="round" />
+      <line x1={180} y1={118} x2={266} y2={118} stroke={SOFT} strokeWidth={2.5} strokeDasharray="4 5" />
+      {[180, 223, 266].map((x, i) => (
+        <g key={x}>
+          <path d={`M${x} 128 c-8 -10 -10 -14 -10 -18 a10 10 0 0 1 20 0 c0 4 -2 8 -10 18 Z`} fill={[GO, GOLD, JO][i]} />
+          <circle cx={x} cy={110} r={3.5} fill={DARK} />
+        </g>
+      ))}
+    </g>
+  ),
+  mobile: (
+    <g>
+      <rect x={176} y={20} width={64} height={116} rx={12} fill={PANEL} stroke={GO} strokeWidth={3} />
+      <rect x={198} y={26} width={20} height={5} rx={2.5} fill={EDGE} />
+      <rect x={184} y={38} width={48} height={10} rx={3} fill={GO} />
+      <rect x={184} y={54} width={48} height={22} rx={4} fill={JO} />
+      <rect x={184} y={82} width={48} height={22} rx={4} fill={EDGE} />
+      <rect x={190} y={112} width={36} height={14} rx={7} fill={GOLD} />
+      <circle cx={208} cy={119} r={15} fill="none" stroke={WHITE} strokeOpacity={0.5} strokeWidth={2} />
+      <rect x={250} y={42} width={54} height={28} rx={8} fill={WHITE} fillOpacity={0.92} />
+      <circle cx={262} cy={56} r={5} fill={GOLD} />
+      <Lines x={272} y={49} widths={[26, 18]} colors={[DARK, EDGE]} />
+      <Spark x={156} y={44} size={7} color={JO} />
+    </g>
+  ),
+  testing: (
+    <g>
+      <rect x={150} y={30} width={86} height={102} rx={8} fill={PANEL} stroke={EDGE} strokeWidth={2} />
+      <rect x={176} y={24} width={34} height={12} rx={4} fill={SOFT} />
+      {[52, 78, 104].map((y, i) => (
+        <g key={y}>
+          {i < 2 ? (
+            <path d={`M160 ${y} l5 5 l9 -10`} fill="none" stroke={GO} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+          ) : (
+            <path d={`M161 ${y - 5} l10 10 M171 ${y - 5} l-10 10`} stroke={GOLD} strokeWidth={3.5} strokeLinecap="round" />
+          )}
+          <rect x={182} y={y - 3} width={44} height={6} rx={3} fill={i < 2 ? WHITE : GOLD} fillOpacity={i < 2 ? 0.8 : 1} />
+        </g>
+      ))}
+      <path d="M256 76 h-10 M256 88 h-12 M256 100 h-10 M288 76 h10 M288 88 h12 M288 100 h10 M267 53 l-5 -8 M277 53 l5 -8" stroke={SOFT} strokeWidth={3} strokeLinecap="round" />
+      <ellipse cx={272} cy={86} rx={16} ry={21} fill={JO} />
+      <circle cx={272} cy={60} r={9} fill={JO} />
+      <line x1={272} y1={68} x2={272} y2={106} stroke={DARK} strokeWidth={2.5} />
+    </g>
+  ),
+  design: (
+    <g>
+      <rect x={146} y={28} width={96} height={96} rx={8} fill={PANEL} stroke={EDGE} strokeWidth={2} strokeDasharray="6 5" />
+      <line x1={160} y1={108} x2={176} y2={48} stroke={SOFT} strokeWidth={2} />
+      <line x1={230} y1={92} x2={214} y2={48} stroke={SOFT} strokeWidth={2} />
+      <path d="M160 108 C176 48 214 48 230 92" fill="none" stroke={GO} strokeWidth={5} strokeLinecap="round" />
+      <rect x={171} y={43} width={10} height={10} rx={2} fill={WHITE} />
+      <rect x={209} y={43} width={10} height={10} rx={2} fill={WHITE} />
+      <circle cx={160} cy={108} r={5} fill={GOLD} />
+      <circle cx={230} cy={92} r={5} fill={GOLD} />
+      {[GO, JO, GOLD].map((c, i) => (
+        <circle key={c} cx={272} cy={44 + i * 30} r={11} fill={c} />
+      ))}
+    </g>
+  ),
+  dataeng: (
+    <g>
+      <path d="M148 56 V88 a16 6 0 0 0 32 0 V56" fill={JO} />
+      <ellipse cx={164} cy={56} rx={16} ry={6} fill={JO} stroke={DARK} strokeWidth={2} />
+      <path d="M186 72 H204 M198 66 l6 6 l-6 6" fill="none" stroke={SOFT} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
+        <rect key={a} x={221} y={52} width={6} height={8} rx={1.5} fill={GOLD} transform={`rotate(${a} 224 72)`} />
+      ))}
+      <circle cx={224} cy={72} r={14} fill={GOLD} />
+      <circle cx={224} cy={72} r={5} fill={DARK} />
+      <path d="M244 72 H258 M252 66 l6 6 l-6 6" fill="none" stroke={SOFT} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
+      {[0, 1, 2].map((i) => (
+        <rect key={i} x={266 + i * 11} y={52} width={8} height={40} rx={2} fill={i === 1 ? GO : PANEL} stroke={EDGE} strokeWidth={1.5} />
+      ))}
+      {[160, 182, 204, 226, 248, 270].map((x, i) => (
+        <circle key={x} cx={x} cy={116} r={4} fill={i % 2 ? GO : JO} />
+      ))}
+    </g>
+  ),
+  linux: (
+    <g>
+      <Window x={140} y={26} w={124} h={96}>
+        <path d="M152 50 l8 6 l-8 6" fill="none" stroke={GO} strokeWidth={3.5} strokeLinecap="round" strokeLinejoin="round" />
+        <rect x={166} y={60} width={14} height={4} rx={2} fill={GO} />
+        <rect x={184} y={50} width={8} height={13} fill={GOLD} />
+        <Lines x={152} y={74} widths={[84, 60, 92]} colors={[SOFT, WHITE, SOFT]} />
+      </Window>
+      {[0, 1, 2].map((i) => (
+        <g key={i}>
+          <rect x={272} y={40 + i * 26} width={30} height={20} rx={4} fill={PANEL} stroke={EDGE} strokeWidth={2} />
+          <circle cx={280} cy={50 + i * 26} r={3} fill={i === 1 ? GOLD : GO} />
+          <rect x={286} y={48 + i * 26} width={10} height={4} rx={2} fill={SOFT} />
+        </g>
+      ))}
+    </g>
+  ),
+  embedded: (
+    <g>
+      {[0, 1, 2, 3].map((i) => (
+        <g key={i} fill={SOFT}>
+          <rect x={178 + i * 14} y={34} width={6} height={10} rx={2} />
+          <rect x={178 + i * 14} y={108} width={6} height={10} rx={2} />
+          <rect x={160} y={52 + i * 14} width={10} height={6} rx={2} />
+          <rect x={234} y={52 + i * 14} width={10} height={6} rx={2} />
+        </g>
+      ))}
+      <rect x={170} y={44} width={64} height={64} rx={8} fill={PANEL} stroke={GO} strokeWidth={3} />
+      <rect x={186} y={60} width={32} height={32} rx={4} fill={GO} fillOpacity={0.25} stroke={GO} strokeWidth={2} />
+      <circle cx={179} cy={53} r={3} fill={GOLD} />
+      <path d="M250 80 h8 v-16 h12 v16 h12 v-16 h10" fill="none" stroke={JO} strokeWidth={3.5} strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M268 40 a14 14 0 0 1 20 0 M272 46 a8 8 0 0 1 12 0" fill="none" stroke={GOLD} strokeWidth={3.5} strokeLinecap="round" />
+      <circle cx={278} cy={52} r={3} fill={GOLD} />
     </g>
   ),
 };

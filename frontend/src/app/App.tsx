@@ -148,6 +148,18 @@ const ProjectReviewsPage = lazy(() =>
     return { default: m.ProjectReviewsPage };
   }),
 );
+const LabPage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.LabPage };
+  }),
+);
+const CertificatePage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.CertificatePage };
+  }),
+);
 const ResearchPage = lazy(() =>
   import("@bridgelyn/research").then(async (m) => {
     await m.researchTranslations;
@@ -400,6 +412,15 @@ export function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/learn/lab"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "super_admin"]}>
+                  <LabPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/certificates/:code" element={<CertificatePage />} />
             <Route
               path="/learn/paths/:slug"
               element={

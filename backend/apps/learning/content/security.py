@@ -6,7 +6,7 @@ PATH = {
     "slug": "cybersecurity",
     "title": "Cybersecurity foundations",
     "track": "Security Analyst",
-    "role_keywords": ["security", "cyber", "soc analyst", "penetration", "pentest", "ethical hack", "infosec", "appsec", "vapt"],
+    "role_keywords": ["security", "cyber", "cybersecurity", "cyber security", "soc analyst", "penetration", "pentest", "ethical hack", "infosec", "appsec", "vapt"],
     "level": "beginner",
     "hours": 24,
     "summary": "Protect systems and people: threats and the CIA triad, passwords and phishing, cryptography and TLS, the OWASP Top 10, secure sessions, secrets and the supply chain, least privilege, incident response and ethical hacking.",

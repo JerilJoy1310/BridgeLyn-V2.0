@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, Circle, CircleDot, Clock3, Hammer, Send } from "lucide-react";
+import { ArrowLeft, ArrowRight, Award, CheckCircle2, Circle, CircleDot, Clock3, Hammer, Send } from "lucide-react";
 import { Link as RouterLink, useNavigate, useParams } from "react-router-dom";
 
 import { DashboardShell } from "@bridgelyn/auth";
@@ -107,6 +107,32 @@ export function PathPage() {
                     </Box>
                     <LinearProgress variant="determinate" value={progress.percent} sx={{ height: 10, borderRadius: 5 }} />
                   </Box>
+                ) : null}
+                {path.certificate ? (
+                  <Alert
+                    severity="success"
+                    icon={<Award size={20} />}
+                    action={
+                      <MuiButton
+                        color="inherit"
+                        component={RouterLink}
+                        to={`/certificates/${path.certificate.code}`}
+                        sx={{ minHeight: 44, whiteSpace: "nowrap" }}
+                      >
+                        {t("View and share")}
+                      </MuiButton>
+                    }
+                    sx={{ alignItems: "center", flexWrap: "wrap" }}
+                  >
+                    <Typography sx={{ fontWeight: 800, fontSize: 15 }}>{t("You've earned a certificate")}</Typography>
+                    {!path.certificate.has_name ? (
+                      <Typography variant="body2">{t("Add your name in your profile so it appears on your certificate.")}</Typography>
+                    ) : null}
+                  </Alert>
+                ) : path.enrolled ? (
+                  <Typography variant="body2" color="text.secondary" sx={{ display: "inline-flex", alignItems: "center", gap: 0.75 }}>
+                    <Award size={16} aria-hidden /> {t("Pass every lesson check to earn a certificate.")}
+                  </Typography>
                 ) : null}
                 <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
                   {path.enrolled ? (
