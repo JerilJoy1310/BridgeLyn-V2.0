@@ -182,12 +182,33 @@ jobs:
             compose up -d
 
             # Wait for app services to report healthy before reloading the edge proxy.
+            probe_core_readiness() {
+              docker exec "$1" python -c '
+import urllib.request, urllib.error
+url = "http://127.0.0.1:8000/readyz"
+try:
+    with urllib.request.urlopen(url, timeout=5) as response:
+        body = response.read().decode()
+        print("HTTP", response.status)
+        print(body)
+except urllib.error.HTTPError as exc:
+    print("HTTP", exc.code)
+    print(exc.read().decode())
+    raise SystemExit(1)
+except Exception as exc:
+    print(type(exc).__name__, str(exc))
+    raise SystemExit(1)
+'
+            }
+
             wait_for_app_health() {
               services="frontend core ai realtime"
               max_attempts=36
               attempt=1
+              last_core_readiness="Core readiness has not been checked yet."
               while [ "$attempt" -le "$max_attempts" ]; do
                 all_healthy=1
+                core_container_id=""
                 for service in $services; do
                   container_id="$(compose ps -q "$service")"
                   if [ -z "$container_id" ]; then
@@ -195,48 +216,57 @@ jobs:
                     all_healthy=0
                     continue
                   fi
+                  if [ "$service" = "core" ]; then core_container_id="$container_id"; fi
                   health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$container_id")"
                   if [ "$health_status" != "healthy" ]; then
-                    echo "$service health status: $health_status (check ${attempt}/${max_attempts})"
+                    echo "$service liveness status: $health_status (check \${attempt}/\${max_attempts})"
                     all_healthy=0
                     if [ "$health_status" = "unhealthy" ] || [ "$health_status" = "exited" ] || [ "$health_status" = "dead" ]; then
-                      echo "::error::$service failed its health check."
+                      echo "::error::$service failed its liveness health check."
                       compose ps
                       container_health_log="$(docker inspect --format '{{range .State.Health.Log}}{{println .End "exit=" .ExitCode .Output}}{{end}}' "$container_id" 2>/dev/null || true)"
                       if [ -n "$container_health_log" ]; then
                         echo "Docker healthcheck history for $service:"
-                        printf '%s\\n' "$container_health_log"
+                        printf '%s\n' "$container_health_log"
                       fi
                       if [ "$service" = "core" ]; then
                         echo "Core API readiness response:"
-                        docker exec "$container_id" python -c '
-import urllib.request, urllib.error
-url = "http://127.0.0.1:8000/readyz"
-try:
-    with urllib.request.urlopen(url, timeout=5) as response:
-        print(response.status, response.read().decode())
-except urllib.error.HTTPError as exc:
-    print("HTTP", exc.code)
-    print(exc.read().decode())
-except Exception as exc:
-    print(type(exc).__name__, str(exc))
-' || true
+                        probe_core_readiness "$container_id" || true
                       fi
                       compose logs --tail=120 "$service"
                       return 1
                     fi
                   fi
                 done
+
+                # Liveness and readiness are separate: dependencies may need a
+                # little time after the Django process begins serving requests.
+                if [ -n "$core_container_id" ]; then
+                  if last_core_readiness="$(probe_core_readiness "$core_container_id" 2>&1)"; then
+                    :
+                  else
+                    all_healthy=0
+                    if [ "$attempt" -eq 1 ] || [ "$((attempt % 6))" -eq 0 ]; then
+                      echo "Core API is alive but not ready yet (check \${attempt}/\${max_attempts}):"
+                      printf '%s\n' "$last_core_readiness"
+                    fi
+                  fi
+                fi
+
                 if [ "$all_healthy" -eq 1 ]; then
                   echo "Frontend, core API, AI and realtime are healthy."
+                  echo "Core readiness:"
+                  printf '%s\n' "$last_core_readiness"
                   return 0
                 fi
                 if [ "$attempt" -lt "$max_attempts" ]; then sleep 5; fi
                 attempt=$((attempt + 1))
               done
-              echo "::error::App services did not become healthy within 180 seconds."
+              echo "::error::App services did not become ready within 180 seconds."
+              echo "Last Core API readiness response:"
+              printf '%s\n' "$last_core_readiness"
               compose ps
-              compose logs --tail=80 frontend core ai realtime
+              compose logs --tail=120 frontend core ai realtime
               return 1
             }
             wait_for_app_health
