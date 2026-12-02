@@ -92,7 +92,7 @@ export function HeroPanel({
       >
         <Box sx={{ minWidth: 0 }}>
           {phoneFaces ? (
-            <Box sx={{ display: { xs: "flex", sm: "none" }, alignItems: "center", gap: 1.5, mb: 2 }}>
+            <Box sx={{ display: { xs: "flex", sm: "none" }, flexWrap: "wrap", alignItems: "center", gap: 1.5, rowGap: 1.25, mb: 2 }}>
               <AvatarStack seeds={phoneFaces} size={36} label={scene?.label} />
               {scene?.badge ?? null}
             </Box>

@@ -74,6 +74,12 @@ export const authApi = {
     return data;
   },
 
+  /** Change your own name or language (ADR-029). Email can't be changed here. */
+  updateMe: async (changes: Partial<Pick<User, "full_name" | "language">>): Promise<User> => {
+    const { data } = await api.patch<User>("/auth/me/", changes);
+    return data;
+  },
+
   verifyEmail: async (token: string): Promise<{ detail: string }> => {
     const { data } = await api.post("/auth/verify-email/", { token });
     return data;

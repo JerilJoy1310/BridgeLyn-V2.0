@@ -34,6 +34,7 @@ import {
   type AvailabilityWindow,
   type MentorSession,
 } from "@bridgelyn/mentorship";
+import { MentorLearnCard } from "@bridgelyn/learn";
 import { NotificationBell } from "@bridgelyn/notifications";
 
 function when(iso: string): string {
@@ -335,6 +336,7 @@ export function MentorDashboard(): React.ReactNode {
                   </CardContent>
                 </Card>
               ))}
+              <MentorLearnCard />
             </Stack>
           </Grid>
         </Grid>

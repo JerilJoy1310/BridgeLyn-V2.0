@@ -9,6 +9,8 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, Permis
 from django.db import models
 from django.utils import timezone
 
+from .languages import DEFAULT_LANGUAGE, LANGUAGE_CHOICES
+
 
 class UserRole(models.TextChoices):
     STUDENT = "student", "Student"
@@ -64,6 +66,11 @@ class User(AbstractBaseUser, PermissionsMixin):
         choices=UserRole.choices,
         default=UserRole.STUDENT,
         db_index=True,
+    )
+
+    # The language the app and Jo use for this person (ADR-029).
+    language = models.CharField(
+        max_length=8, choices=LANGUAGE_CHOICES, default=DEFAULT_LANGUAGE
     )
 
     # Status flags

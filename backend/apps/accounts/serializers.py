@@ -21,15 +21,25 @@ class UserSerializer(serializers.ModelSerializer):
             "email",
             "full_name",
             "role",
+            "language",
             "email_verified",
             "date_joined",
         )
         read_only_fields = (
             "id",
             "role",
+            "language",
             "email_verified",
             "date_joined",
         )
+
+
+class MeUpdateSerializer(serializers.ModelSerializer):
+    """What a signed-in person may change about themselves: name and language."""
+
+    class Meta:
+        model = User
+        fields = ("full_name", "language")
 
 
 class StudentRegistrationSerializer(serializers.ModelSerializer):

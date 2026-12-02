@@ -1553,6 +1553,34 @@ sources. Home page test covers it.
 
 ---
 
+## Session 43 — Learn, Research, 12 languages, careers and mentor reviews
+
+**Trigger:** the founder shared a feature video and AhamX's launch: add what
+Bridgelyn is missing (open-source learning content, research, personalised
+learning, upskilling, many languages) without changing the design; then more
+courses from basic to advanced, dashboards for students and mentors, mentor
+courses and tasks, and per course: job titles, skills, salary trend, free labs
+and a cartoon.
+
+**Built:** ADR-029 and ADR-030.
+- Learn: 14 paths, 42 modules, 126 lessons, 378 check questions and 42 projects
+  (Backend, Frontend, Data, AI/ML, Cloud & DevOps, Research, Career readiness,
+  Git & GitHub, Python, DSA, System design, Generative AI, Cybersecurity, and
+  Mentoring for mentors), spaced review, readiness with evidence, Ask Jo,
+  on-demand lesson translation.
+- Careers panel (roles, skills, India salary bands with sources, checked
+  December 2026), free labs and a cartoon on every path card and page.
+- Mentor project reviews (`/mentor/reviews`, nav for mentors and admins),
+  Learning card on the student dashboard, Project reviews card on the mentor
+  dashboard.
+- Research page; 12 languages across the app and the home page.
+
+**Notes:** translations are machine-made — have native speakers review them.
+Re-check salary bands every quarter (`apps/learning/content/careers.py`).
+Lesson translation and grounded answers need an AI key.
+
+---
+
 ## How to add a new session entry
 
 At the end of every working session, append:

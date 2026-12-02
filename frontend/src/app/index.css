@@ -4,9 +4,13 @@
 
 @layer base {
   html {
+    /* Indian scripts fall through to self-hosted Noto Sans (ADR-029). */
     font-family:
-      "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont,
-      "Segoe UI", Roboto, sans-serif;
+      "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter",
+      "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Tamil Variable",
+      "Noto Sans Telugu Variable", "Noto Sans Kannada Variable", "Noto Sans Malayalam Variable",
+      "Noto Sans Gujarati Variable", "Noto Sans Gurmukhi Variable", "Noto Sans Oriya Variable",
+      system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   /*
    * Body background + text colour are owned by MUI's CssBaseline so they follow
@@ -26,8 +30,23 @@
   h1,
   h2,
   h3 {
-    font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    font-family:
+      "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter",
+      "Noto Sans Devanagari Variable", "Noto Sans Bengali Variable", "Noto Sans Tamil Variable",
+      "Noto Sans Telugu Variable", "Noto Sans Kannada Variable", "Noto Sans Malayalam Variable",
+      "Noto Sans Gujarati Variable", "Noto Sans Gurmukhi Variable", "Noto Sans Oriya Variable",
+      system-ui, sans-serif;
     letter-spacing: -0.03em;
+  }
+  /*
+   * Indian scripts (ADR-029): stacked vowel signs need taller lines, negative
+   * tracking breaks joined letters, and long compound words must wrap inside
+   * their column. English keeps the tight display type above.
+   */
+  html:not(:lang(en)) :is(h1, h2, h3) {
+    letter-spacing: 0 !important;
+    line-height: 1.25 !important;
+    overflow-wrap: anywhere;
   }
   ::selection {
     background-color: #ffc531;
@@ -36,6 +55,14 @@
 }
 
 @layer components {
+  /* The home headline steps down a size in Indian languages, whose words run longer. */
+  html:not(:lang(en)) .hero-title {
+    font-size: clamp(2rem, 4.4vw, 3.4rem);
+  }
+  /* …and the faces + one-liner under it may stack on a phone rather than clip. */
+  html:not(:lang(en)) .hero-proof-row {
+    flex-wrap: wrap;
+  }
   /* Proof highlighter behind a word; ink text stays readable on it. */
   .mark-proof {
     background-image: linear-gradient(transparent 58%, #ffc531 58%, #ffc531 94%, transparent 94%);

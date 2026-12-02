@@ -14,6 +14,8 @@ from django.db import models
 class InitiativeKind(models.TextChoices):
     PROJECT = "project", "Project"
     INITIATIVE = "initiative", "Initiative"
+    # A research collaboration, listed in the Research hub too (ADR-029).
+    RESEARCH = "research", "Research collaboration"
 
 
 class InitiativeStatus(models.TextChoices):

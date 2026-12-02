@@ -3,13 +3,13 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-import { Brand } from "@bridgelyn/maya-kit";
+import { Brand, LanguageSwitcher, useTranslation, type TFunction } from "@bridgelyn/maya-kit";
 
-const navLinks = [
-  { to: "/#paradox", label: "Why now" },
-  { to: "/product", label: "Product" },
-  { to: "/product#mentorship", label: "Mentors" },
-  { to: "/#recruiters", label: "Recruiters" },
+const navLinks = (t: TFunction) => [
+  { to: "/#paradox", label: t("Why now") },
+  { to: "/product", label: t("Product") },
+  { to: "/product#mentorship", label: t("Mentors") },
+  { to: "/#recruiters", label: t("Recruiters") },
 ];
 
 interface NavProps {
@@ -18,6 +18,8 @@ interface NavProps {
 }
 
 export function Nav({ tone = "light" }: NavProps) {
+  const { t } = useTranslation("marketing");
+  const links = navLinks(t);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -70,12 +72,12 @@ export function Nav({ tone = "light" }: NavProps) {
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3 sm:px-6">
-        <Link to="/" aria-label="Bridgelyn home" className="flex items-center">
+        <Link to="/" aria-label={t("Bridgelyn home")} className="flex items-center">
           <Brand variant={dark ? "light" : "dark"} component="span" />
         </Link>
 
         <nav className={`hidden items-center gap-8 text-sm font-medium md:flex ${linkClass}`}>
-          {navLinks.map((l) => (
+          {links.map((l) => (
             <Link key={l.to} to={l.to} className="transition">
               {l.label}
             </Link>
@@ -83,23 +85,27 @@ export function Nav({ tone = "light" }: NavProps) {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <LanguageSwitcher display="label" onDark={dark} />
           <Link to="/login" className={signInClass}>
-            Sign in
+            {t("Sign in")}
           </Link>
           <Link to="/register/student" className={ctaClass}>
-            Get started
+            {t("Get started")}
           </Link>
         </div>
 
-        <button
-          type="button"
-          className={burgerClass}
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <div className="flex items-center gap-1 md:hidden">
+          <LanguageSwitcher display="icon" onDark={dark} />
+          <button
+            type="button"
+            className={burgerClass}
+            aria-label={open ? t("Close menu") : t("Open menu")}
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -113,7 +119,7 @@ export function Nav({ tone = "light" }: NavProps) {
             className="border-t border-bridgecanvas-300 bg-bridgecanvas md:hidden"
           >
             <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4 text-base font-medium text-bridgeink">
-              {navLinks.map((l) => (
+              {links.map((l) => (
                 <Link
                   key={l.to}
                   to={l.to}
@@ -127,25 +133,25 @@ export function Nav({ tone = "light" }: NavProps) {
                   to="/login"
                   className="flex min-h-[44px] items-center justify-center rounded-full border border-bridgeink/40 px-4 py-2.5 text-sm font-medium text-stone-700"
                 >
-                  Sign in
+                  {t("Sign in")}
                 </Link>
                 <Link
                   to="/register/student"
                   className="flex min-h-[44px] items-center justify-center rounded-full bg-bridgeaction px-4 py-2.5 text-sm font-semibold text-white"
                 >
-                  Get started as a student
+                  {t("Get started as a student")}
                 </Link>
                 <Link
                   to="/apply/mentor"
                   className="flex min-h-[44px] items-center justify-center rounded-full border border-bridgeink/40 px-4 py-2.5 text-sm font-medium text-stone-700"
                 >
-                  Apply to mentor
+                  {t("Apply to mentor")}
                 </Link>
                 <Link
                   to="/register/recruiter"
                   className="flex min-h-[44px] items-center justify-center rounded-full border border-bridgeink/40 px-4 py-2.5 text-sm font-medium text-stone-700"
                 >
-                  Hire verified talent
+                  {t("Hire verified talent")}
                 </Link>
               </div>
             </nav>

@@ -74,6 +74,8 @@ LOCAL_APPS = [
     "apps.conferences",
     "apps.support",
     "apps.community",
+    "apps.learning",
+    "apps.research",
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -296,6 +298,10 @@ CACHES = {
 # ------------------------------------------------------------------------
 EMAIL_BACKEND = env("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env("EMAIL_FROM", default="no-reply@bridgelyn.in")
+
+# Research hub (ADR-029): OpenAlex asks callers to identify themselves.
+OPENALEX_MAILTO = env("OPENALEX_MAILTO", default="no-reply@bridgelyn.in")
+OPENALEX_TIMEOUT = env.float("OPENALEX_TIMEOUT", default=8.0)
 EMAIL_HOST = env("EMAIL_HOST", default="")
 EMAIL_PORT = env.int("EMAIL_PORT", default=587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")

@@ -11,11 +11,12 @@ import {
 import { Link } from "react-router-dom";
 // Sparkles kept as a default-icon fallback in BentoCard below.
 
-import { AvatarStack, fadeUp } from "@bridgelyn/maya-kit";
+import { AvatarStack, Trans, fadeUp, useTranslation, type TFunction } from "@bridgelyn/maya-kit";
 
 import { Backdrop } from "./Backdrop";
 
 export function PillarsBento() {
+  const { t } = useTranslation("marketing");
   return (
     <section id="product" className="relative isolate overflow-hidden bg-bridgedeep px-5 py-24 text-white sm:px-6 sm:py-32">
       <Backdrop tone="dark" arcs="top-right" echo="bottom-left" />
@@ -28,17 +29,17 @@ export function PillarsBento() {
           className="mb-12 max-w-3xl"
         >
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction-300">
-            What we built
+            {t("What we built")}
           </p>
           <h2 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl">
-            One ecosystem for{" "}
-            <span className="text-bridgeaction-300">credibility</span>, not just
-            visibility.
+            <Trans
+              t={t}
+              i18nKey="One ecosystem for <hl>credibility</hl>, not just visibility."
+              components={{ hl: <span className="text-bridgeaction-300" /> }}
+            />
           </h2>
           <p className="mt-4 text-lg text-white/70">
-            Five products under one platform. Each one verified, evidence-based,
-            and built around what students actually need to convert ambition
-            into outcomes.
+            {t("Five products under one platform. Each one verified, evidence-based, and built around what students actually need to convert ambition into outcomes.")}
           </p>
         </motion.header>
 
@@ -49,9 +50,9 @@ export function PillarsBento() {
           {/* ATS */}
           <BentoCard
             className="bg-white text-bridgeink lg:col-span-2"
-            eyebrow="Assessment"
-            title="ATS Score · 92"
-            body="From rejection black-hole to recruiter-ready in one analysis."
+            eyebrow={t("Assessment")}
+            title={t("ATS Score · 92")}
+            body={t("From rejection black-hole to recruiter-ready in one analysis.")}
             visual={<ATSVisual />}
             href="/product#ats"
             accent="text-bridgeaction"
@@ -61,9 +62,9 @@ export function PillarsBento() {
           {/* Mentorship */}
           <BentoCard
             className="bg-white text-bridgeink lg:col-span-2"
-            eyebrow="Mentorship"
-            title="Verified mentors only"
-            body="Identity, credentials, and domain expertise — checked before any session."
+            eyebrow={t("Mentorship")}
+            title={t("Verified mentors only")}
+            body={t("Identity, credentials, and domain expertise — checked before any session.")}
             icon={Handshake}
             accent="text-bridgeaction"
             visual={<MentorVisual />}
@@ -74,9 +75,9 @@ export function PillarsBento() {
           <BentoCard
             className="bg-bridgeaction text-white lg:col-span-2"
             accent="text-white/85"
-            eyebrow="Community"
-            title="Projects Hub"
-            body="Launch initiatives. Build teams. Ship work that proves itself."
+            eyebrow={t("Community")}
+            title={t("Projects Hub")}
+            body={t("Launch initiatives. Build teams. Ship work that proves itself.")}
             icon={Users}
           />
 
@@ -84,9 +85,9 @@ export function PillarsBento() {
           <BentoCard
             className="border border-white/10 bg-bridgedeep text-white lg:col-span-2"
             accent="text-bridgeaction-300"
-            eyebrow="Opportunity"
-            title="Discovered, not buried"
-            body="Recruiters search by evidence — XP, projects, endorsements, scores."
+            eyebrow={t("Opportunity")}
+            title={t("Discovered, not buried")}
+            body={t("Recruiters search by evidence — XP, projects, endorsements, scores.")}
             icon={Compass}
           />
         </div>
@@ -97,14 +98,15 @@ export function PillarsBento() {
 
 // Jo spotlight — fills the dominant 4x2 tile with an "agent worklog" that
 // shows Jo *doing* things (agentic), not just answering.
-const joWorklog = [
-  { label: "Built 90-day roadmap → Backend Engineer" },
-  { label: "Audited résumé · ATS score 92" },
-  { label: "Found 3 skill gaps · generated practice set" },
-  { label: "Running mock interview · 12 questions", active: true },
+const joWorklog = (t: TFunction) => [
+  { label: t("Built 90-day roadmap → Backend Engineer") },
+  { label: t("Audited résumé · ATS score 92") },
+  { label: t("Found 3 skill gaps · generated practice set") },
+  { label: t("Running mock interview · 12 questions"), active: true },
 ];
 
 function JoSpotlightCard() {
+  const { t } = useTranslation("marketing");
   return (
     <motion.article
       variants={fadeUp}
@@ -117,22 +119,21 @@ function JoSpotlightCard() {
         <div className="flex flex-col">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgejo-300">
-              Intelligence
+              {t("Intelligence")}
             </p>
             <Brain className="h-5 w-5 text-bridgejo-300" aria-hidden />
           </div>
           <h3 className="mt-4 text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
-            Jo · agentic AI
+            {t("Jo · agentic AI")}
           </h3>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/70">
-            Career roadmaps, résumé audits, skill gaps, mock interviews — all
-            done, not just answered.
+            {t("Career roadmaps, résumé audits, skill gaps, mock interviews — all done, not just answered.")}
           </p>
           <Link
             to="/product#jo"
             className="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-semibold text-bridgejo-300 transition hover:text-white"
           >
-            Tour Jo
+            {t("Tour Jo")}
             <span aria-hidden>→</span>
           </Link>
         </div>
@@ -144,10 +145,10 @@ function JoSpotlightCard() {
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
               <span className="h-2.5 w-2.5 rounded-full bg-bridgeproof" />
             </span>
-            <p className="text-xs font-medium text-white/60">Jo · worklog</p>
+            <p className="text-xs font-medium text-white/60">{t("Jo · worklog")}</p>
           </div>
           <ul className="mt-4 space-y-3.5">
-            {joWorklog.map((task) => (
+            {joWorklog(t).map((task) => (
               <WorklogRow key={task.label} label={task.label} active={task.active} />
             ))}
           </ul>
@@ -200,6 +201,7 @@ function BentoCard({
   accent = "text-bridgeaction",
   icon: Icon = Sparkles,
 }: BentoCardProps) {
+  const { t } = useTranslation("marketing");
   return (
     <motion.article
       variants={fadeUp}
@@ -227,7 +229,7 @@ function BentoCard({
             to={href}
             className={`mt-auto inline-flex items-center gap-2 text-sm font-semibold ${accent} transition hover:opacity-80`}
           >
-            Learn more
+            {t("Learn more")}
             <span aria-hidden>→</span>
           </Link>
         ) : null}
@@ -238,11 +240,12 @@ function BentoCard({
 
 // Sub-visuals -------------------------------------------------------------
 function ATSVisual() {
+  const { t } = useTranslation("marketing");
   return (
     <div className="mt-4 grid grid-cols-3 gap-2">
       <ScoreCell label="ATS" value={92} accent="bg-bridgeproof text-bridgeink" />
-      <ScoreCell label="Quality" value={78} accent="bg-bridgedeep text-white" />
-      <ScoreCell label="Match" value={64} accent="bg-bridgeaction text-white" />
+      <ScoreCell label={t("Quality")} value={78} accent="bg-bridgedeep text-white" />
+      <ScoreCell label={t("Match")} value={64} accent="bg-bridgeaction text-white" />
     </div>
   );
 }
@@ -257,9 +260,10 @@ function ScoreCell({ label, value, accent }: { label: string; value: number; acc
 }
 
 function MentorVisual() {
+  const { t } = useTranslation("marketing");
   return (
     <div className="relative mt-4 flex items-center">
-      <AvatarStack seeds={["bl-11", "bl-31", "bl-26", "bl-12"]} size={40} label="Verified mentors" />
+      <AvatarStack seeds={["bl-11", "bl-31", "bl-26", "bl-12"]} size={40} label={t("Verified mentors")} />
       <div className="ml-4 grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-bridgecanvas-200 text-xs font-medium text-stone-600">
         +47
       </div>

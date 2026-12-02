@@ -2,20 +2,29 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Sparkles, Star } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { AvatarStack, Marquee, PersonAvatar, fadeUp, stagger } from "@bridgelyn/maya-kit";
+import {
+  AvatarStack,
+  Marquee,
+  PersonAvatar,
+  Trans,
+  fadeUp,
+  stagger,
+  useTranslation,
+  type TFunction,
+} from "@bridgelyn/maya-kit";
 
 import { Backdrop } from "./Backdrop";
 import { HeroBridge } from "./HeroBridge";
 
-const trustItems = [
-  "580M Indians aged 5–24",
-  "53,461 colleges",
-  "1,409 universities",
-  "70% skill-employable",
-  "Only 17% hired",
-  "India Skills Report 2026",
-  "Verified by mentors, not pedigrees",
-  "Built for the next 50M engineers",
+const trustItems = (t: TFunction) => [
+  t("580M Indians aged 5–24"),
+  t("53,461 colleges"),
+  t("1,409 universities"),
+  t("70% skill-employable"),
+  t("Only 17% hired"),
+  t("India Skills Report 2026"),
+  t("Verified by mentors, not pedigrees"),
+  t("Built for the next 50M engineers"),
 ];
 
 /**
@@ -25,6 +34,7 @@ const trustItems = [
  * Roles: action (CTA), proof (stamps, XP), Jo.
  */
 export function Hero() {
+  const { t } = useTranslation("marketing");
   return (
     <section className="relative isolate overflow-hidden bg-bridgecanvas text-bridgeink">
       <Backdrop tone="light" arcs="top-right" echo="bottom-left" sparks />
@@ -35,19 +45,24 @@ export function Hero() {
             className="inline-flex w-fit items-center gap-2 rounded-full bg-bridgejo-50 px-3 py-1.5 text-[13px] font-semibold text-bridgejo-700"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            AI-powered student operating system
+            {t("AI-powered student operating system")}
           </motion.span>
 
           <motion.h1
             variants={fadeUp}
-            className="text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]"
+            className="hero-title text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]"
           >
-            Talent is a <span className="mark-proof">proof</span> problem, not a pedigree one.
+            <Trans
+              t={t}
+              i18nKey="Talent is a <mark>proof</mark> problem, not a pedigree one."
+              components={{ mark: <span className="mark-proof" /> }}
+            />
           </motion.h1>
 
           <motion.p variants={fadeUp} className="max-w-xl text-lg leading-relaxed text-bridgemuted sm:text-xl">
-            Bridgelyn is the credibility layer for India's next 50 million engineers. Verified profiles. Agentic
-            guidance. Real mentors. Evidence-based hiring.
+            {t(
+              "Bridgelyn is the credibility layer for India's next 50 million engineers. Verified profiles. Agentic guidance. Real mentors. Evidence-based hiring.",
+            )}
           </motion.p>
 
           <motion.div variants={fadeUp} className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
@@ -55,33 +70,36 @@ export function Hero() {
               to="/register/student"
               className="group inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-full bg-bridgeaction px-7 text-base font-semibold text-white transition hover:bg-bridgeaction-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridgejo"
             >
-              Get started — it's free
+              {t("Get started — it's free")}
               <ArrowRight className="h-4 w-4 text-bridgeproof transition group-hover:translate-x-0.5" aria-hidden />
             </Link>
             <Link
               to="/register/recruiter"
               className="inline-flex min-h-[52px] items-center justify-center rounded-full border-[1.5px] border-bridgeink px-7 text-base font-semibold text-bridgeink transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bridgejo"
             >
-              Hire on Bridgelyn
+              {t("Hire on Bridgelyn")}
             </Link>
           </motion.div>
 
-          <motion.div variants={fadeUp} className="flex items-center gap-3">
+          <motion.div variants={fadeUp} className="hero-proof-row flex items-center gap-3">
             <AvatarStack seeds={["bl-4", "bl-8", "bl-30", "bl-27", "bl-36"]} size={40} />
-            <p className="text-sm font-semibold leading-snug text-bridgeink/80">
-              Students, mentors and recruiters
-              <br className="hidden sm:block" /> meet on proof, not pedigree.
+            <p className="min-w-0 text-sm font-semibold leading-snug text-bridgeink/80">
+              <Trans
+                t={t}
+                i18nKey="Students, mentors and recruiters<br/> meet on proof, not pedigree."
+                components={{ br: <br className="hidden sm:block" /> }}
+              />
             </p>
           </motion.div>
 
           <motion.ul variants={fadeUp} className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-bridgeink/80">
             <li className="inline-flex items-center gap-1.5">
               <Check className="h-4 w-4 text-bridgeaction" strokeWidth={2.6} aria-hidden />
-              Free forever for students
+              {t("Free forever for students")}
             </li>
             <li className="inline-flex items-center gap-1.5">
               <Check className="h-4 w-4 text-bridgeaction" strokeWidth={2.6} aria-hidden />
-              Verified by mentors, not pedigrees
+              {t("Verified by mentors, not pedigrees")}
             </li>
           </motion.ul>
         </motion.div>
@@ -94,7 +112,7 @@ export function Hero() {
       </div>
 
       <div className="border-y border-bridgecanvas-300 bg-white/60 py-4 text-bridgemuted">
-        <Marquee items={trustItems} />
+        <Marquee items={trustItems(t)} />
       </div>
     </section>
   );
@@ -104,6 +122,7 @@ const fieldLabel = "text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#8F
 
 /** An example passport — decorative, so it's hidden from assistive tech and described once. */
 function PassportVisual() {
+  const { t } = useTranslation("marketing");
   const reduce = useReducedMotion();
   return (
     <motion.div
@@ -113,8 +132,7 @@ function PassportVisual() {
       className="relative mx-auto w-full max-w-[560px] lg:h-[500px]"
     >
       <p className="sr-only">
-        Illustration: an example Talent Passport with stamps for a verified skill, a mentor endorsement and an ATS
-        score.
+        {t("Illustration: an example Talent Passport with stamps for a verified skill, a mentor endorsement and an ATS score.")}
       </p>
       <div aria-hidden className="flex flex-col gap-5 lg:block">
         <div className="relative overflow-hidden rounded-[18px] bg-bridgedeep p-6 text-white shadow-[0_30px_60px_-30px_rgba(10,31,23,0.55)] lg:absolute lg:left-6 lg:top-16 lg:w-[470px] lg:-rotate-[2.5deg]">
@@ -189,7 +207,7 @@ function PassportVisual() {
           <span className="min-w-0">
             <span className="block text-[13px] font-bold text-bridgejo-700">Jo</span>
             <span className="mt-0.5 block text-sm leading-snug text-bridgeink">
-              Route planned: 12 weeks to Backend Engineer. Today's practice takes 8 minutes.
+              {t("Route planned: 12 weeks to Backend Engineer. Today's practice takes 8 minutes.")}
             </span>
           </span>
         </div>

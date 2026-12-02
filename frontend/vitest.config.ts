@@ -24,6 +24,8 @@ const aliases: Record<string, string> = {
   "@bridgelyn/conferences": "./src/modules/conferences",
   "@bridgelyn/support": "./src/modules/support",
   "@bridgelyn/community": "./src/modules/community",
+  "@bridgelyn/learn": "./src/modules/learn",
+  "@bridgelyn/research": "./src/modules/research",
   "@bridgelyn/marketing": "./src/modules/marketing",
   "@bridgelyn/student": "./src/modules/student",
   "@bridgelyn/mentor": "./src/modules/mentor",

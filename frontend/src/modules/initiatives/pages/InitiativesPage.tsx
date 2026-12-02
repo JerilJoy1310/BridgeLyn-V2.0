@@ -153,6 +153,7 @@ export function InitiativesPage() {
                   >
                     <MenuItem value="project">Project</MenuItem>
                     <MenuItem value="initiative">Initiative</MenuItem>
+                    <MenuItem value="research">Research collaboration</MenuItem>
                   </TextField>
                   <TextField
                     label="Title"
@@ -223,7 +224,11 @@ export function InitiativesPage() {
                             variant="outlined"
                             color="primary"
                             label={
-                              it.kind === "project" ? "Project" : "Initiative"
+                              it.kind === "project"
+                                ? "Project"
+                                : it.kind === "research"
+                                  ? "Research"
+                                  : "Initiative"
                             }
                           />
                         </Box>

@@ -18,7 +18,7 @@ from .serializers import (
 
 
 class InitiativeListCreateView(generics.ListCreateAPIView):
-    """GET (browse open, ?category=) + POST (create) /api/initiatives/."""
+    """GET (browse open, ?category= ?kind=) + POST (create) /api/initiatives/."""
 
     permission_classes = (IsAuthenticated,)
 
@@ -27,6 +27,9 @@ class InitiativeListCreateView(generics.ListCreateAPIView):
         category = self.request.query_params.get("category")
         if category:
             qs = qs.filter(category=category)
+        kind = self.request.query_params.get("kind")
+        if kind:
+            qs = qs.filter(kind=kind)
         return qs
 
     def get_serializer_class(self):

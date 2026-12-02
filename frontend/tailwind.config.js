@@ -1,6 +1,18 @@
 /** @type {import('tailwindcss').Config} */
 // Brand values mirror src/modules/maya-kit/theme/tokens.ts (ADR-025).
 // tests/tokens.test.ts in maya-kit fails if these drift from the tokens.
+const INDIC = [
+  "Noto Sans Devanagari Variable",
+  "Noto Sans Bengali Variable",
+  "Noto Sans Tamil Variable",
+  "Noto Sans Telugu Variable",
+  "Noto Sans Kannada Variable",
+  "Noto Sans Malayalam Variable",
+  "Noto Sans Gujarati Variable",
+  "Noto Sans Gurmukhi Variable",
+  "Noto Sans Oriya Variable",
+];
+
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
@@ -27,9 +39,11 @@ export default {
         bridgered: { DEFAULT: "#C4320A", 300: "#F97066" },
         bridgeamber: { DEFAULT: "#A15C07", 300: "#FDB022" },
       },
+      // Indian scripts fall through to self-hosted Noto Sans (ADR-029). Keep in
+      // step with INDIC_FONT_FAMILIES in maya-kit/i18n/fonts.ts.
       fontFamily: {
-        sans: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
-        display: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"],
+        sans: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", ...INDIC, "system-ui", "sans-serif"],
+        display: ["Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter", ...INDIC, "system-ui", "sans-serif"],
         mono: ["JetBrains Mono Variable", "JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
         wordmark: ["Inter", "system-ui", "sans-serif"],
       },

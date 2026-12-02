@@ -1,20 +1,21 @@
 import { animate, motion, useInView, useMotionValue, useTransform } from "framer-motion";
 import { useEffect, useRef } from "react";
 
-import { PersonAvatar } from "@bridgelyn/maya-kit";
+import { PersonAvatar, Trans, useTranslation, type TFunction } from "@bridgelyn/maya-kit";
 
 import { Backdrop } from "./Backdrop";
 
 const CROWD = Array.from({ length: 18 }, (_, i) => `crowd-${i + 1}`);
 
-const goals = [
-  { value: 50_000, label: "students building their future", accent: "text-bridgeproof" },
-  { value: 5_000, label: "organisations hiring top talent", accent: "text-bridgeaction-300" },
-  { value: 100, label: "countries — global reach", accent: "text-bridgeaction-300" },
-  { value: 10_000, label: "recognitions earned by students", accent: "text-bridgeaction-300" },
+const goals = (t: TFunction) => [
+  { value: 50_000, label: t("students building their future"), accent: "text-bridgeproof" },
+  { value: 5_000, label: t("organisations hiring top talent"), accent: "text-bridgeaction-300" },
+  { value: 100, label: t("countries — global reach"), accent: "text-bridgeaction-300" },
+  { value: 10_000, label: t("recognitions earned by students"), accent: "text-bridgeaction-300" },
 ];
 
 export function ImpactNumbers() {
+  const { t } = useTranslation("marketing");
   return (
     <section className="relative isolate overflow-hidden bg-bridgedeep px-5 py-24 text-white sm:px-6 sm:py-32">
       <Backdrop tone="dark" arcs="bottom-right" sparks />
@@ -24,16 +25,19 @@ export function ImpactNumbers() {
       />
       <div className="relative mx-auto max-w-6xl">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">
-          Impact goals · projected at scale
+          {t("Impact goals · projected at scale")}
         </p>
         <h2 className="mt-3 text-4xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
-          Built for the next{" "}
-          <span className="text-bridgeaction-300">580 million</span> Indians under 24.
+          <Trans
+            t={t}
+            i18nKey="Built for the next <hl>580 million</hl> Indians under 24."
+            components={{ hl: <span className="text-bridgeaction-300" /> }}
+          />
         </h2>
 
         <div className="mt-16 grid gap-12 sm:grid-cols-2">
-          {goals.map((g) => (
-            <Stat key={g.label} value={g.value} label={g.label} accent={g.accent} />
+          {goals(t).map((g) => (
+            <Stat key={g.value} value={g.value} label={g.label} accent={g.accent} />
           ))}
         </div>
 

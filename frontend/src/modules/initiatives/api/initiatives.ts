@@ -1,6 +1,6 @@
 import { api } from "@bridgelyn/auth";
 
-export type InitiativeKind = "project" | "initiative";
+export type InitiativeKind = "project" | "initiative" | "research";
 
 export interface Initiative {
   id: string;

@@ -41,6 +41,7 @@ from .serializers import (
     EmailVerificationSerializer,
     GoogleAuthSerializer,
     LinkedInAuthSerializer,
+    MeUpdateSerializer,
     PasswordChangeSerializer,
     StudentRegistrationSerializer,
     UserSerializer,
@@ -240,13 +241,22 @@ class VerifyEmailView(APIView):
 
 
 class MeView(generics.RetrieveAPIView):
-    """GET /api/auth/me — current user profile (any role)."""
+    """GET /api/auth/me — current user profile (any role).
+
+    PATCH changes only the person's name and language (ADR-029).
+    """
 
     serializer_class = UserSerializer
     permission_classes = (IsAuthenticated,)
 
     def get_object(self):
         return self.request.user
+
+    def patch(self, request, *args, **kwargs):
+        serializer = MeUpdateSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(UserSerializer(request.user).data)
 
 
 class LogoutView(APIView):

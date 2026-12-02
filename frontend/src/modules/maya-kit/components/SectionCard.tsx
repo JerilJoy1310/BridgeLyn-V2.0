@@ -38,7 +38,7 @@ export function SectionCard({
   return (
     <Card sx={{ height: "100%", display: "flex", flexDirection: "column", ...sx }}>
       {title ? (
-        <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, px: pad, pt: pad, pb: flush ? 2 : 0 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 1.25, px: pad, pt: pad, pb: flush ? 2 : 0 }}>
           {Icon ? (
             <Box
               aria-hidden
@@ -57,7 +57,8 @@ export function SectionCard({
               <Icon size={18} />
             </Box>
           ) : null}
-          <Box sx={{ minWidth: 0, flex: 1, pt: Icon ? 0.5 : 0 }}>
+          {/* The action drops below the title when a long title (or language) needs the room. */}
+          <Box sx={{ minWidth: 0, flex: "1 1 160px", pt: Icon ? 0.5 : 0 }}>
             <Typography variant="h6" component={headingLevel} sx={{ fontSize: 17, lineHeight: 1.3 }}>
               {title}
             </Typography>
@@ -67,7 +68,7 @@ export function SectionCard({
               </Typography>
             ) : null}
           </Box>
-          {action ? <Box sx={{ flexShrink: 0, ml: 1 }}>{action}</Box> : null}
+          {action ? <Box sx={{ flexShrink: 0, ml: "auto" }}>{action}</Box> : null}
         </Box>
       ) : null}
       <Box sx={{ flex: 1, px: flush ? 0 : pad, pt: title ? (flush ? 0 : 2) : pad, pb: flush ? 1 : pad }}>{children}</Box>

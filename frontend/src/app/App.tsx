@@ -18,8 +18,13 @@ import { ScrollToHash } from "./ScrollToHash";
 // barrel becomes its own chunk, loaded on demand, so the marketing entry no
 // longer ships the whole authenticated app. The auth module stays eager — it's
 // statically imported by main.tsx (store + ThemeProvider) and on the entry path.
+// Modules with their own translations (ADR-029) wait for the chosen language's
+// file before their first paint, so nobody sees English flash first.
 const MarketingHomePage = lazy(() =>
-  import("@bridgelyn/marketing").then((m) => ({ default: m.MarketingHomePage })),
+  import("@bridgelyn/marketing").then(async (m) => {
+    await m.marketingTranslations;
+    return { default: m.MarketingHomePage };
+  }),
 );
 const ProductPage = lazy(() =>
   import("@bridgelyn/marketing").then((m) => ({ default: m.ProductPage })),
@@ -112,6 +117,42 @@ const AdminSupportPage = lazy(() =>
 );
 const CommunityLinksPage = lazy(() =>
   import("@bridgelyn/community").then((m) => ({ default: m.CommunityLinksPage })),
+);
+const LearnPage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.LearnPage };
+  }),
+);
+const PathPage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.PathPage };
+  }),
+);
+const ConceptPage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.ConceptPage };
+  }),
+);
+const ReviewPage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.ReviewPage };
+  }),
+);
+const ProjectReviewsPage = lazy(() =>
+  import("@bridgelyn/learn").then(async (m) => {
+    await m.learnTranslations;
+    return { default: m.ProjectReviewsPage };
+  }),
+);
+const ResearchPage = lazy(() =>
+  import("@bridgelyn/research").then(async (m) => {
+    await m.researchTranslations;
+    return { default: m.ResearchPage };
+  }),
 );
 
 export function App() {
@@ -340,6 +381,54 @@ export function App() {
               element={
                 <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>
                   <CommunityLinksPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/learn"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "super_admin"]}>
+                  <LearnPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/learn/review"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "super_admin"]}>
+                  <ReviewPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/learn/paths/:slug"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "super_admin"]}>
+                  <PathPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/learn/lessons/:slug"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "super_admin"]}>
+                  <ConceptPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mentor/reviews"
+              element={
+                <ProtectedRoute allow={["mentor", "super_admin"]}>
+                  <ProjectReviewsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/research"
+              element={
+                <ProtectedRoute allow={["student", "mentor", "super_admin"]}>
+                  <ResearchPage />
                 </ProtectedRoute>
               }
             />

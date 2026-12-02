@@ -19,6 +19,7 @@ import {
   Typography,
   brand,
   type PassportStamp,
+  useTranslation,
 } from "@bridgelyn/maya-kit";
 import { NotificationBell, notificationsApi } from "@bridgelyn/notifications";
 import { gamificationApi, type MyXP } from "@bridgelyn/gamification";
@@ -29,6 +30,7 @@ import { assessmentsApi } from "@bridgelyn/assessments";
 import { atsApi, type ResumeAnalysis } from "@bridgelyn/ats";
 import { verificationApi, type VerificationKind } from "@bridgelyn/verification";
 import { joApi, type CareerRoadmap } from "@bridgelyn/jo-ai";
+import { StudentLearnCard } from "@bridgelyn/learn";
 
 import { routeFrom } from "../utils/route";
 
@@ -74,6 +76,7 @@ function passportIdFor(userId: string | undefined): string | undefined {
 }
 
 export function StudentDashboard() {
+  const { t } = useTranslation();
   const [d, setD] = useState<DashboardData | null>(null);
   const navigate = useNavigate();
   const user = useAppSelector((s) => s.auth.user);
@@ -161,9 +164,11 @@ export function StudentDashboard() {
 
   return (
     <DashboardShell
-      title={name ? `Welcome back, ${name}` : "Welcome back"}
+      title={name ? t("Welcome back, {{name}}", { name }) : t("Welcome back")}
       description={
-        track ? `Working towards ${track}. Here's your proof so far and what's next.` : "Your proof so far, and what's next."
+        track
+          ? t("Working towards {{track}}. Here's your proof so far and what's next.", { track })
+          : t("Your proof so far, and what's next.")
       }
       actions={<NotificationBell />}
     >
@@ -288,6 +293,10 @@ export function StudentDashboard() {
               )}
             </CardContent>
           </Card>
+        </Grid>
+
+        <Grid size={12}>
+          <StudentLearnCard />
         </Grid>
 
         <Grid size={{ xs: 12, md: 7 }}>

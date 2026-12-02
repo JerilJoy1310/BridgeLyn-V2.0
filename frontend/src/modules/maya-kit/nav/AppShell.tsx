@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LogOut, Menu } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import AppBar from "@mui/material/AppBar";
 import Box from "@mui/material/Box";
@@ -19,6 +20,8 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { Brand } from "../components/Brand";
 import { BridgeArcs } from "../components/BridgeArcs";
 import { ThemeToggle } from "../components/ThemeToggle";
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
+import type { LanguageCode } from "../i18n/languages";
 import { brand, layout, radius, semantic } from "../theme/tokens";
 import { type NavItem } from "./navConfig";
 
@@ -34,6 +37,8 @@ interface AppShellProps {
   onSignOut?: () => void;
   /** Extra top-bar controls (e.g. the notification bell), placed before the theme toggle. */
   actions?: React.ReactNode;
+  /** Called after someone picks a language, e.g. to save it to their profile. */
+  onLanguageChange?: (code: LanguageCode) => void;
   children?: React.ReactNode;
 }
 
@@ -44,6 +49,11 @@ interface AppShellProps {
  * navigation is driven by `navItems` + `onNavigate` + `currentPath`, so it stays
  * router-free and lives in the maya-kit leaf. The authenticated DashboardShell
  * (in `auth`) wires user/logout.
+ *
+ * Labels, sections, the title and description go through `t()` (ADR-029):
+ * keys are the English text, so untranslated strings stay English. The
+ * language switcher sits in the top bar from `sm`, and at the foot of the
+ * drawer on phones, where the top bar has no room for it.
  */
 export function AppShell({
   title,
@@ -54,15 +64,22 @@ export function AppShell({
   userLabel,
   onSignOut,
   actions,
+  onLanguageChange,
   children,
 }: AppShellProps) {
+  const { t } = useTranslation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const theme = useTheme();
   const s = semantic[theme.palette.mode];
   const navBg = s.nav;
   const marker = theme.palette.mode === "light" ? brand.proof : brand.ink;
-  // The page's nav section ("Grow", "Opportunities") becomes its eyebrow.
-  const section = navItems.find((item) => item.path === currentPath)?.section;
+  // The active item is the longest nav path that matches, so /learn/paths/x
+  // keeps "Learn" lit. Its section ("Grow", "Opportunities") is the eyebrow.
+  const activePath = navItems
+    .map((item) => item.path)
+    .filter((path) => currentPath === path || currentPath.startsWith(`${path}/`))
+    .sort((a, b) => b.length - a.length)[0];
+  const section = navItems.find((item) => item.path === activePath)?.section;
   const lineColor = theme.palette.mode === "dark" ? brand.actionOnDark : brand.action;
 
   const navList = (
@@ -79,10 +96,10 @@ export function AppShell({
       <Box sx={{ height: layout.appbar, flexShrink: 0, display: "flex", alignItems: "center", px: 2.5 }}>
         <Brand align="left" component="div" />
       </Box>
-      <List component="nav" aria-label="Main" sx={{ px: 1.5, pt: 0.5, pb: 2, overflowY: "auto", flex: 1 }}>
+      <List component="nav" aria-label={t("Main")} sx={{ px: 1.5, pt: 0.5, pb: 2, overflowY: "auto", flex: 1 }}>
         {navItems.map((item, index) => {
           const Icon = item.icon;
-          const selected = currentPath === item.path;
+          const selected = item.path === activePath;
           // Render a section subheader when the section changes.
           const showSection = item.section && item.section !== navItems[index - 1]?.section;
           return (
@@ -102,7 +119,7 @@ export function AppShell({
                     mt: index === 0 ? 0 : 1.25,
                   }}
                 >
-                  {item.section}
+                  {t(item.section ?? "")}
                 </ListSubheader>
               ) : null}
               <ListItemButton
@@ -140,12 +157,12 @@ export function AppShell({
                   <Icon size={18} />
                 </ListItemIcon>
                 <ListItemText
-                  primary={item.label}
+                  primary={t(item.label)}
                   slotProps={{ primary: { sx: { fontSize: 14, fontWeight: selected ? 600 : 500 } } }}
                 />
                 {item.soon ? (
                   <Chip
-                    label="Soon"
+                    label={t("Soon")}
                     size="small"
                     variant="outlined"
                     sx={{ color: s.textMuted, borderColor: s.border, height: 22 }}
@@ -156,6 +173,9 @@ export function AppShell({
           );
         })}
       </List>
+      <Box sx={{ display: { xs: "block", sm: "none" }, px: 1.5, py: 1.5, borderTop: `1px solid ${s.divider}` }}>
+        <LanguageSwitcher display="row" onChange={onLanguageChange} />
+      </Box>
     </Box>
   );
 
@@ -179,14 +199,24 @@ export function AppShell({
             edge="start"
             onClick={() => setMobileOpen(true)}
             sx={{ display: { md: "none" }, width: 44, height: 44 }}
-            aria-label="Open navigation"
+            aria-label={t("Open navigation")}
           >
             <Menu size={22} />
           </IconButton>
           <Typography variant="h6" sx={{ flexGrow: 1, fontSize: { xs: "1rem", sm: "1.0625rem" } }} noWrap>
-            {title}
+            {t(title)}
           </Typography>
           {actions}
+          <LanguageSwitcher
+            display="icon"
+            onChange={onLanguageChange}
+            sx={{ display: { xs: "none", sm: "inline-flex", lg: "none" } }}
+          />
+          <LanguageSwitcher
+            display="label"
+            onChange={onLanguageChange}
+            sx={{ display: { xs: "none", lg: "inline-flex" } }}
+          />
           <ThemeToggle />
           {userLabel ? (
             <Typography variant="body2" color="text.secondary" sx={{ display: { xs: "none", md: "block" } }} noWrap>
@@ -194,8 +224,8 @@ export function AppShell({
             </Typography>
           ) : null}
           {onSignOut ? (
-            <Tooltip title="Sign out">
-              <IconButton onClick={onSignOut} aria-label="Sign out" sx={{ width: 44, height: 44 }}>
+            <Tooltip title={t("Sign out")}>
+              <IconButton onClick={onSignOut} aria-label={t("Sign out")} sx={{ width: 44, height: 44 }}>
                 <LogOut size={20} />
               </IconButton>
             </Tooltip>
@@ -278,7 +308,7 @@ export function AppShell({
                   color: "primary.main",
                 }}
               >
-                {section}
+                {t(section)}
               </Typography>
             ) : null}
             <Typography
@@ -286,11 +316,11 @@ export function AppShell({
               component="h1"
               sx={{ position: "relative", fontSize: { xs: "1.75rem", sm: "2.25rem" }, fontWeight: 800, letterSpacing: "-0.03em" }}
             >
-              {title}
+              {t(title)}
             </Typography>
             {description ? (
               <Typography color="text.secondary" sx={{ position: "relative", mt: 1, maxWidth: 680 }}>
-                {description}
+                {t(description)}
               </Typography>
             ) : null}
           </Box>

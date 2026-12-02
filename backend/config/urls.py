@@ -57,4 +57,6 @@ urlpatterns = [
     path("api/conferences/", include("apps.conferences.urls")),
     path("api/support/", include("apps.support.urls")),
     path("api/community/", include("apps.community.urls")),
+    path("api/learn/", include("apps.learning.urls")),
+    path("api/research/", include("apps.research.urls")),
 ]
