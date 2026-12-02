@@ -1,4 +1,5 @@
 import { Footer } from "../sections/Footer";
+import { BigQuestions } from "../sections/BigQuestions";
 import { Hero } from "../sections/Hero";
 import { ImpactNumbers } from "../sections/ImpactNumbers";
 import { IndustryShift } from "../sections/IndustryShift";
@@ -14,6 +15,7 @@ export function MarketingHomePage() {
       <Nav />
       <main>
         <Hero />
+        <BigQuestions />
         <StudentRoad />
         <TalentParadoxDark />
         <PillarsBento />

@@ -1539,6 +1539,18 @@ Docs: DEPLOYMENT-AWS → optional demo logins.
 **Notes:** The demo mentor is verified and bookable, so real students can see
 "Dr. Asha Rao" in Find a mentor; the demo student shows in talent search.
 
+## Session 42 — Home: the big questions (the hook)
+
+**Trigger:** the founder pointed out that the hook from the earlier dark home
+was missing: "Big questions". Design elsewhere unchanged.
+
+**Built:** `marketing/sections/BigQuestions.tsx`, right after the hero: the three
+questions ("Why does a degree still speak louder than what you've built?",
+"Why do only 17% actually get hired?", "What if your proof did the talking?")
+as cartoon speech bubbles from line-drawn students, answered by the Bridgelyn
+"B": "What's your proof? Let's build it." with a sign-up button and the 17%
+sources. Home page test covers it.
+
 ---
 
 ## How to add a new session entry

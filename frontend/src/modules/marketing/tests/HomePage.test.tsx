@@ -76,4 +76,20 @@ describe("MarketingHomePage", () => {
     renderHome();
     expect(screen.getByText(/students cross a bridge from campus to career/i)).toHaveClass("sr-only");
   });
+
+  it("opens with the big questions, answered by Bridgelyn", () => {
+    renderHome();
+    const section = screen.getByRole("heading", { name: "Big questions" }).closest("section") as HTMLElement;
+    const asked = within(section).getAllByRole("listitem").map((li) => li.textContent);
+    expect(asked).toEqual([
+      expect.stringContaining("Why does a degree still speak louder than what you've built?"),
+      expect.stringContaining("Why do only 17% actually get hired?"),
+      expect.stringContaining("What if your proof did the talking?"),
+    ]);
+    expect(within(section).getByText("Let's build it.")).toBeInTheDocument();
+    expect(within(section).getByRole("link", { name: /Start building your proof/ })).toHaveAttribute(
+      "href",
+      "/register/student",
+    );
+  });
 });
