@@ -1622,3 +1622,20 @@ ADRs rather than re-explaining.
   `ready` throughout.
 - Fix: `HealthProbeMiddleware` answers `/healthz` and `/readyz` (GET/HEAD)
   before host validation; every other path is still host-checked. Tested.
+
+## Session 46 — Video lessons on every path; skill-proof talent search
+
+- Every path's page has free video lessons (2–3 each) from open
+  courses: freeCodeCamp, Harvard CS50, Andrej Karpathy, Microsoft Research,
+  Life at Google, TEDx and others. They play in place from YouTube's
+  privacy-enhanced player once the learner presses play; ids checked with
+  YouTube oEmbed (embedding allowed). Path cards show the count (ADR-032).
+- Talent search ranks skill searches by proof: verified > mentor-approved
+  project > certificate > lesson check > published project > listed. Cards
+  say how each searched skill is shown, list proven skills with the project or
+  course behind them, and mark proven matches. "Proven skills only" filter;
+  several skills, comma-separated.
+- Verified mentors get the same search at `/mentor/students` (nav entry and a
+  dashboard card).
+- Talent search page and mentor dashboard quick links now go through `t()`:
+  58 new UI strings in 11 languages.

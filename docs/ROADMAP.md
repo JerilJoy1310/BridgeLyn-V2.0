@@ -29,12 +29,14 @@ mail. Real keys for SMTP, AI and Daily.co in
 `.env.prod`, the first admin account, CSP enforcement (django-csp). Delete the
 old GCP VM (ADR-023) if it still runs.
 
-## Learn, Research & languages — ✅ built (ADR-029, ADR-030, ADR-031)
+## Learn, Research & languages — ✅ built (ADR-029, ADR-030, ADR-031, ADR-032)
 
 - ✅ 24 paths incl. Java, JavaScript/Node, SQL, Cloud, Mobile, QA, UI/UX, data
   engineering, Linux, Embedded/IoT; in-browser Python/SQL lab; certificates
-- Next: video lessons on every course; recruiter/mentor skill highlighting;
-  BBA/MBA, fintech, banking, B.Tech branch and non-tech courses
+- ✅ Free video lessons on every path (open lectures, played in place)
+- ✅ Talent search ranked by skill proof, for recruiters and verified mentors
+- Next: BBA/MBA, fintech, banking, accounting/GST, B.Tech branch, non-tech and
+  aptitude courses
 
 
 14 learning paths (126 lessons, 42 projects) on open-licence sources, each with
@@ -314,6 +316,10 @@ the need (ADR-014/021).
 - **Storage:** identity docs in S3/R2 (wired in 2.9) — `VerificationRequest.document_url`.
 
 ### Phase 5 — Discovery & Intelligence ⏳ in progress
+- **Skill proof in search:** ✅ **done** (ADR-032) — skill searches rank by
+  proof (verified > mentor-approved project > certificate > lesson check >
+  published project > listed); `proven=1` filter; verified mentors search at
+  `/mentor/students`.
 - **Talent search:** ✅ **done** — `apps/discovery/`: Postgres FTS
   (`SearchVector`/`SearchQuery`/`SearchRank` over name + institution, weighted) +
   structured filters (skill, domain, verified-only). Recruiter-only API

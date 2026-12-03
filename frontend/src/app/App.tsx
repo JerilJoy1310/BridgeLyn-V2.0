@@ -357,6 +357,14 @@ export function App() {
               }
             />
             <Route
+              path="/mentor/students"
+              element={
+                <ProtectedRoute allow={["mentor"]}>
+                  <TalentSearchPage audience="mentor" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/assessments"
               element={
                 <ProtectedRoute allow={["student", "mentor", "recruiter", "super_admin"]}>

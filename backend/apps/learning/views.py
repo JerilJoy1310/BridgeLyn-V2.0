@@ -12,6 +12,7 @@ from apps.accounts.languages import LANGUAGE_CHOICES
 from core.ai import LLMError, is_mock_mode
 
 from . import service
+from .content.videos import VIDEOS, videos_for
 from .models import (
     Audience,
     Certificate,
@@ -37,6 +38,7 @@ def path_card(path: LearningPath, progress: dict | None = None, *, enrolled: boo
         "art": path.art,
         "skills": path.skills,
         "hours": path.hours,
+        "videos": len(VIDEOS.get(path.slug, [])),
         "enrolled": enrolled,
         "progress": {k: v for k, v in (progress or {}).items() if k != "by_concept"} or None,
     }
@@ -120,6 +122,8 @@ def path_detail(user, path: LearningPath) -> dict:
         "modules": modules,
         "careers": path.careers or None,
         "labs": path.labs,
+        # Free lectures from open courses, played from YouTube (ADR-032).
+        "video_lessons": videos_for(path.slug),
         "certificate": _certificate_card(certificate) if certificate else None,
     }
 

@@ -27,6 +27,8 @@ export interface PathSummary {
   art: string;
   skills: string[];
   hours: number;
+  /** How many free video lessons the path has (ADR-032). */
+  videos: number;
   enrolled: boolean;
   progress: PathProgress | null;
 }
@@ -171,10 +173,19 @@ export interface Lab {
   note: string;
 }
 
+/** A free lecture from an open course, played from YouTube (ADR-032). */
+export interface VideoLesson {
+  /** The YouTube video id. */
+  id: string;
+  title: string;
+  channel: string;
+}
+
 export interface PathDetail extends PathSummary {
   modules: PathModule[];
   careers: Careers | null;
   labs: Lab[];
+  video_lessons: VideoLesson[];
   /** Issued once every lesson check in the path is passed (ADR-031). */
   certificate: CertificateCard | null;
 }
