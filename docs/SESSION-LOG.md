@@ -1613,3 +1613,12 @@ ADRs rather than re-explaining.
 - Fixes: right answers spread across positions; whole-word role matching.
 - 60 new UI strings in 11 languages.
 
+
+## Session 45 — Deploy fix: health probes and ALLOWED_HOSTS
+
+- Deploys after PR #19 failed: Docker probed core at `localhost:8000/readyz`,
+  production `ALLOWED_HOSTS` holds only the public domain, so Django answered
+  400 and the healthy container was marked unhealthy. The public `/readyz` was
+  `ready` throughout.
+- Fix: `HealthProbeMiddleware` answers `/healthz` and `/readyz` (GET/HEAD)
+  before host validation; every other path is still host-checked. Tested.

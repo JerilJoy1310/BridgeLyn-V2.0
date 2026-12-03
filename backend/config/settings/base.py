@@ -84,7 +84,10 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # Middleware
 # ------------------------------------------------------------------------
 MIDDLEWARE = [
-    # Prometheus request timing starts here — must be the FIRST middleware.
+    # Health probes answer before host validation (container probes use
+    # localhost, which production ALLOWED_HOSTS rightly excludes).
+    "core.observability.health.HealthProbeMiddleware",
+    # Prometheus request timing starts here — first after the probes.
     "django_prometheus.middleware.PrometheusBeforeMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
