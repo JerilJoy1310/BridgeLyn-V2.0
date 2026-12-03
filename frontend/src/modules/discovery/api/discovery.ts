@@ -1,5 +1,19 @@
 import { api } from "@bridgelyn/auth";
 
+/**
+ * How a student has shown a skill, strongest first (ADR-032): verified by
+ * Bridgelyn, a mentor-approved project, a course certificate, a passed lesson
+ * check, a published project, or only listed on their profile.
+ */
+export type ProofLevel = "verified" | "project" | "certificate" | "check" | "showcase" | "listed" | "none";
+
+export interface SkillProof {
+  skill: string;
+  level: ProofLevel;
+  /** The project, course or lesson that shows it ("" when verified or listed). */
+  title: string;
+}
+
 export interface Candidate {
   user_id: string;
   full_name: string;
@@ -12,6 +26,10 @@ export interface Candidate {
   xp: number;
   reputation_score: number;
   badges: string[];
+  /** Skills shown beyond listing them, strongest first. */
+  proof: SkillProof[];
+  /** One entry per skill searched for, in the order searched. */
+  match: SkillProof[];
 }
 
 export interface ProfileViewer {
@@ -28,9 +46,12 @@ export interface WhoViewedMe {
 
 export interface SearchParams {
   q?: string;
+  /** One skill, or several separated by commas ("Python, SQL"). */
   skill?: string;
   domain?: string;
   verified?: boolean;
+  /** Only students who've shown every skill beyond listing it. */
+  proven?: boolean;
 }
 
 interface Paginated<T> {
@@ -45,6 +66,7 @@ export const discoveryApi = {
     if (params.skill) query.skill = params.skill;
     if (params.domain) query.domain = params.domain;
     if (params.verified) query.verified = "1";
+    if (params.proven) query.proven = "1";
     const { data } = await api.get<Paginated<Candidate>>("/discovery/candidates/", {
       params: query,
     });

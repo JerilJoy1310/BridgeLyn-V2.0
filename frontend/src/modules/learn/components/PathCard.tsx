@@ -1,4 +1,4 @@
-import { ArrowRight, Clock3, Sparkles } from "lucide-react";
+import { ArrowRight, Clock3, PlayCircle, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -42,6 +42,11 @@ export function PathCard({ path, reasons, onStart, busy }: PathCardProps) {
           <Typography variant="caption" color="text.secondary" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
             <Clock3 size={14} aria-hidden /> {duration(t, path.hours * 60)}
           </Typography>
+          {path.videos ? (
+            <Typography variant="caption" color="text.secondary" sx={{ display: "inline-flex", alignItems: "center", gap: 0.5 }}>
+              <PlayCircle size={14} aria-hidden /> {t("{{n}} video lessons", { n: path.videos })}
+            </Typography>
+          ) : null}
         </Box>
         <Typography component="h3" sx={{ fontSize: 18, fontWeight: 700, lineHeight: 1.3 }}>
           {path.title}

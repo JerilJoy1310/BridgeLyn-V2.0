@@ -6,6 +6,7 @@ import {
   CalendarClock,
   Inbox,
   MessagesSquare,
+  Search,
   Trophy,
 } from "lucide-react";
 
@@ -28,6 +29,7 @@ import {
   Stack,
   Stamp,
   Typography,
+  useTranslation,
 } from "@bridgelyn/maya-kit";
 import {
   mentorshipApi,
@@ -85,29 +87,20 @@ function SessionRow({ s, first }: { s: MentorSession; first: boolean }) {
   );
 }
 
-const QUICK = [
-  {
-    to: "/mentor/sessions",
-    icon: CalendarClock,
-    title: "My schedule",
-    body: "Set weekly hours and answer requests.",
-  },
-  {
-    to: "/feed",
-    icon: MessagesSquare,
-    title: "Community feed",
-    body: "Share advice and celebrate wins.",
-  },
-  {
-    to: "/leaderboard",
-    icon: Trophy,
-    title: "Leaderboard",
-    body: "See who's earning XP this week.",
-  },
-];
-
 export function MentorDashboard(): React.ReactNode {
+  const { t } = useTranslation();
   const user = useAppSelector((state) => state.auth.user);
+  const quick = [
+    { to: "/mentor/sessions", icon: CalendarClock, title: t("My schedule"), body: t("Set weekly hours and answer requests.") },
+    {
+      to: "/mentor/students",
+      icon: Search,
+      title: t("Find students"),
+      body: t("See students who've shown the skills you mentor."),
+    },
+    { to: "/feed", icon: MessagesSquare, title: t("Community feed"), body: t("Share advice and celebrate wins.") },
+    { to: "/leaderboard", icon: Trophy, title: t("Leaderboard"), body: t("See who's earning XP this week.") },
+  ];
   const [sessions, setSessions] = useState<MentorSession[] | null>(null);
   const [windows, setWindows] = useState<AvailabilityWindow[] | null>(null);
   const [xp, setXp] = useState<MyXP | null>(null);
@@ -288,7 +281,7 @@ export function MentorDashboard(): React.ReactNode {
                 </Grid>
               </SectionCard>
 
-              {QUICK.map((q) => (
+              {quick.map((q) => (
                 <Card
                   key={q.to}
                   component={Link}

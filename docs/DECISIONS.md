@@ -996,3 +996,37 @@ always picking the same option (78% of answers were option B).
 
 **Consequences:** the lab adds ~14 MB of static runtime files (revalidated,
 not re-downloaded); browsers without module workers can't use the Python lab.
+
+## ADR-032 — Video lessons on every path; talent search ranked by skill proof
+
+**Context:** learners asked for video lessons on every course. Recruiters and
+mentors wanted students with a given skill set highlighted, and a skill typed
+into a profile is weak evidence on its own.
+
+**Decision:**
+- **Video lessons:** each path lists free lectures from open courses
+  (freeCodeCamp, Harvard CS50, Andrej Karpathy, Microsoft Research, Life at
+  Google, TEDx…) in `learning/content/videos.py`. They play in place from
+  YouTube's privacy-enhanced player (`youtube-nocookie.com`), which loads only
+  after the learner presses play; each also links out to YouTube. Every id was
+  checked with YouTube's oEmbed endpoint, which also confirms the owner allows
+  embedding (candidates that refuse embedding were dropped). Bridgelyn doesn't
+  host or copy the videos, and watching is not skill evidence.
+- **Skill proof in talent search:** searching by skill ranks students by their
+  strongest proof of each skill: verified by Bridgelyn (6) > mentor-approved
+  project (5) > course certificate (4) > passed lesson check (3) > published
+  project (2) > listed on profile (1). Every searched skill must be shown;
+  "Proven skills only" needs at least a passed lesson check. Matching ignores
+  case and treats "React" and "React.js" as one skill, while "Java" never
+  matches "JavaScript". Up to five skills, comma-separated. Each card says how
+  each searched skill is shown and lists proven skills with the project,
+  course or lesson behind them.
+- **Mentors:** verified mentors use the same search at `/mentor/students`. The
+  route lives in the app shell, so the mentor persona still doesn't import
+  `discovery`. Opening a profile tells the student a mentor looked, as it does
+  for recruiters.
+
+**Consequences:** a skill search adds a few subqueries per skill, fine at
+today's scale; add indexes if it grows. Videos can disappear when their owners
+remove them: re-check ids when the library is reviewed (cards keep a link out
+to YouTube).

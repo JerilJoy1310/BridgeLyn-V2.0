@@ -53,6 +53,24 @@ describe("PathPage", () => {
     expect(screen.getByRole("link", { name: /Mock interview with Jo/ })).toHaveAttribute("href", "/student/jo");
   });
 
+  it("lists the free video lessons and plays one in place, only after it's picked", async () => {
+    const { container } = renderPage();
+    expect(await screen.findByText("Video lessons")).toBeInTheDocument();
+    expect(container.querySelector("iframe")).toBeNull();
+    const links = screen.getAllByRole("link", { name: "Watch on YouTube" });
+    expect(links[0]).toHaveAttribute("href", "https://www.youtube.com/watch?v=vzGllw18DkA");
+
+    const play = screen.getByRole("button", { name: /Play Python Django Web Framework/ });
+    fireEvent.click(play);
+    expect(play).toHaveAttribute("aria-pressed", "true");
+    const player = screen.getByTitle("Python Django Web Framework - Full Course for Beginners");
+    expect(player.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/F5mRW0jo-U4\?/);
+    expect(screen.getByText("Playing")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Close video" }));
+    expect(container.querySelector("iframe")).toBeNull();
+  });
+
   it("reopens a project a mentor sent back, and shows it waiting after resubmission", async () => {
     api.submitChallenge.mockResolvedValue({
       url: "https://github.com/me/jobs-v2",

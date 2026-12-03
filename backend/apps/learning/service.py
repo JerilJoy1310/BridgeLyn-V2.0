@@ -63,6 +63,11 @@ def _norm(skill: str) -> str:
     return re.sub(r"\s+", " ", skill)
 
 
+def normalise_skill(skill: str) -> str:
+    """The comparison key for a skill: "React.js " and "react" are the same skill."""
+    return _norm(skill)
+
+
 def _profile(user):
     from apps.students.models import StudentProfile
 
@@ -166,6 +171,147 @@ def skill_evidence(user) -> dict[str, Evidence]:
             add(request.subject, "verified", "Verified by Bridgelyn")
 
     return best
+
+
+# ----- Skill proof for talent search (ADR-032) ----------------------------------
+
+# How strongly a student has shown a skill, strongest first. Recruiters and
+# mentors searching by skill see people with stronger proof first.
+PROOF_LEVELS = {
+    "verified": 6,  # Bridgelyn's verification team approved the skill
+    "project": 5,  # a verified mentor approved a project that uses it
+    "certificate": 4,  # finished a course that teaches it
+    "check": 3,  # passed a lesson check on it
+    "showcase": 2,  # published a project tagged with it
+    "listed": 1,  # wrote it on their profile
+}
+PROVEN_LEVEL = PROOF_LEVELS["check"]
+
+
+def skill_variants(skill: str) -> list[str]:
+    """Lower-case spellings that count as the same skill ("React" = "React.js")."""
+    key = _norm(skill)
+    return [key, f"{key}.js"] if key else []
+
+
+def json_list_has_skill(field: str, skill: str):
+    """Q: the JSON list of strings in ``field`` names the skill, in any letter case.
+
+    Matches the quoted element in the list's JSON text, so "Java" doesn't match
+    "JavaScript".
+    """
+    from django.db.models import Q
+
+    variants = skill_variants(skill)
+    if not variants:
+        return Q(pk__in=[])
+    query = Q()
+    for variant in variants:
+        query |= Q(**{f"{field}__icontains": f'"{variant}"'})
+    return query
+
+
+def _items_teaching(model, key: str) -> list:
+    """Ids of library rows (paths, lessons, projects) whose skills include ``key``."""
+    return [
+        item.id
+        for item in model.objects.only("id", "skills")
+        if any(isinstance(s, str) and _norm(s) == key for s in item.skills or [])
+    ]
+
+
+def proof_user_ids(skill: str) -> dict[str, object]:
+    """For each proof level above "listed": a subquery of the user ids that have it."""
+    from django.db.models import Q
+
+    from apps.showcase.models import ShowcaseProject
+    from apps.verification.models import VerificationKind, VerificationRequest, VerificationStatus
+
+    key = _norm(skill)
+    if not key:
+        raise ValueError("A skill is needed.")
+    subject = Q()
+    for variant in skill_variants(skill):
+        subject |= Q(subject__iexact=variant)
+    return {
+        "verified": VerificationRequest.objects.filter(
+            subject, kind=VerificationKind.SKILL, status=VerificationStatus.APPROVED
+        ).values("user_id"),
+        "project": ChallengeSubmission.objects.filter(
+            status=ReviewStatus.APPROVED, challenge_id__in=_items_teaching(Challenge, key)
+        ).values("user_id"),
+        "certificate": Certificate.objects.filter(
+            path_id__in=_items_teaching(LearningPath, key)
+        ).values("user_id"),
+        "check": ConceptProgress.objects.filter(
+            concept_id__in=_items_teaching(Concept, key),
+            mastery__gte=PASS_MARK,
+            completed_at__isnull=False,
+        ).values("user_id"),
+        "showcase": ShowcaseProject.objects.filter(
+            json_list_has_skill("tags", skill), is_published=True
+        ).values("owner_id"),
+    }
+
+
+@dataclass
+class SkillProof:
+    skill: str
+    level: str
+    title: str = ""  # the project, course or lesson that shows it
+
+    @property
+    def weight(self) -> int:
+        return PROOF_LEVELS[self.level]
+
+    def as_dict(self) -> dict:
+        return {"skill": self.skill, "level": self.level, "title": self.title}
+
+
+def skill_proofs(user_ids) -> dict:
+    """Every skill each user has shown beyond listing it, strongest proof per skill.
+
+    ``{user_id: {normalised skill: SkillProof}}`` in a fixed number of queries,
+    for a page of search results.
+    """
+    from apps.showcase.models import ShowcaseProject
+    from apps.verification.models import VerificationKind, VerificationRequest, VerificationStatus
+
+    ids = list(user_ids)
+    proofs: dict = {uid: {} for uid in ids}
+    if not ids:
+        return proofs
+
+    def add(uid, skill, level: str, title: str = "") -> None:
+        if not isinstance(skill, str) or not _norm(skill):
+            return
+        current = proofs[uid].get(_norm(skill))
+        if current is None or PROOF_LEVELS[level] > current.weight:
+            proofs[uid][_norm(skill)] = SkillProof(skill=skill.strip(), level=level, title=title)
+
+    for project in ShowcaseProject.objects.filter(owner_id__in=ids, is_published=True).only(
+        "owner_id", "title", "tags"
+    ):
+        for tag in project.tags or []:
+            add(project.owner_id, tag, "showcase", project.title)
+    for progress in ConceptProgress.objects.filter(
+        user_id__in=ids, mastery__gte=PASS_MARK, completed_at__isnull=False
+    ).select_related("concept"):
+        for skill in progress.concept.skills or []:
+            add(progress.user_id, skill, "check", progress.concept.title)
+    for cert in Certificate.objects.filter(user_id__in=ids):
+        for skill in cert.skills or []:
+            add(cert.user_id, skill, "certificate", cert.path_title)
+    for sub in ChallengeSubmission.objects.filter(
+        user_id__in=ids, status=ReviewStatus.APPROVED
+    ).select_related("challenge"):
+        for skill in sub.challenge.skills or []:
+            add(sub.user_id, skill, "project", sub.challenge.title)
+    for request in VerificationRequest.objects.filter(
+        user_id__in=ids, kind=VerificationKind.SKILL, status=VerificationStatus.APPROVED
+    ):
+        add(request.user_id, request.subject, "verified")
+    return proofs
 
 
 def readiness(user, role: str | None = None) -> dict:

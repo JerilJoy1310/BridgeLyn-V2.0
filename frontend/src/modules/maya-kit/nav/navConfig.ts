@@ -72,6 +72,7 @@ export const NAV_BY_ROLE: Record<PersonaRole, NavItem[]> = {
 
     { section: "Mentoring", label: "My schedule", path: "/mentor/sessions", icon: CalendarClock },
     { section: "Mentoring", label: "Project reviews", path: "/mentor/reviews", icon: ClipboardCheck },
+    { section: "Mentoring", label: "Find students", path: "/mentor/students", icon: Search },
 
     { section: "Grow", label: "Research", path: "/research", icon: Microscope },
     { section: "Grow", label: "Learn", path: "/learn", icon: GraduationCap },

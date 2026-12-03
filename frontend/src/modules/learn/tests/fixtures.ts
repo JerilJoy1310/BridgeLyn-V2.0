@@ -10,6 +10,7 @@ export const BACKEND: PathSummary = {
   art: "backend",
   skills: ["Python", "SQL", "REST APIs"],
   hours: 18,
+  videos: 2,
   enrolled: false,
   progress: null,
 };
@@ -114,6 +115,10 @@ export const PATH: PathDetail = {
       checked: "2026-12",
     },
   },
+  video_lessons: [
+    { id: "vzGllw18DkA", title: "Harvard CS50's Web Programming with Python and JavaScript", channel: "freeCodeCamp.org" },
+    { id: "F5mRW0jo-U4", title: "Python Django Web Framework - Full Course for Beginners", channel: "freeCodeCamp.org" },
+  ],
   labs: [
     { title: "Play with Docker", url: "https://labs.play-with-docker.com/", provider: "Docker", kind: "browser", note: "Free Docker playgrounds." },
     { title: "Mock interview with Jo", url: "/student/jo", provider: "Bridgelyn", kind: "bridgelyn", note: "Practise answers." },

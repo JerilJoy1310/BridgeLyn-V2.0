@@ -28,6 +28,7 @@ import { CareerPanel } from "../components/CareerPanel";
 import { duration, levelLabel, reviewStatusLabel } from "../components/labels";
 import { LabsPanel } from "../components/LabsPanel";
 import { PathArt } from "../components/PathArt";
+import { VideoLessons } from "../components/VideoLessons";
 
 /** One path: its modules and lessons with your status in each, and each module's project. */
 export function PathPage() {
@@ -161,6 +162,8 @@ export function PathPage() {
                 <LabsPanel labs={path.labs} />
               </Box>
             ) : null}
+
+            <VideoLessons videos={path.video_lessons ?? []} />
 
             {path.modules.map((module) => (
               <SectionCard
