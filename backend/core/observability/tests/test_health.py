@@ -108,3 +108,18 @@ def test_check_event_bus_failure(monkeypatch):
     ok, detail = health._check_event_bus()
     assert ok is False
     assert "bus unreachable" in detail
+
+
+@pytest.mark.django_db
+def test_probes_answer_container_hosts_outside_allowed_hosts(client, monkeypatch, settings):
+    """Docker probes use http://localhost:8000; production only allows the public domain."""
+    settings.ALLOWED_HOSTS = ["api.bridgelyn.in"]
+    monkeypatch.setattr(health, "_check_cache", lambda: (True, "ok"))
+    monkeypatch.setattr(health, "_check_event_bus", lambda: (True, "ok"))
+
+    assert client.get("/healthz", HTTP_HOST="localhost:8000").status_code == 200
+    assert client.get("/readyz", HTTP_HOST="localhost:8000").status_code == 200
+    # Everything else still requires an allowed host.
+    assert client.get("/api/learn/certificates/NOPE/", HTTP_HOST="localhost:8000").status_code == 400
+    assert client.post("/healthz", HTTP_HOST="localhost:8000").status_code == 400
+

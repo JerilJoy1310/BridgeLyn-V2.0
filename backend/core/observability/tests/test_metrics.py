@@ -23,10 +23,12 @@ def test_request_metrics_are_recorded(client):
 
 
 def test_prometheus_middleware_brackets_the_stack():
-    # Before must be first, After must be last, with axes still inside the
-    # bracket (so lockout — covered by test_security.py — keeps working).
+    # Before must be first after the health probes (which answer before host
+    # validation), After must be last, with axes still inside the bracket (so
+    # lockout — covered by test_security.py — keeps working).
     mw = settings.MIDDLEWARE
-    assert mw[0] == "django_prometheus.middleware.PrometheusBeforeMiddleware"
+    assert mw[0] == "core.observability.health.HealthProbeMiddleware"
+    assert mw[1] == "django_prometheus.middleware.PrometheusBeforeMiddleware"
     assert mw[-1] == "django_prometheus.middleware.PrometheusAfterMiddleware"
     assert "axes.middleware.AxesMiddleware" in mw
     assert mw.index("axes.middleware.AxesMiddleware") < len(mw) - 1

@@ -81,3 +81,28 @@ def readiness(_request) -> JsonResponse:
         failing = [name for name, (ok, _) in checks.items() if not ok]
         logger.warning("Readiness check failed: %s", ", ".join(failing))
     return JsonResponse(body, status=200 if healthy else 503)
+
+
+PROBES = {"/healthz": liveness, "/readyz": readiness}
+
+
+class HealthProbeMiddleware:
+    """Answer ``/healthz`` and ``/readyz`` before Django validates the Host header.
+
+    Docker's healthcheck and the deploy gate probe the container as
+    ``http://localhost:8000``, while production ``ALLOWED_HOSTS`` lists only the
+    public domain. CommonMiddleware would reject those probes with a 400
+    (DisallowedHost), so a working container was reported unhealthy and the
+    deploy failed. The probes never read the Host header, so answering them
+    first is safe; every other path still goes through host validation.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        probe = PROBES.get(request.path_info)
+        if probe is not None and request.method in ("GET", "HEAD"):
+            return probe(request)
+        return self.get_response(request)
+
