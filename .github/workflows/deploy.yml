@@ -184,21 +184,21 @@ jobs:
             # Wait for app services to report healthy before reloading the edge proxy.
             probe_core_readiness() {
               docker exec "$1" python -c '
-import urllib.request, urllib.error
-url = "http://127.0.0.1:8000/readyz"
-try:
-    with urllib.request.urlopen(url, timeout=5) as response:
-        body = response.read().decode()
-        print("HTTP", response.status)
-        print(body)
-except urllib.error.HTTPError as exc:
-    print("HTTP", exc.code)
-    print(exc.read().decode())
-    raise SystemExit(1)
-except Exception as exc:
-    print(type(exc).__name__, str(exc))
-    raise SystemExit(1)
-'
+            import urllib.request, urllib.error
+            url = "http://127.0.0.1:8000/readyz"
+            try:
+                with urllib.request.urlopen(url, timeout=5) as response:
+                    body = response.read().decode()
+                    print("HTTP", response.status)
+                    print(body)
+            except urllib.error.HTTPError as exc:
+                print("HTTP", exc.code)
+                print(exc.read().decode())
+                raise SystemExit(1)
+            except Exception as exc:
+                print(type(exc).__name__, str(exc))
+                raise SystemExit(1)
+            '
             }
 
             wait_for_app_health() {
