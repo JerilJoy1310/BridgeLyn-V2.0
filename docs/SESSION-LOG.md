@@ -1639,3 +1639,20 @@ ADRs rather than re-explaining.
   dashboard card).
 - Talent search page and mentor dashboard quick links now go through `t()`:
   58 new UI strings in 11 languages.
+
+## Session 47 — Home: open with the problem statement
+
+- Founder: start the home page with the big questions as a problem statement,
+  keep the design, and remove the cartoon bridge "and all". Reviewed first as
+  a design mockup (desktop + 360 px phone).
+- `BigQuestions` now opens the page and holds its only `h1`: label "The
+  problem", headline "Students have the skills. Hiring can't see them.", a line
+  with the numbers (India Skills Report 2026: 70% of engineering graduates
+  employable; Unstop Talent Report 2025: 83% without a job or internship
+  offer) and their sources, then the three questions and "What's your proof?
+  Let's build it." Both figures were checked against coverage of the reports.
+- `Hero` moved second: its headline is an `h2` (same look) and it animates as
+  it scrolls into view. The cartoon bridge (`HeroBridge`, deleted) and the
+  scrolling facts strip under it are gone; `Marquee` stays in maya-kit.
+- 4 new strings in 11 languages (machine-made: native review needed), 10
+  unused keys removed. `HomePage.test.tsx` checks the new order.
