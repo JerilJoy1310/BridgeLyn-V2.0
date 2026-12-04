@@ -1,6 +1,7 @@
 /**
- * Home page (light passport hero): the headline, the two ways in, the three
- * doors, and goals that are labelled as goals rather than results.
+ * Home page: it opens on the problem (the big questions), then the passport
+ * hero with the two ways in, the three doors, and goals that are labelled as
+ * goals rather than results.
  */
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -30,11 +31,16 @@ function renderHome() {
 }
 
 describe("MarketingHomePage", () => {
-  it("opens on the proof headline with a way in for students and recruiters", () => {
+  it("opens on the problem, then the proof headline with a way in for students and recruiters", () => {
     renderHome();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      /Talent is a proof problem, not a pedigree one/i,
-    );
+    const problem = screen.getByRole("heading", { level: 1 });
+    expect(problem).toHaveTextContent("Students have the skills. Hiring can't see them.");
+    const promise = screen.getByRole("heading", {
+      level: 2,
+      name: /Talent is a proof problem, not a pedigree one/i,
+    });
+    // The problem comes first; the hero answers it.
+    expect(problem.compareDocumentPosition(promise) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: /Get started — it's free/ })).toHaveAttribute(
       "href",
       "/register/student",
@@ -72,14 +78,12 @@ describe("MarketingHomePage", () => {
     expect(within(section).getByRole("link", { name: /Start your route/ })).toHaveAttribute("href", "/register/student");
   });
 
-  it("draws students crossing the Bridgelyn bridge in the hero, described for screen readers", () => {
+  it("states the problem with its sources, asks the big questions and answers them", () => {
     renderHome();
-    expect(screen.getByText(/students cross a bridge from campus to career/i)).toHaveClass("sr-only");
-  });
-
-  it("opens with the big questions, answered by Bridgelyn", () => {
-    renderHome();
-    const section = screen.getByRole("heading", { name: "Big questions" }).closest("section") as HTMLElement;
+    const section = screen.getByRole("heading", { level: 1 }).closest("section") as HTMLElement;
+    expect(within(section).getByText("The problem")).toBeInTheDocument();
+    expect(within(section).getByText(/7 in 10 engineering graduates are employable/)).toBeInTheDocument();
+    expect(within(section).getByText(/Unstop Talent Report 2025/)).toBeInTheDocument();
     const asked = within(section).getAllByRole("listitem").map((li) => li.textContent);
     expect(asked).toEqual([
       expect.stringContaining("Why does a degree still speak louder than what you've built?"),

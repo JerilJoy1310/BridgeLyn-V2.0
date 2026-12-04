@@ -36,13 +36,20 @@ const questions = (t: TFunction): Question[] => [
 const hardShadow = "shadow-[5px_5px_0_theme(colors.bridgeink.DEFAULT)]";
 
 /**
- * Home "big questions" (the hook): students ask, in cartoon speech bubbles,
- * why a degree outranks what they've built and why so few get hired;
- * Bridgelyn answers "What's your proof? Let's build it."
+ * The home page opens here: the problem, stated plainly with the numbers
+ * behind it, then the big questions students ask, each said aloud by a
+ * line-drawn student in a speech bubble, and Bridgelyn's answer "What's your
+ * proof? Let's build it." The hero follows as the promise.
  */
 export function BigQuestions() {
   const { t } = useTranslation("marketing");
   const reduce = useReducedMotion();
+  // The statement is on screen at load, so it comes in straight away.
+  const enter = (delay: number) => ({
+    initial: { opacity: 0, y: reduce ? 0 : 18 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.5, delay: reduce ? 0 : delay },
+  });
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: reduce ? 0 : 18 },
     whileInView: { opacity: 1, y: 0 },
@@ -53,24 +60,35 @@ export function BigQuestions() {
   return (
     <section
       id="big-questions"
-      aria-labelledby="big-questions-title"
-      className="relative isolate overflow-hidden bg-bridgecanvas px-5 py-20 sm:px-6 sm:py-28"
+      aria-labelledby="problem-title"
+      className="relative isolate overflow-hidden bg-bridgecanvas px-5 pb-20 pt-28 sm:px-6 sm:pb-28 sm:pt-36"
     >
       <Backdrop tone="light" arcs="top-left" echo="bottom-right" sparks />
       <div className="mx-auto max-w-6xl">
-        <motion.header {...rise(0)} className="max-w-3xl">
-          <h2
-            id="big-questions-title"
-            className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction"
+        <motion.header {...enter(0)} className="max-w-5xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-bridgeaction">{t("The problem")}</p>
+          <h1
+            id="problem-title"
+            className="hero-title mt-3 text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-bridgeink sm:text-6xl lg:text-[4.25rem]"
           >
-            {t("Big questions")}
-          </h2>
-          <p className="mt-3 text-lg leading-relaxed text-bridgemuted">
-            {t("Every student we meet is asking at least one of these.")}
+            <Trans
+              t={t}
+              i18nKey="Students have the skills. Hiring <mark>can't see them</mark>."
+              components={{ mark: <span className="mark-proof" /> }}
+            />
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-bridgemuted sm:text-xl">
+            {t(
+              "7 in 10 engineering graduates are employable, yet 8 in 10 still have no job or internship offer. Without trusted proof of what they can do, a degree is all a recruiter has to go on.",
+            )}
           </p>
         </motion.header>
 
-        <ol className="mt-12 space-y-10 sm:space-y-12">
+        <motion.p {...enter(0.1)} className="mt-14 text-lg leading-relaxed text-bridgemuted">
+          {t("Every student we meet is asking at least one of these.")}
+        </motion.p>
+
+        <ol className="mt-10 space-y-10 sm:space-y-12">
           {questions(t).map((q, i) => {
             const right = i % 2 === 1;
             return (
@@ -131,8 +149,10 @@ export function BigQuestions() {
           </Link>
         </motion.div>
 
-        <p className="mt-10 text-xs text-bridgemuted">
-          {t("17% hired: India Skills Report 2026 · Unstop Talent Report 2025 · Mercer-Mettl 2025")}
+        <p className="mt-10 text-xs leading-relaxed text-bridgemuted">
+          {t(
+            "Sources: India Skills Report 2026 (70% of engineering graduates employable) · Unstop Talent Report 2025 (83% of engineering graduates without a job or internship offer)",
+          )}
         </p>
       </div>
     </section>

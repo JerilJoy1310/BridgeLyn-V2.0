@@ -14,8 +14,9 @@ export function MarketingHomePage() {
     <div className="bg-bridgecanvas">
       <Nav />
       <main>
-        <Hero />
+        {/* The problem first (the big questions), then the hero answers it. */}
         <BigQuestions />
+        <Hero />
         <StudentRoad />
         <TalentParadoxDark />
         <PillarsBento />

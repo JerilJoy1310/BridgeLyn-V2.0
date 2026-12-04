@@ -4,42 +4,34 @@ import { Link } from "react-router-dom";
 
 import {
   AvatarStack,
-  Marquee,
   PersonAvatar,
   Trans,
   fadeUp,
   stagger,
   useTranslation,
-  type TFunction,
 } from "@bridgelyn/maya-kit";
 
 import { Backdrop } from "./Backdrop";
-import { HeroBridge } from "./HeroBridge";
-
-const trustItems = (t: TFunction) => [
-  t("580M Indians aged 5–24"),
-  t("53,461 colleges"),
-  t("1,409 universities"),
-  t("70% skill-employable"),
-  t("Only 17% hired"),
-  t("India Skills Report 2026"),
-  t("Verified by mentors, not pedigrees"),
-  t("Built for the next 50M engineers"),
-];
 
 /**
  * Home hero (ADR-025, ADR-028): the promise on the canvas, with an example
- * Talent Passport collecting stamps, over bridge arcs and a dot grid, and the
- * cartoon bridge of students crossing from campus to career below.
- * Roles: action (CTA), proof (stamps, XP), Jo.
+ * Talent Passport collecting stamps, over bridge arcs and a dot grid. It
+ * follows the problem statement (BigQuestions) as its answer, so it comes in
+ * as it scrolls into view. Roles: action (CTA), proof (stamps, XP), Jo.
  */
 export function Hero() {
   const { t } = useTranslation("marketing");
   return (
     <section className="relative isolate overflow-hidden bg-bridgecanvas text-bridgeink">
       <Backdrop tone="light" arcs="top-right" echo="bottom-left" sparks />
-      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-14 px-5 pb-8 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-2 lg:items-center lg:gap-10 lg:pb-6">
-        <motion.div initial="hidden" animate="show" variants={stagger} className="flex flex-col gap-6">
+      <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-14 px-5 py-20 sm:px-6 sm:py-28 lg:grid-cols-2 lg:items-center lg:gap-10">
+        <motion.div
+          initial="hidden"
+          whileInView="show"
+          viewport={{ once: true, margin: "-80px" }}
+          variants={stagger}
+          className="flex flex-col gap-6"
+        >
           <motion.span
             variants={fadeUp}
             className="inline-flex w-fit items-center gap-2 rounded-full bg-bridgejo-50 px-3 py-1.5 text-[13px] font-semibold text-bridgejo-700"
@@ -48,7 +40,7 @@ export function Hero() {
             {t("AI-powered student operating system")}
           </motion.span>
 
-          <motion.h1
+          <motion.h2
             variants={fadeUp}
             className="hero-title text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] sm:text-6xl lg:text-[4.25rem]"
           >
@@ -57,7 +49,7 @@ export function Hero() {
               i18nKey="Talent is a <mark>proof</mark> problem, not a pedigree one."
               components={{ mark: <span className="mark-proof" /> }}
             />
-          </motion.h1>
+          </motion.h2>
 
           <motion.p variants={fadeUp} className="max-w-xl text-lg leading-relaxed text-bridgemuted sm:text-xl">
             {t(
@@ -106,14 +98,6 @@ export function Hero() {
 
         <PassportVisual />
       </div>
-
-      <div className="mx-auto w-full max-w-6xl px-5 sm:px-6">
-        <HeroBridge />
-      </div>
-
-      <div className="border-y border-bridgecanvas-300 bg-white/60 py-4 text-bridgemuted">
-        <Marquee items={trustItems(t)} />
-      </div>
     </section>
   );
 }
@@ -127,7 +111,8 @@ function PassportVisual() {
   return (
     <motion.div
       initial={{ opacity: 0, y: reduce ? 0 : 24 }}
-      animate={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
       className="relative mx-auto w-full max-w-[560px] lg:h-[500px]"
     >

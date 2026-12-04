@@ -154,6 +154,8 @@ The default dev inner-loop is unchanged: `manage.py runserver` on the host.
   of students under the hero, face tallies and a student crowd (Session 39)
 - ✅ Logo: through-arch bridge mark and lockups
 - ✅ Favicon: a white "B" with the gold bridge deck on the deep tile (Session 40)
+- ✅ Home opens with the problem statement (the big questions); the passport hero
+  follows as the answer, without the cartoon bridge or the facts strip (Session 47)
 - ⏳ Design-system artifact sync
 
 ## Open items / tech debt
